@@ -197,3 +197,32 @@ div.revenue-coverage-chart {
 .recharts-default-tooltip .recharts-tooltip-item {
   color: var(--text-primary) !important;
 }
+
+/* Reusable compact donut variant; the default Explorer layout is unchanged. */
+.revenue-coverage--compact {
+  width: 100%; padding: var(--space-sm) 0; border: 0;
+  background: transparent; box-shadow: none; backdrop-filter: none;
+}
+.revenue-coverage--compact h3 { margin-block-end: var(--space-sm); font-size: 1rem; }
+.revenue-coverage--compact .revenue-coverage-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm);
+}
+.revenue-coverage--compact .revenue-coverage-chart { height: 155px; width: 100%; }
+.revenue-coverage--compact .revenue-coverage-center strong { font-size: 1.25rem; }
+.revenue-coverage--compact .revenue-coverage-center span { font-size: .65rem; max-width: 65px; }
+.revenue-coverage--compact .revenue-coverage-details dd { font-size: 1rem; overflow-wrap: anywhere; }
+.revenue-coverage--compact .revenue-coverage-details dt { font-size: .8rem; }
+.revenue-coverage--compact .revenue-coverage-details dl > div + div { margin-top: var(--space-sm); }
+.revenue-coverage--compact .revenue-coverage-details p { font-size: .8rem; margin-top: var(--space-sm); }
+.revenue-coverage--compact { container-type: inline-size; }
+@container (max-width: 22rem) {
+  .revenue-coverage--compact .revenue-coverage-layout { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+  .revenue-coverage--compact .revenue-coverage-chart { height: auto; aspect-ratio: 1; }
+  .revenue-coverage--compact .revenue-coverage-center strong { font-size: 1rem; }
+  .revenue-coverage--compact .revenue-coverage-center span { font-size: .6rem; max-width: 55px; }
+  .revenue-coverage--compact .revenue-coverage-details p { font-size: .75rem; }
+}
+@container (max-width: 14rem) {
+  .revenue-coverage--compact .revenue-coverage-layout { grid-template-columns: 1fr; }
+  .revenue-coverage--compact .revenue-coverage-chart { max-width: 140px; }
+}

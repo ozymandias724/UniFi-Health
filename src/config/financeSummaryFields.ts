@@ -13,6 +13,7 @@ export const FINANCIAL_FIELDS = [
   "assets",
   "liabilities",
   "equity_end",
+  "rep_fte",
 ] as const;
 
 export const SUMMARY_FIELDS = [

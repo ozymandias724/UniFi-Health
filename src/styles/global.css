@@ -38,6 +38,7 @@
 
   /* Chart colors are independent of links and status indicators. */
   --chart-primary: #456c87;
+  --chart-secondary: #a85e39;
   --chart-expenses: #5a8963;
   --chart-remainder: #344638;
   --chart-overrun: #c94d3b;
@@ -73,6 +74,7 @@
     --accent-hover: #b8d5ff;
     --accent-text: #ffffff;
     --chart-primary: #7190a6;
+    --chart-secondary: #c47b55;
     --chart-expenses: #77b584;
     --chart-remainder: #b2d8b8;
     --chart-overrun: #f18679;

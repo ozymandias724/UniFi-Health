@@ -96,10 +96,14 @@ function ComparisonSidebar() {
               <li key={getComparisonKey(selection)}>
                 <div>
                   <strong>
-                    {isLoading
-                      ? "Loading university..."
-                      : (university?.inst_name ??
-                        `IPEDS ID: ${selection.unitid}`)}
+                    {isLoading ? (
+                      "Loading university..."
+                    ) : (
+                      <a href={`/?unitid=${selection.unitid}`}>
+                        {university?.inst_name ??
+                          `IPEDS ID: ${selection.unitid}`}
+                      </a>
+                    )}
                   </strong>
 
                   <p>Reporting year: {selection.year}</p>
@@ -121,11 +125,7 @@ function ComparisonSidebar() {
         )}
 
         <div className="comparison-sidebar-actions">
-          <button
-            type="button"
-            className="btn"
-            onClick={handleCompare}
-          >
+          <button type="button" className="btn" onClick={handleCompare}>
             Compare ({selections.length})
           </button>
 

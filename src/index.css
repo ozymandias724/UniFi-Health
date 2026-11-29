@@ -25,3 +25,5 @@
 /* Comparison sidebar styles */
 @import "./styles/comparison/comparison-sidebar.css";
 @import "./styles/comparison/comparison-view.css";
+
+@import "./styles/finance-charts.css";

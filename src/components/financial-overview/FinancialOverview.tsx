@@ -18,7 +18,10 @@ interface FinancialOverviewProps {
 function FinancialOverview({ finances, variables }: FinancialOverviewProps) {
   return (
     <>
-      <RevenueCoverageDonut finances={finances} />
+      <RevenueCoverageDonut
+        revenue={finances.total_revenues_additions ?? null}
+        expenses={finances.total_expenses_deductions ?? null}
+      />
 
       <FinancialSummary finances={finances} />
 

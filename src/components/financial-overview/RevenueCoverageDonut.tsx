@@ -9,26 +9,27 @@
  */
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-import type { FinanceRecord } from "../../types/finance.ts";
-import { currencyFormatter, percentageFormatter } from "../../utils/formatters";
+import { compactCurrencyFormatter, currencyFormatter, percentageFormatter } from "../../utils/formatters";
 import { getRevenueCoverage } from "../../utils/getRevenueCoverage.ts";
 
 interface RevenueCoverageDonutProps {
-  finances: FinanceRecord;
+  revenue: number | null;
+  expenses: number | null;
+  compact?: boolean;
 }
 
-function RevenueCoverageDonut({ finances }: RevenueCoverageDonutProps) {
-  const coverage = getRevenueCoverage(
-    finances.total_revenues_additions,
-    finances.total_expenses_deductions,
-  );
-
+function RevenueCoverageDonut({
+  revenue: reportedRevenue,
+  expenses: reportedExpenses,
+  compact = false,
+}: RevenueCoverageDonutProps) {
+  const coverage = getRevenueCoverage(reportedRevenue, reportedExpenses);
   if (!coverage) {
     return (
-      <section className="revenue-coverage">
+      <section className={`revenue-coverage${compact ? " revenue-coverage--compact" : ""}`}>
         <div className="container">
-          <h3>Revenue Coverage</h3>
-          <p>Revenue coverage is unavailable for this institution.</p>
+          <h3>Expense-to-Revenue Ratio</h3>
+          <p>Expense-to-revenue ratio is unavailable for this institution.</p>
         </div>
       </section>
     );
@@ -44,6 +45,8 @@ function RevenueCoverageDonut({ finances }: RevenueCoverageDonutProps) {
     overrunShare,
   } = coverage;
 
+  const amountFormatter = compact ? compactCurrencyFormatter : currencyFormatter;
+
   const chartData = [
     {
       name: "Expenses within revenue",
@@ -58,9 +61,9 @@ function RevenueCoverageDonut({ finances }: RevenueCoverageDonutProps) {
   ];
 
   return (
-    <section className="revenue-coverage">
+    <section className={`revenue-coverage${compact ? " revenue-coverage--compact" : ""}`}>
       <div className="container">
-        <h3>Revenue Coverage</h3>
+        <h3>Expense-to-Revenue Ratio</h3>
 
         <div className="revenue-coverage-layout">
           <div
@@ -125,30 +128,30 @@ function RevenueCoverageDonut({ finances }: RevenueCoverageDonutProps) {
             <dl>
               <div>
                 <dt>Total Revenue</dt>
-                <dd>{currencyFormatter.format(revenue)}</dd>
+                <dd title={currencyFormatter.format(revenue)}>{amountFormatter.format(revenue)}</dd>
               </div>
               <div>
                 <dt>Total Expenses</dt>
-                <dd>{currencyFormatter.format(expenses)}</dd>
+                <dd title={currencyFormatter.format(expenses)}>{amountFormatter.format(expenses)}</dd>
               </div>
             </dl>
 
             <p>
               {exceededRevenue
-                ? `Reported expenses exceed revenue by ${currencyFormatter.format(
+                ? `Reported expenses exceed revenue by ${amountFormatter.format(
                     expenses - revenue,
                   )}.`
-                : `Revenue above reported expenses: ${currencyFormatter.format(
+                : `Revenue above reported expenses: ${amountFormatter.format(
                     revenueAboveExpenses,
                   )}.`}
             </p>
           </div>
         </div>
 
-        <p className="revenue-coverage-note">
+        {!compact && <p className="revenue-coverage-note">
           This compares reported totals, not net income or overall institutional
           financial health.
-        </p>
+        </p>}
       </div>
     </section>
   );

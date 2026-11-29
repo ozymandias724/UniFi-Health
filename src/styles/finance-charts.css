@@ -1,0 +1,31 @@
+/* Shared chart presentation, independent of page. */
+.finance-metric-chart {
+  min-width: 0; display: flex; flex-direction: column; gap: var(--space-sm);
+  padding: var(--space-md); border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg); background: var(--bg-panel);
+}
+.finance-metric-chart h3 { font-size: 1.15rem; }
+.finance-metric-chart p { font-size: .875rem; color: var(--text-secondary); }
+.finance-chart-scroll { overflow-x: auto; min-width: 0; }
+.finance-chart-plot { min-width: 0; }
+.finance-metric-chart .recharts-cartesian-axis-tick-value { fill: var(--text-secondary); }
+.finance-metric-chart .recharts-cartesian-axis-line,
+.finance-metric-chart .recharts-cartesian-axis-tick-line { stroke: var(--border-default); }
+.finance-metric-chart .recharts-legend-item-text { color: var(--text-primary) !important; }
+
+/* Select the presentation by chart width, not viewport width. */
+.finance-chart-responsive { container-type: inline-size; min-width: 0; }
+.finance-chart-compact { display: none; }
+.finance-compact-row { display: grid; gap: var(--space-xs); padding-block: var(--space-sm); border-bottom: 1px solid var(--border-default); }
+.finance-compact-row h4 { font-size: .875rem; overflow-wrap: anywhere; }
+.finance-compact-metric { display: grid; gap: var(--space-xs); }
+.finance-compact-value, .finance-compact-axis { display: flex; justify-content: space-between; gap: var(--space-sm); font-size: .8rem; color: var(--text-secondary); }
+.finance-compact-value strong { color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.finance-compact-track { position: relative; height: .65rem; background: var(--bg-subtle); border-radius: var(--radius-sm); }
+.finance-compact-bar { position: absolute; inset-block: 0; border-radius: 2px; }
+.finance-compact-reference, .finance-compact-zero { position: absolute; inset-block: -2px; border-left: 1px dashed var(--text-secondary); }
+.finance-compact-zero { border-left-style: solid; }
+@container (max-width: 36rem) {
+  .finance-chart-scroll { display: none; }
+  .finance-chart-compact { display: grid; gap: var(--space-xs); }
+}
