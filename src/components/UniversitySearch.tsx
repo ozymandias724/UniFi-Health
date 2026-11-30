@@ -30,9 +30,25 @@ function UniversitySearch({
   // Keep an editable query separate from the parent-owned selection.
   const selectedName = selectedUniversity?.inst_name ?? "";
   const selectedUnitid = selectedUniversity?.unitid ?? null;
-  const [search, setSearch] = useState(selectedName);
-  const [isEditing, setIsEditing] = useState(false);
+  const [query, setQuery] = useState<string | null>(null);
+  const [previousSelection, setPreviousSelection] = useState({
+    unitid: selectedUnitid,
+    name: selectedName,
+  });
   const [isOpen, setIsOpen] = useState(false);
+  // Reset local interaction state when the parent selection changes.
+  // Compare primitive values so recreated records do not interrupt an edit.
+  if (
+    previousSelection.unitid !== selectedUnitid ||
+    previousSelection.name !== selectedName
+  ) {
+    setPreviousSelection({ unitid: selectedUnitid, name: selectedName });
+    setQuery(null);
+    setIsOpen(false);
+  }
+
+  const search = query ?? selectedName;
+  const isEditing = query !== null;
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fuse = useMemo(
@@ -62,17 +78,6 @@ function UniversitySearch({
     [fuse, search],
   );
 
-  // Restore the input when navigation or a map selection changes the institution.
-  // Primitive dependencies avoid resetting an edit when a record is recreated.
-  useEffect(
-    function syncSearchWithSelection() {
-      setSearch(selectedName);
-      setIsEditing(false);
-      setIsOpen(false);
-    },
-    [selectedUnitid, selectedName],
-  );
-
   // Avoid blur-based dismissal: iOS Safari can remove a result before its
   // click handler fires when the search input loses focus.
   useEffect(function dismissSearchOnOutsidePointerDown() {
@@ -97,8 +102,7 @@ function UniversitySearch({
   }
 
   function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setSearch(event.target.value);
-    setIsEditing(true);
+    setQuery(event.target.value);
     setIsOpen(true);
   }
 
@@ -111,8 +115,7 @@ function UniversitySearch({
   }
 
   function handleUniversitySelect(university: University) {
-    setIsEditing(false);
-    setSearch(university.inst_name);
+    setQuery(null);
     setIsOpen(false);
     onSelect(university);
   }
