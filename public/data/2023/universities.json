@@ -1040,14 +1040,6 @@
     "longitude": -119.735199
   },
   {
-    "unitid": 114831,
-    "inst_name": "Foothill-De Anza Community College District",
-    "city": "Los Altos Hills",
-    "state_abbr": "CA",
-    "latitude": 37.361655,
-    "longitude": -122.127964
-  },
-  {
     "unitid": 114840,
     "inst_name": "Fuller Theological Seminary",
     "city": "Pasadena",
@@ -1200,14 +1192,6 @@
     "longitude": -117.983401
   },
   {
-    "unitid": 117681,
-    "inst_name": "Los Angeles Community College District Office",
-    "city": "Los Angeles",
-    "state_abbr": "CA",
-    "latitude": 34.048969,
-    "longitude": -118.258047
-  },
-  {
     "unitid": 117751,
     "inst_name": "The Master's University and Seminary",
     "city": "Santa Clarita",
@@ -1270,14 +1254,6 @@
     "state_abbr": "CA",
     "latitude": 32.71331,
     "longitude": -117.153305
-  },
-  {
-    "unitid": 120023,
-    "inst_name": "North Orange County Community College District",
-    "city": "Anaheim",
-    "state_abbr": "CA",
-    "latitude": 33.850118,
-    "longitude": -117.945394
   },
   {
     "unitid": 120166,
@@ -1696,14 +1672,6 @@
     "longitude": -121.362642
   },
   {
-    "unitid": 124557,
-    "inst_name": "University of California-System Administration Central Office",
-    "city": "Oakland",
-    "state_abbr": "CA",
-    "latitude": 37.802222,
-    "longitude": -122.27134
-  },
-  {
     "unitid": 125037,
     "inst_name": "The Colleges of Law at Ventura",
     "city": "Ventura",
@@ -1774,14 +1742,6 @@
     "state_abbr": "CA",
     "latitude": 34.085465,
     "longitude": -118.346613
-  },
-  {
-    "unitid": 126100,
-    "inst_name": "Yosemite Community College District Office",
-    "city": "Modesto",
-    "state_abbr": "CA",
-    "latitude": 37.660935,
-    "longitude": -121.038612
   },
   {
     "unitid": 126182,
@@ -3678,14 +3638,6 @@
     "state_abbr": "IL",
     "latitude": 41.877618,
     "longitude": -87.62724
-  },
-  {
-    "unitid": 144777,
-    "inst_name": "DeVry University-Administrative Office",
-    "city": "Lisle",
-    "state_abbr": "IL",
-    "latitude": 41.807204,
-    "longitude": -88.116625
   },
   {
     "unitid": 144883,
@@ -14768,14 +14720,6 @@
     "longitude": -72.520919
   },
   {
-    "unitid": 231156,
-    "inst_name": "Vermont State Colleges-Office of the Chancellor",
-    "city": "Montpelier",
-    "state_abbr": "VT",
-    "latitude": 44.25425,
-    "longitude": -72.572581
-  },
-  {
     "unitid": 231174,
     "inst_name": "University of Vermont",
     "city": "Burlington",
@@ -16232,14 +16176,6 @@
     "longitude": -65.826857
   },
   {
-    "unitid": 242671,
-    "inst_name": "Inter American University of Puerto Rico-Central Office",
-    "city": "San Juan",
-    "state_abbr": "PR",
-    "latitude": 18.403964,
-    "longitude": -66.069533
-  },
-  {
     "unitid": 242972,
     "inst_name": "NUC University",
     "city": "Bayamon",
@@ -17288,14 +17224,6 @@
     "longitude": -84.354907
   },
   {
-    "unitid": 438665,
-    "inst_name": "Rancho Santiago Community College District Office",
-    "city": "Santa Ana",
-    "state_abbr": "CA",
-    "latitude": 33.767331,
-    "longitude": -117.868261
-  },
-  {
     "unitid": 439020,
     "inst_name": "Midwest College of Oriental Medicine-Skokie",
     "city": "Skokie",
@@ -17398,14 +17326,6 @@
     "state_abbr": "CA",
     "latitude": 34.093329,
     "longitude": -117.72351
-  },
-  {
-    "unitid": 440138,
-    "inst_name": "Antioch University-System Administration",
-    "city": "Yellow Springs",
-    "state_abbr": "OH",
-    "latitude": 39.80321,
-    "longitude": -83.908684
   },
   {
     "unitid": 440396,
@@ -17936,14 +17856,6 @@
     "longitude": -92.28758
   },
   {
-    "unitid": 448381,
-    "inst_name": "San Joaquin Valley College-Central Administrative Office",
-    "city": "Visalia",
-    "state_abbr": "CA",
-    "latitude": 36.298938,
-    "longitude": -119.333362
-  },
-  {
     "unitid": 448691,
     "inst_name": "International Institute for Restorative Practices",
     "city": "Bethlehem",
@@ -18134,14 +18046,6 @@
     "state_abbr": "VA",
     "latitude": 39.138687,
     "longitude": -77.690939
-  },
-  {
-    "unitid": 454218,
-    "inst_name": "Chamberlain University-Administrative Office",
-    "city": "Chicago",
-    "state_abbr": "IL",
-    "latitude": 41.880848,
-    "longitude": -87.640164
   },
   {
     "unitid": 454689,
@@ -18886,14 +18790,6 @@
     "state_abbr": "CA",
     "latitude": 32.732001,
     "longitude": -117.217661
-  },
-  {
-    "unitid": 485467,
-    "inst_name": "Carrington College-Administrative Office",
-    "city": "Sacramento",
-    "state_abbr": "CA",
-    "latitude": 38.556104,
-    "longitude": -121.371383
   },
   {
     "unitid": 485519,

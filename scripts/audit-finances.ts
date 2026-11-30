@@ -114,6 +114,150 @@ function isRetained(row: RecordRow): boolean {
   return !hasExcludedReportingFlag(row.parent_child_flag);
 }
 
+function median(values: number[]): number | null {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function compareTotals(rows: RecordRow[]): void {
+  const comparable = rows.flatMap((row) => {
+    const broadRevenue = row.total_revenues_additions;
+    const broadExpenses = row.total_expenses_deductions;
+    const currentRevenue = row.rev_total_current;
+    const currentExpenses = row.exp_total_current;
+    if (
+      !isPopulated(broadRevenue) ||
+      !isPopulated(broadExpenses) ||
+      !isPopulated(currentRevenue) ||
+      !isPopulated(currentExpenses)
+    )
+      return [];
+    return [
+      {
+        unitid: row.unitid,
+        form: isReportingForm(row.reporting_form)
+          ? String(row.reporting_form)
+          : "unknown",
+        broadRevenue,
+        broadExpenses,
+        currentRevenue,
+        currentExpenses,
+        broadBalance: broadRevenue - broadExpenses,
+        currentBalance: currentRevenue - currentExpenses,
+      },
+    ];
+  });
+
+  function medianDifference(pairs: [number, number][]): string {
+    const value = median(
+      pairs.flatMap(([broad, current]) =>
+        current === 0
+          ? []
+          : [(100 * Math.abs(broad - current)) / Math.abs(current)],
+      ),
+    );
+    return value === null ? "—" : `${value.toFixed(2)}%`;
+  }
+
+  function summarize(group: typeof comparable, form: string) {
+    return {
+      form,
+      comparable: group.length,
+      identicalRevenue: group.filter((r) => r.broadRevenue === r.currentRevenue)
+        .length,
+      identicalExpenses: group.filter(
+        (r) => r.broadExpenses === r.currentExpenses,
+      ).length,
+      identicalBoth: group.filter(
+        (r) =>
+          r.broadRevenue === r.currentRevenue &&
+          r.broadExpenses === r.currentExpenses,
+      ).length,
+      medianRevenueDifference: medianDifference(
+        group.map((r) => [r.broadRevenue, r.currentRevenue]),
+      ),
+      medianExpenseDifference: medianDifference(
+        group.map((r) => [r.broadExpenses, r.currentExpenses]),
+      ),
+      surplusToDeficit: group.filter(
+        (r) => r.broadBalance > 0 && r.currentBalance < 0,
+      ).length,
+      deficitToSurplus: group.filter(
+        (r) => r.broadBalance < 0 && r.currentBalance > 0,
+      ).length,
+      breakEvenTransitions: group.filter(
+        (r) => (r.broadBalance === 0) !== (r.currentBalance === 0),
+      ).length,
+    };
+  }
+
+  console.log("\n5. BROAD VS CURRENT TOTALS — RETAINED ENTRIES");
+  console.log(
+    `Comparable (all four values populated): ${comparable.length} / ${rows.length}`,
+  );
+  console.log(
+    "Median absolute difference = |broad - current| / |current| × 100; zero current values omitted from the respective median.",
+  );
+  console.log(
+    "Balance = revenue minus expenses; transitions are broad → current, not operating-margin or map-color classifications.",
+  );
+  const forms = [...new Set(comparable.map((r) => r.form))].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+  console.table([
+    summarize(comparable, "All"),
+    ...forms.map((form) =>
+      summarize(
+        comparable.filter((r) => r.form === form),
+        form,
+      ),
+    ),
+  ]);
+
+  console.log("\n6. ZERO AND NEGATIVE VALUES — RETAINED ENTRIES");
+  console.table(
+    PAIRS.flatMap(([, revenue, expenses]) =>
+      [revenue, expenses].map((field) => ({
+        field,
+        zero: rows.filter((r) => r[field] === 0).length,
+        negative: rows.filter((r) => {
+          const value = r[field];
+          return isPopulated(value) && value < 0;
+        }).length,
+        unavailable: rows.filter((r) => !isPopulated(r[field])).length,
+      })),
+    ),
+  );
+
+  console.log("\n7. LARGEST ABSOLUTE DISCREPANCIES — RETAINED ENTRIES");
+  for (const metric of ["revenue", "expenses", "balance"] as const) {
+    const ranked = comparable
+      .map((r) => {
+        const [broad, current] =
+          metric === "revenue"
+            ? [r.broadRevenue, r.currentRevenue]
+            : metric === "expenses"
+              ? [r.broadExpenses, r.currentExpenses]
+              : [r.broadBalance, r.currentBalance];
+        return {
+          unitid: r.unitid,
+          form: r.form,
+          broad,
+          current,
+          difference: broad - current,
+        };
+      })
+      .filter((r) => r.difference !== 0)
+      .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference));
+    console.log(`Top 10 by absolute ${metric} difference (dollars):`);
+    console.table(ranked.slice(0, 10));
+  }
+}
+
 export async function auditFinances(path = DEFAULT_PATH): Promise<void> {
   const raw: unknown = JSON.parse(await readFile(path, "utf8"));
   if (!Array.isArray(raw) || !raw.every(isRecord)) {
@@ -183,6 +327,8 @@ export async function auditFinances(path = DEFAULT_PATH): Promise<void> {
       `Retained entries with null/missing reporting form: ${unknownForm.length}`,
     );
   }
+  compareTotals(retained);
+
   console.log(
     "\nReminder: unmatched API records may appear as all-null summaries; the JSON does not identify them separately.",
   );

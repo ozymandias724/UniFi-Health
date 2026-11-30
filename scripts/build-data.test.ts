@@ -47,7 +47,7 @@ function finance(unitid: number, overrides: Row = {}): Row {
     assets: null,
     liabilities: null,
     equity_end: null,
-    rep_fte: null,
+    rep_fte: 1200,
     ...overrides,
   };
 }
@@ -105,12 +105,17 @@ function withBuild(
 
 test("dry run classifies records and does not modify published files", () => {
   withBuild(
-    [1, 2, 3, 4, 5].map(university),
+    [1, 2, 3, 4, 5, 6].map(university),
     [
       finance(1),
       finance(2, { parent_child_flag: 3 }),
       finance(3, { total_revenues_additions: null }),
-      finance(4, { total_revenues_additions: 0, total_expenses_deductions: 0 }),
+      finance(4, {
+        total_revenues_additions: 0,
+        total_expenses_deductions: 0,
+        rep_fte: 0,
+      }),
+      finance(6, { rep_fte: null }),
     ],
     false,
     (result) => {
@@ -118,6 +123,10 @@ test("dry run classifies records and does not modify published files", () => {
       assert.match(result.output, /Unmatched finance records: 1/);
       assert.match(result.output, /Excluded partial reporting: 1/);
       assert.match(result.output, /Excluded missing totals: 1/);
+      assert.match(
+        result.output,
+        /Excluded potential administrative entities: 1/,
+      );
       assert.match(result.output, /Eligible institutions: 2/);
       assert.equal(result.universities, "original universities");
       assert.equal(result.finances, "original finances");
@@ -127,9 +136,10 @@ test("dry run classifies records and does not modify published files", () => {
 
 test("publish writes aligned eligible UNITIDs in directory order", () => {
   withBuild(
-    [university(3), university(1), university(2)],
+    [university(3), university(4), university(1), university(2)],
     [
-      finance(1, { parent_child_flag: null }),
+      finance(1, { parent_child_flag: null, rep_fte: null }),
+      finance(4, { rep_fte: null }),
       finance(2, { parent_child_flag: 5 }),
       finance(3, { rep_fte: 1200 }),
     ],

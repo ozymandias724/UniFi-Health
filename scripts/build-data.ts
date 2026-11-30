@@ -12,7 +12,10 @@ import type { UniversityFinanceSummary } from "../src/types/finance.ts";
 
 import { isRecord, isUnitid, isNullableNumber } from "./utils/validation.ts";
 
-import { hasExcludedReportingFlag } from "./utils/institutionEligibility.ts";
+import {
+  hasExcludedReportingFlag,
+  isPotentialAdministrativeEntity,
+} from "./utils/institutionEligibility.ts";
 
 import { parseReportingYear } from "./utils/parseReportingYear.ts";
 const YEAR = parseReportingYear();
@@ -32,6 +35,7 @@ interface BuildStats {
   unmatched: number;
   partialReporting: number;
   missingTotals: number;
+  administrativeEntities: number;
   eligible: number;
 }
 
@@ -153,6 +157,7 @@ export async function buildData(publish = false): Promise<void> {
     unmatched: 0,
     partialReporting: 0,
     missingTotals: 0,
+    administrativeEntities: 0,
     eligible: 0,
   };
 
@@ -171,6 +176,16 @@ export async function buildData(publish = false): Promise<void> {
 
     if (!hasFinancialTotals(finance)) {
       stats.missingTotals++;
+      continue;
+    }
+
+    if (
+      isPotentialAdministrativeEntity(
+        finance.parent_child_flag,
+        finance.rep_fte,
+      )
+    ) {
+      stats.administrativeEntities++;
       continue;
     }
 
@@ -195,6 +210,7 @@ export async function buildData(publish = false): Promise<void> {
     stats.unmatched +
       stats.partialReporting +
       stats.missingTotals +
+      stats.administrativeEntities +
       stats.eligible
   ) {
     throw new Error("Build statistics do not reconcile.");
@@ -204,6 +220,9 @@ export async function buildData(publish = false): Promise<void> {
   console.log(`Unmatched finance records: ${stats.unmatched}`);
   console.log(`Excluded partial reporting: ${stats.partialReporting}`);
   console.log(`Excluded missing totals: ${stats.missingTotals}`);
+  console.log(
+    `Excluded potential administrative entities: ${stats.administrativeEntities}`,
+  );
   console.log(`Eligible institutions: ${stats.eligible}`);
 
   if (!publish) {
