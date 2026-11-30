@@ -6,10 +6,9 @@
  */
 
 // react stuff
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 // my components
-import { fetchUniversityDirectory, fetchFinanceSummaries } from "../services/universityData";
 import type { University } from "../types/university.ts";
 import type { UniversityFinanceSummary } from "../types/finance";
 import UniversitySearch from "../components/UniversitySearch";
@@ -17,6 +16,8 @@ import MapNavigator from "../components/map/MapNavigator";
 
 import UniversityMarkers from "../components/map/UniversityMarkers";
 import { useReportingYear } from "../hooks/useReportingYear";
+import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
+import { useFinanceSummaries } from "../hooks/useFinanceSummaries";
 import YearSelector from "../components/YearSelector";
 
 // leaflet stuff
@@ -25,23 +26,23 @@ import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 import "leaflet/dist/leaflet.css";
 
+const EMPTY_UNIVERSITIES: University[] = [];
+const EMPTY_FINANCES: UniversityFinanceSummary[] = [];
+
 function MapView() {
   const { year } = useReportingYear();
 
-  const [mapData, setMapData] = useState<{
-    year: number;
-    universities: University[];
-    finances: UniversityFinanceSummary[];
-    error: boolean;
-  } | null>(null);
+  const directory = useUniversityDirectory(year);
+  const summaries = useFinanceSummaries(year);
 
-  const currentData = mapData?.year === year ? mapData : null;
+  const hasError = directory.status === "error" || summaries.status === "error";
+  const isReady =
+    directory.status === "success" && summaries.status === "success";
+  const isLoading = !hasError && !isReady;
 
-  const universities = currentData?.universities ?? [];
-  const finances = currentData?.finances ?? [];
-
-  const isLoading = currentData === null;
-  const hasError = currentData?.error === true;
+  // Keep markers and search empty until both annual datasets are available.
+  const universities = isReady ? directory.data : EMPTY_UNIVERSITIES;
+  const finances = isReady ? summaries.data : EMPTY_FINANCES;
 
   // The URL is the source of truth for institution selection.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -69,48 +70,9 @@ function MapView() {
   }
 
   const financesByUnitid = useMemo(
-    () =>
-      new Map(
-        (currentData?.finances ?? []).map((record) => [record.unitid, record]),
-      ),
-    [currentData],
+    () => new Map(finances.map((record) => [record.unitid, record])),
+    [finances],
   );
-
-  // Load matching directory and financial summaries for the reporting year.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    Promise.all([
-      fetchUniversityDirectory(year, controller.signal),
-      fetchFinanceSummaries(year, controller.signal),
-    ])
-      .then(([universities, finances]) => {
-        if (!controller.signal.aborted) {
-          setMapData({
-            year,
-            universities,
-            finances,
-            error: false,
-          });
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          console.error("Failed to load map data:", error);
-
-          setMapData({
-            year,
-            universities: [],
-            finances: [],
-            error: true,
-          });
-
-          controller.abort();
-        }
-      });
-
-    return () => controller.abort();
-  }, [year]);
 
   return (
     <main className="main">
