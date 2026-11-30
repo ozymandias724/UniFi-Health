@@ -129,6 +129,7 @@ function MapView() {
 
           <UniversitySearch
             universities={universities}
+            selectedUniversity={selectedUniversity}
             onSelect={handleUniversitySelect}
           />
 

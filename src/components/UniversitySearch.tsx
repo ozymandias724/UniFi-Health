@@ -1,14 +1,14 @@
-/*
+/**
  * Shared university search for Explorer and Map View.
  * Fuse.js searches name, city, and state, returning up to ten result buttons.
- * The input and dropdown state stay local; onSelect passes the chosen record
- * to the page, which decides whether to fetch finances or navigate the map.
+ * The parent owns the selected university; the input and dropdown stay local.
+ * The input reflects the parent selection, including URL-restored selections.
  *
- * Editing the input clears this component's selected result, but does not
- * notify the parent until another result is chosen. Escape closes the list,
- * and pointer/blur handling allows a result click to complete before closing.
+ * Editing the input does not change the parent selection until another result
+ * is chosen. Escape closes the list,
+ * and outside pointer interactions dismiss the list without relying on blur.
  * Potential follow-ups include a no-results message, arrow-key navigation,
- * debouncing, and prebuilding the Fuse index.
+ * keyboard focus dismissal, debouncing, and prebuilding the Fuse index.
  *
  * Fuse.js reference: https://www.fusejs.io/articles/using-fuse-with-react.html
  */
@@ -18,42 +18,23 @@ import type { University } from "../types/university.ts";
 
 interface UniversitySearchProps {
   universities: University[];
+  selectedUniversity: University | null;
   onSelect: (university: University) => void;
 }
 
-function UniversitySearch({ universities, onSelect }: UniversitySearchProps) {
-  const [search, setSearch] = useState("");
-  const [selectedUniversity, setSelectedUniversity] =
-    useState<University | null>(null);
+function UniversitySearch({
+  universities,
+  selectedUniversity,
+  onSelect,
+}: UniversitySearchProps) {
+  // Keep an editable query separate from the parent-owned selection.
+  const selectedName = selectedUniversity?.inst_name ?? "";
+  const selectedUnitid = selectedUniversity?.unitid ?? null;
+  const [search, setSearch] = useState(selectedName);
+  const [isEditing, setIsEditing] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const pointerDownInside = useRef(false);
-
-  useEffect(() => {
-    function handlePointerDown(event: PointerEvent) {
-      pointerDownInside.current =
-        event.target instanceof Node &&
-        (searchRef.current?.contains(event.target) ?? false);
-      if (!pointerDownInside.current) {
-        setIsOpen(false);
-      }
-    }
-
-    function handlePointerEnd() {
-      pointerDownInside.current = false;
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("pointerup", handlePointerEnd);
-    document.addEventListener("pointercancel", handlePointerEnd);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("pointerup", handlePointerEnd);
-      document.removeEventListener("pointercancel", handlePointerEnd);
-    };
-  }, []);
-
   const fuse = useMemo(
     () =>
       new Fuse(universities, {
@@ -70,64 +51,102 @@ function UniversitySearch({ universities, onSelect }: UniversitySearchProps) {
     [universities],
   );
 
-  const results = useMemo(() => {
-    const query = search.trim();
+  const results = useMemo(
+    function findMatchingUniversities() {
+      const query = search.trim();
 
-    return query
-      ? fuse.search(query, { limit: 10 }).map((result) => result.item)
-      : [];
-  }, [fuse, search]);
+      return query
+        ? fuse.search(query, { limit: 10 }).map((result) => result.item)
+        : [];
+    },
+    [fuse, search],
+  );
+
+  // Restore the input when navigation or a map selection changes the institution.
+  // Primitive dependencies avoid resetting an edit when a record is recreated.
+  useEffect(
+    function syncSearchWithSelection() {
+      setSearch(selectedName);
+      setIsEditing(false);
+      setIsOpen(false);
+    },
+    [selectedUnitid, selectedName],
+  );
+
+  // Avoid blur-based dismissal: iOS Safari can remove a result before its
+  // click handler fires when the search input loses focus.
+  useEffect(function dismissSearchOnOutsidePointerDown() {
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        searchRef.current &&
+        !searchRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
+
+  function openSearch() {
+    setIsOpen(true);
+  }
+
+  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setSearch(event.target.value);
+    setIsEditing(true);
+    setIsOpen(true);
+  }
+
+  function handleSearchKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      inputRef.current?.focus();
+      setIsOpen(false);
+    }
+  }
+
+  function handleUniversitySelect(university: University) {
+    setIsEditing(false);
+    setSearch(university.inst_name);
+    setIsOpen(false);
+    onSelect(university);
+  }
 
   return (
     <section className="university-search">
       <div
         ref={searchRef}
         className="container university-search-control"
-        onBlur={(event) => {
-          // A clicked result may blur the input without receiving focus.
-          if (
-            !event.currentTarget.contains(event.relatedTarget) &&
-            !pointerDownInside.current
-          ) {
-            setIsOpen(false);
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && isOpen) {
-            event.preventDefault();
-            inputRef.current?.focus();
-            setIsOpen(false);
-          }
-        }}
+        onKeyDown={handleSearchKeyDown}
       >
         <input
           ref={inputRef}
           id="university-search-input"
           type="search"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
           aria-label="Search universities"
           placeholder="Search universities..."
           value={search}
-          onFocus={() => setIsOpen(true)}
-          onClick={() => setIsOpen(true)}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setSelectedUniversity(null);
-            setIsOpen(true);
-          }}
+          onFocus={openSearch}
+          onClick={openSearch}
+          onChange={handleSearchChange}
         />
 
-        {isOpen && search.trim() && !selectedUniversity && (
+        {isOpen && search.trim() && (!selectedUniversity || isEditing) && (
           <ul>
             {results.map((university) => (
               <li key={university.unitid}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedUniversity(university);
-                    setSearch(university.inst_name);
-                    setIsOpen(false);
-                    onSelect(university);
-                  }}
+                  onClick={() => handleUniversitySelect(university)}
                 >
                   {university.inst_name} — {university.city},{" "}
                   {university.state_abbr}
