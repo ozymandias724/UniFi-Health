@@ -17,6 +17,7 @@ const summaryFields = [
   "assets",
   "liabilities",
   "equity_end",
+  "rep_fte",
 ] as const;
 
 function expectedSummary(
@@ -68,6 +69,7 @@ test("retries, follows pages, normalizes missing values, and omits unmatched ins
             year: 2023,
             parent_child_flag: 3,
             parent_unitid: 167358,
+            rep_fte: 1200,
             rev_total_current: 71758000,
             exp_total_current: 34476000,
             total_revenues_additions: -1,
@@ -86,6 +88,7 @@ test("retries, follows pages, normalizes missing values, and omits unmatched ins
           parent_child_flag: 1,
           assets: 0,
           liabilities: -2,
+          rep_fte: -2,
           total_revenues_additions: -10,
           total_expenses_deductions: -3,
         },
@@ -103,6 +106,7 @@ test("retries, follows pages, normalizes missing values, and omits unmatched ins
   assert.equal(calls, 3);
   assert.deepEqual(JSON.parse(await readFile(output, "utf8")), [
     expectedSummary(101, {
+      rep_fte: 1200,
       parent_child_flag: 3,
       parent_unitid: 167358,
       rev_total_current: 71758000,

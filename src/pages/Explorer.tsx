@@ -8,10 +8,10 @@
  * institution and loads its financial data.
  */
 import {
-  getUniversities,
-  getUniversityFinances,
-  getVariables,
-} from "../services/ipeds";
+  fetchUniversityDirectory,
+  fetchUniversityFinances,
+  fetchVariableMetadata,
+} from "../services/universityData";
 
 import type { University } from "../types/university.ts";
 import type { FinanceRecord } from "../types/finance.ts";
@@ -109,7 +109,7 @@ function Explorer() {
   useEffect(() => {
     const controller = new AbortController();
 
-    getUniversities(year, controller.signal)
+    fetchUniversityDirectory(year, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           setDirectoryResult({ year, data, error: false });
@@ -132,7 +132,7 @@ function Explorer() {
     const controller = new AbortController();
     const unitid = selectedUniversity.unitid;
 
-    getUniversityFinances(unitid, year, controller.signal)
+    fetchUniversityFinances(unitid, year, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           setFinanceResult({
@@ -162,7 +162,7 @@ function Explorer() {
   useEffect(() => {
     const controller = new AbortController();
 
-    getVariables(controller.signal)
+    fetchVariableMetadata(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           setVariables(data);

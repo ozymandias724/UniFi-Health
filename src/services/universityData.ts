@@ -1,10 +1,10 @@
 /*
- * Shared IPEDS data shapes and fetch functions. The directory, variable
+ * University data access. The directory, variable
  * metadata, and map summaries are static JSON served from Vite's base URL.
  * Detailed Explorer records are fetched from the Education Data Portal API.
  *
  * Nullable fields represent unavailable values; callers decide how to render
- * or exclude them. Failed HTTP responses throw so pages can report errors.
+ * or exclude them. Request failures reject; callers manage request state.
  */
 import type {
   FinanceRecord,
@@ -18,7 +18,7 @@ import { fetchJson } from "../utils/fetchJson.ts";
 
 const DATA_URL = `${import.meta.env.BASE_URL}data`;
 
-export function getFinanceSummaries(
+export function fetchFinanceSummaries(
   year: number = DEFAULT_YEAR,
   signal?: AbortSignal,
 ): Promise<UniversityFinanceSummary[]> {
@@ -29,7 +29,7 @@ export function getFinanceSummaries(
   );
 }
 
-export function getUniversities(
+export function fetchUniversityDirectory(
   year: number = DEFAULT_YEAR,
   signal?: AbortSignal,
 ): Promise<University[]> {
@@ -40,7 +40,7 @@ export function getUniversities(
   );
 }
 
-export function getVariables(
+export function fetchVariableMetadata(
   signal?: AbortSignal,
 ): Promise<Record<string, VariableMetadata>> {
   return fetchJson<Record<string, VariableMetadata>>(
@@ -50,7 +50,7 @@ export function getVariables(
   );
 }
 
-export async function getUniversityFinances(
+export async function fetchUniversityFinances(
   unitid: number,
   year: number,
   signal?: AbortSignal,

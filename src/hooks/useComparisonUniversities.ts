@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getUniversities, getFinanceSummaries } from "../services/ipeds";
+import { fetchUniversityDirectory, fetchFinanceSummaries } from "../services/universityData";
 import type { UniversityFinanceSummary } from "../types/finance";
 import type { University } from "../types/university";
 import type { ComparisonSelection } from "../types/comparison";
@@ -35,7 +35,7 @@ export function useComparisonUniversities(selections: ComparisonSelection[]) {
     const years = yearsKey.split(",").map(Number);
 
     for (const year of years) {
-      getUniversities(year, controller.signal)
+      fetchUniversityDirectory(year, controller.signal)
         .then((universities) => {
           if (controller.signal.aborted) return;
 
@@ -52,7 +52,7 @@ export function useComparisonUniversities(selections: ComparisonSelection[]) {
             [year]: { year, universities: [], error: true },
           }));
         });
-      getFinanceSummaries(year, controller.signal)
+      fetchFinanceSummaries(year, controller.signal)
         .then((finances) => {
           if (controller.signal.aborted) return;
 

@@ -47,6 +47,7 @@ function finance(unitid: number, overrides: Row = {}): Row {
     assets: null,
     liabilities: null,
     equity_end: null,
+    rep_fte: null,
     ...overrides,
   };
 }
@@ -130,7 +131,7 @@ test("publish writes aligned eligible UNITIDs in directory order", () => {
     [
       finance(1, { parent_child_flag: null }),
       finance(2, { parent_child_flag: 5 }),
-      finance(3),
+      finance(3, { rep_fte: 1200 }),
     ],
     true,
     (result) => {
@@ -142,6 +143,10 @@ test("publish writes aligned eligible UNITIDs in directory order", () => {
       assert.deepEqual(
         JSON.parse(result.finances).map((r: Row) => r.unitid),
         [3, 1],
+      );
+      assert.deepEqual(
+        JSON.parse(result.finances).map((r: Row) => r.rep_fte),
+        [1200, null],
       );
     },
   );
@@ -206,6 +211,18 @@ const invalidCases: Array<[string, unknown, unknown, RegExp]> = [
     [university(1)],
     [finance(1, { total_revenues_additions: "100" })],
     /Invalid total_revenues_additions/,
+  ],
+  [
+    "invalid enrollment value",
+    [university(1)],
+    [finance(1, { rep_fte: "1200" })],
+    /Invalid rep_fte/,
+  ],
+  [
+    "missing enrollment field",
+    [university(1)],
+    [finance(1, { rep_fte: undefined })],
+    /Invalid rep_fte/,
   ],
   [
     "invalid reporting form",

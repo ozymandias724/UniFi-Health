@@ -9,7 +9,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
 // my components
-import { getUniversities, getFinanceSummaries } from "../services/ipeds";
+import { fetchUniversityDirectory, fetchFinanceSummaries } from "../services/universityData";
 import type { University } from "../types/university.ts";
 import type { UniversityFinanceSummary } from "../types/finance";
 import UniversitySearch from "../components/UniversitySearch";
@@ -81,8 +81,8 @@ function MapView() {
     const controller = new AbortController();
 
     Promise.all([
-      getUniversities(year, controller.signal),
-      getFinanceSummaries(year, controller.signal),
+      fetchUniversityDirectory(year, controller.signal),
+      fetchFinanceSummaries(year, controller.signal),
     ])
       .then(([universities, finances]) => {
         if (!controller.signal.aborted) {
