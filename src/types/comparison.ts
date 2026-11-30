@@ -1,6 +1,6 @@
-import type { University } from "./university";
-import type { UniversityFinanceSummary } from "./finance";
-import type { DataResult } from "./dataResult";
+import type { University } from "./university.ts";
+import type { UniversityFinanceSummary } from "./finance.ts";
+import type { DataResult } from "./dataResult.ts";
 
 export interface ComparisonSelection {
   unitid: number;

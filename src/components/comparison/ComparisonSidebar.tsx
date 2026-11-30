@@ -92,35 +92,42 @@ function ComparisonSidebar() {
           <p>No institutions selected.</p>
         ) : (
           <ul className="comparison-selections">
-            {results.map(({ selection, university, isLoading }) => (
-              <li key={getComparisonKey(selection)}>
-                <div>
-                  <strong>
-                    {isLoading ? (
-                      "Loading university..."
-                    ) : (
-                      <a href={`/?unitid=${selection.unitid}`}>
-                        {university?.inst_name ??
-                          `IPEDS ID: ${selection.unitid}`}
-                      </a>
-                    )}
-                  </strong>
+            {results.map(({ selection, university }) => {
+              const institution =
+                university.status === "success" ? university.data : null;
 
-                  <p>Reporting year: {selection.year}</p>
-                </div>
+              const isLoading = university.status === "loading";
 
-                <button
-                  type="button"
-                  className="btn"
-                  data-variant="secondary"
-                  data-size="sm"
-                  onClick={() => removeSelection(selection)}
-                  aria-label={`Remove ${university?.inst_name ?? selection.unitid}, ${selection.year}`}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
+              return (
+                <li key={getComparisonKey(selection)}>
+                  <div>
+                    <strong>
+                      {isLoading ? (
+                        "Loading university..."
+                      ) : (
+                        <a href={`/?unitid=${selection.unitid}`}>
+                          {institution?.inst_name ??
+                            `IPEDS ID: ${selection.unitid}`}
+                        </a>
+                      )}
+                    </strong>
+
+                    <p>Reporting year: {selection.year}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn"
+                    data-variant="secondary"
+                    data-size="sm"
+                    onClick={() => removeSelection(selection)}
+                    aria-label={`Remove ${institution?.inst_name ?? selection.unitid}, ${selection.year}`}
+                  >
+                    Remove
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
 

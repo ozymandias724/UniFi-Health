@@ -7,7 +7,7 @@
  * The URL owns institution and reporting year selection; this page derives the selected
  * institution and loads its financial data.
  */
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useUniversityFinances } from "../hooks/useUniversityFinances";
 import { useVariableMetadata } from "../hooks/useVariableMetadata";
@@ -22,7 +22,12 @@ import FinancialOverview from "../components/financial-overview/FinancialOvervie
 import { useReportingYear } from "../hooks/useReportingYear";
 import YearSelector from "../components/YearSelector";
 
-import AddToCompareButton from "../components/comparison/AddToCompareButton";
+// import AddToCompareButton from "../components/comparison/AddToCompareButton";
+
+import ReportingDataStatus from "../components/ReportingDataStatus.tsx";
+
+import PageIntro from "../components/PageIntro";
+import SelectedUniversitySummary from "../components/SelectedUniversitySummary";
 
 const EMPTY_UNIVERSITIES: University[] = [];
 const EMPTY_METADATA: Record<string, VariableMetadata> = {};
@@ -68,15 +73,12 @@ function Explorer() {
   return (
     <main className="main">
       {/* Introduction section */}
-      <section className="intro">
-        <div className="container">
-          <h1>University Financial Explorer</h1>
-          <p>
-            Loaded {universities.length} universities for {year}.
-          </p>
-          <YearSelector />
-        </div>
-      </section>
+      <PageIntro title="University Financial Explorer">
+        <p>
+          Loaded {universities.length} universities for {year}.
+        </p>
+        <YearSelector />
+      </PageIntro>
 
       {/* University search section */}
       <UniversitySearch
@@ -87,66 +89,19 @@ function Explorer() {
 
       {/* Display selected university information */}
       {selectedUniversity && (
-        <section className="selected-university">
-          <div className="container">
-            <p>Selected University:</p>
-            <h2>{selectedUniversity.inst_name}</h2>
-            <p>
-              {selectedUniversity.city}, {selectedUniversity.state_abbr}
-            </p>
-            <p>IPEDS ID: {selectedUniversity.unitid}</p>
-            <div className="university-actions">
-              <Link
-                className="btn"
-                data-variant="secondary"
-                to={`/map-view?unitid=${selectedUniversity.unitid}&year=${year}`}
-              >
-                View on Map
-              </Link>
-              <AddToCompareButton
-                unitid={selectedUniversity.unitid}
-                year={year}
-              />
-            </div>
-          </div>
-        </section>
+        <SelectedUniversitySummary
+          university={selectedUniversity}
+          year={year}
+        />
       )}
 
-      {/* Reporting data availability */}
-      {directory.status === "error" && (
-        <p role="alert">
-          Unable to load the university directory for {year}. Please try again.
-        </p>
-      )}
-
-      {directory.status === "loading" && (
-        <p role="status">Loading university directory for {year}...</p>
-      )}
-
-      {directory.status === "success" &&
-        hasValidUnitid &&
-        !selectedUniversity && (
-          <p role="status">
-            The selected university is not available in the {year} dataset. Try
-            selecting another reporting year.
-          </p>
-        )}
-
-      {finance.status === "error" && (
-        <p role="alert">
-          Unable to load financial data for {year}. Please try again.
-        </p>
-      )}
-
-      {finance.status === "loading" && (
-        <p role="status">Loading financial data for {year}...</p>
-      )}
-
-      {finance.status === "success" && finance.data === null && (
-        <p role="status">
-          No financial data is available for this university in {year}.
-        </p>
-      )}
+      <ReportingDataStatus
+        year={year}
+        directory={directory}
+        finance={finance}
+        hasValidUnitid={hasValidUnitid}
+        selectedUniversity={selectedUniversity}
+      />
 
       {/* Display financial data for the selected university */}
       {finances && (

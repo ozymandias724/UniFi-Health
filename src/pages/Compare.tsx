@@ -1,10 +1,12 @@
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { parseComparisonSelections } from "../utils/comparisonParams";
 import { getComparisonKey } from "../utils/getComparisonKey";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
-import RevenueCoverageDonut from "../components/financial-overview/RevenueCoverageDonut";
+import PageIntro from "../components/PageIntro";
+
+//
 import { buildFinanceChartRow } from "../utils/buildFinanceChartRow";
 import RevenueExpenseChart from "../components/charts/RevenueExpenseChart";
 import RevenueCoverageChart from "../components/charts/RevenueCoverageChart";
@@ -13,6 +15,8 @@ import LiabilitiesAssetsRatioChart from "../components/charts/LiabilitiesAssetsR
 import NetAssetsChart from "../components/charts/NetAssetsChart";
 import EnrollmentChart from "../components/charts/EnrollmentChart";
 import PerStudentFinanceChart from "../components/charts/PerStudentFinanceChart";
+
+import ComparisonCard from "../components/comparison/ComparisonCard";
 
 function Compare() {
   const [searchParams] = useSearchParams();
@@ -36,15 +40,12 @@ function Compare() {
 
   return (
     <main className="main comparison-view">
-      <section className="intro">
-        <div className="container">
-          <h1>Compare Universities</h1>
-          <p>
-            {selections.length}{" "}
-            {selections.length === 1 ? "selection" : "selections"}
-          </p>
-        </div>
-      </section>
+      <PageIntro title="Compare Universities">
+        <p>
+          {selections.length}{" "}
+          {selections.length === 1 ? "selection" : "selections"}
+        </p>
+      </PageIntro>
 
       {rows.length > 0 && (
         <nav
@@ -57,67 +58,20 @@ function Compare() {
           <a href="#scale-heading">Scale</a>
         </nav>
       )}
+
       <section className="comparison-results" id="comparison-overview">
         {results.length === 0 && (
           <p>No institutions selected for comparison.</p>
         )}
 
-        {results.map(({ selection, university, finances }) => (
-          <article
-            className="comparison-card"
-            key={getComparisonKey(selection)}
-          >
-            <p className="comparison-card-year">
-              Reporting year: {selection.year}
-            </p>
-
-            {university.status === "loading" || university.status === "idle" ? (
-              <p role="status">Loading university...</p>
-            ) : university.status === "error" ? (
-              <p role="alert">Unable to load university directory.</p>
-            ) : university.data ? (
-              <>
-                <h2>{university.data.inst_name}</h2>
-
-                <p>
-                  {university.data.city}, {university.data.state_abbr}
-                </p>
-
-                <p className="comparison-card-unitid">
-                  IPEDS ID: {university.data.unitid}
-                </p>
-
-                {finances.status === "loading" || finances.status === "idle" ? (
-                  <p role="status">Loading financial data...</p>
-                ) : finances.status === "error" ? (
-                  <p role="alert">Unable to load financial data.</p>
-                ) : finances.data ? (
-                  <RevenueCoverageDonut
-                    compact
-                    revenue={finances.data.rev_total_current ?? null}
-                    expenses={finances.data.exp_total_current ?? null}
-                  />
-                ) : (
-                  <p>No financial data available.</p>
-                )}
-
-                <Link
-                  className="btn"
-                  data-variant="secondary"
-                  to={`/?unitid=${selection.unitid}&year=${selection.year}`}
-                >
-                  View Financial Profile
-                </Link>
-              </>
-            ) : (
-              <p>
-                Institution {selection.unitid} is unavailable for this reporting
-                year.
-              </p>
-            )}
-          </article>
+        {results.map((result) => (
+          <ComparisonCard
+            key={getComparisonKey(result.selection)}
+            {...result}
+          />
         ))}
       </section>
+
       {rows.length > 0 && (
         <>
           <section
