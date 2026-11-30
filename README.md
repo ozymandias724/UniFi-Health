@@ -12,7 +12,7 @@ Uni Fi Health is an interactive application for exploring historical financial i
 - Interactive map with financial color coding and marker clustering.
 - Annual reporting year selection.
 - Shareable institution and reporting year URLs.
-- Institutional comparison view supporting up to four institution-year selections.
+- Institutional comparison view supporting up to four institution-year selections, with financial performance, position, and scale visualizations.
 - Persistent comparison cart accessible from Explorer and Map View.
 - Shareable comparison URLs independent of saved selections.
 - Responsive layouts with automatic light and dark themes.
@@ -63,7 +63,15 @@ Add institutions to the comparison cart from Financial Explorer or Map View. Eac
 
 The comparison sidebar supports up to four unique selections, individual removal, and clearing the cart. Selections are maintained through React Context and persisted in localStorage when available.
 
-The comparison page resolves institutional names and locations from the published annual directories, requesting each required reporting year once per loading cycle. Cards display institutional information and links to the corresponding financial profiles. Financial metrics and comparative visualizations are planned for a subsequent development cycle.
+The comparison page loads published institutional directories and financial summaries for the required reporting years. Each institution-year card displays institutional information, an expense-to-revenue visualization when available, and a link to its financial profile.
+
+Seven comparative charts are organized into three sections:
+
+- **Financial Performance:** revenue and expenses, and revenue coverage.
+- **Financial Position:** assets and liabilities, liabilities-to-assets ratio, and net assets.
+- **Institutional Scale:** full-time equivalent enrollment and per-student financial figures.
+
+Cards report loading, request errors, and missing records independently. Comparative charts include selections for which both institutional and financial records are available. The sidebar loads only institutional directories, not financial summaries.
 
 The `items` query parameter is the source of truth for the displayed comparison. For example:
 
@@ -82,6 +90,37 @@ Institution selection uses the IPEDS UNITID, allowing users to navigate between 
 Navigation between Explorer and Map View preserves the `unitid` and `year` parameters. The site brand returns to a clean Explorer URL without clearing the comparison cart. Comparison-specific parameters are not carried into other views.
 
 A separate Kitchen Sink page (`/kitchen-sink`) provides a reference for shared UI elements.
+
+### Data Access and State Management
+
+Pages coordinate URL state, data requirements, and presentation. Data acquisition is separated into services and React hooks, while financial calculations and formatting remain in utilities.
+
+| Module | Responsibility |
+| --- | --- |
+| `services/universityData.ts` | Load annual directories, financial summaries, variable metadata, and detailed API records |
+| `hooks/useAnnualData.ts` | Manage annual requests, deduplicate years, retain successful datasets, and cancel obsolete requests |
+| `hooks/useUniversityDirectory.ts` | Retrieve a directory for a single reporting year |
+| `hooks/useFinanceSummaries.ts` | Retrieve financial summaries for a single reporting year |
+| `hooks/useUniversityFinances.ts` | Retrieve detailed financial records for a selected institution and year |
+| `hooks/useVariableMetadata.ts` | Retrieve financial field metadata |
+| `hooks/useComparisonUniversities.ts` | Resolve institution-year selections from annual directories and summaries |
+
+The shared `DataResult<T>` discriminated union in `src/types/dataResult.ts` represents asynchronous data states:
+
+| Status | Meaning |
+| --- | --- |
+| `idle` | No request is currently required |
+| `loading` | Data is being requested |
+| `error` | The request failed; an error object is available |
+| `success` | The request completed; data may be `null` or an empty collection |
+
+Comparison results use independent `DataResult` values for institutional and financial records, distinguishing unavailable records from failed requests.
+
+Annual datasets are cached in memory per mounted hook instance. Requests for the same year within an instance are deduplicated, and successful datasets are reused when revisiting reporting years. Pending requests are cancelled when their years are no longer needed or the hook unmounts. Failed requests are not cached as successful results and can be retried when the requested year set changes; the previous error may remain visible during a retry. Refreshing the page is also a recovery option. There is no application-wide dataset cache or automatic retry loop in the annual hook.
+
+### Presentation Components
+
+Pages compose domain-specific components rather than managing all presentation details inline. Explorer uses `SelectedUniversitySummary` and `ReportingDataStatus` for institution information, actions, and reporting availability. Compare uses `ComparisonCard` for individual institution-year results and shared chart components for comparative visualizations. `PageIntro` provides common introductory markup for Explorer and Compare.
 
 ## Data Sources
 
@@ -105,7 +144,9 @@ Detailed financial records and map tiles require network access.
 
 Reported financial figures are not a comprehensive assessment of institutional financial health.
 
-The Explorer's revenue coverage visualization compares **expenses / revenue**, while the map compares **revenue / expenses**. These ratios answer different questions and should not be interpreted as interchangeable percentages.
+The expense-to-revenue donuts in Explorer and Compare display **expenses / revenue**, while the map and comparison revenue coverage chart use **revenue / expenses**. These ratios answer different questions and should not be interpreted as interchangeable percentages.
+
+The underlying reported totals also differ by view. Explorer's donut and the map markers use `total_revenues_additions` and `total_expenses_deductions`, while comparison cards and chart rows use `rev_total_current` and `exp_total_current`. These fields can differ for the same institution and year. Harmonizing financial field definitions is a planned data-quality review; the current visualizations should not be assumed to use identical totals.
 
 Missing or suppressed summary values are represented as `null`. Institutional coverage may vary between reporting years, and absence from a dataset does not necessarily indicate institutional closure.
 
@@ -170,11 +211,11 @@ src/
 ├── components/     # Reusable UI, financial charts, and map components
 ├── config/         # Financial fields, reporting years, and application settings
 ├── context/        # Shared comparison state and persistence
-├── hooks/          # Reusable React hooks
+├── hooks/          # Annual request management and domain-specific hooks
 ├── pages/          # Application views
 ├── services/       # Local and remote data access
 ├── styles/         # Shared and component-specific CSS
-├── types/          # Shared TypeScript data definitions
+├── types/          # Domain types and asynchronous result contracts
 └── utils/          # Financial calculations, formatting, and helpers
 
 scripts/
@@ -205,7 +246,7 @@ The application and data pipeline share financial summary definitions, data type
 
 Automated tests use the Node.js test runner and cover data validation, publication, HTTP requests, atomic file writes, institutional eligibility, financial calculations, formatting, categorization, map cluster calculations, comparison selection identity, and comparison URL serialization and validation.
 
-The test suite contains 115 automated tests, including 27 comparison utility tests. The comparison feature has also passed 23 manual regression checks covering selection behavior, persistence, navigation, and malformed URLs.
+Automated tests are complemented by manual regression checks of React views and browser interactions. Before release, verify institution search (including mobile and iOS), reporting year changes, loading and missing-data states, map markers and clusters, comparison selection persistence, cross-year charts, shared URLs, and navigation. Use the browser Network panel to check annual dataset reuse and confirm that the comparison sidebar does not request financial summaries.
 
 Run the complete verification sequence before publishing changes:
 
@@ -218,11 +259,13 @@ npm run build
 
 ## Development Roadmap
 
-The institutional comparison scaffolding is complete. Planned development includes:
+Institutional comparisons and hook-local annual dataset caching are implemented. Future development includes:
 
-- Financial metrics and side-by-side comparative visualizations.
+- Review financial field definitions and harmonize metrics across views where appropriate.
 - Historical financial trends and expanded reporting year coverage.
-- Shared annual directory caching to reduce repeated data loading across views.
+- Evaluate application-wide annual dataset caching if repeated requests across views warrant it.
+
+For data inspection during development, `src/components/university-finances/FinanceDebug.tsx` is retained as an optional diagnostic component rather than part of the normal financial profile.
 
 ## Styling
 

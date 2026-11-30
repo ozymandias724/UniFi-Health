@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useComparison } from "../../hooks/useComparison";
 import { getComparisonKey } from "../../utils/getComparisonKey";
 import { MAX_COMPARISON_SELECTIONS } from "../../config/comparison";
 import { serializeComparisonSelections } from "../../utils/comparisonParams";
 
-import { useComparisonUniversities } from "../../hooks/useComparisonUniversities";
+import { useAnnualData } from "../../hooks/useAnnualData.ts";
+import { fetchUniversityDirectory } from "../../services/universityData.ts";
 
 function ComparisonSidebar() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -14,7 +15,8 @@ function ComparisonSidebar() {
   const navigate = useNavigate();
 
   const { selections, removeSelection, clearSelections } = useComparison();
-  const results = useComparisonUniversities(selections);
+  const years = selections.map(({ year }) => year);
+  const directories = useAnnualData(years, fetchUniversityDirectory);
 
   useEffect(() => {
     dialogRef.current?.close();
@@ -92,11 +94,20 @@ function ComparisonSidebar() {
           <p>No institutions selected.</p>
         ) : (
           <ul className="comparison-selections">
-            {results.map(({ selection, university }) => {
-              const institution =
-                university.status === "success" ? university.data : null;
+            {selections.map((selection) => {
+              const directory = directories[selection.year];
 
-              const isLoading = university.status === "loading";
+              const institution =
+                directory?.status === "success"
+                  ? directory.data.find(
+                      ({ unitid }) => unitid === selection.unitid,
+                    )
+                  : null;
+
+              const isLoading = !directory || directory.status === "loading";
+
+              const name =
+                institution?.inst_name ?? `IPEDS ID: ${selection.unitid}`;
 
               return (
                 <li key={getComparisonKey(selection)}>
@@ -105,10 +116,11 @@ function ComparisonSidebar() {
                       {isLoading ? (
                         "Loading university..."
                       ) : (
-                        <a href={`/?unitid=${selection.unitid}`}>
-                          {institution?.inst_name ??
-                            `IPEDS ID: ${selection.unitid}`}
-                        </a>
+                        <Link
+                          to={`/?unitid=${selection.unitid}&year=${selection.year}`}
+                        >
+                          {name}
+                        </Link>
                       )}
                     </strong>
 

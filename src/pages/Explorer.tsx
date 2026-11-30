@@ -22,8 +22,6 @@ import FinancialOverview from "../components/financial-overview/FinancialOvervie
 import { useReportingYear } from "../hooks/useReportingYear";
 import YearSelector from "../components/YearSelector";
 
-// import AddToCompareButton from "../components/comparison/AddToCompareButton";
-
 import ReportingDataStatus from "../components/ReportingDataStatus.tsx";
 
 import PageIntro from "../components/PageIntro";

@@ -6,7 +6,6 @@ import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
 import PageIntro from "../components/PageIntro";
 
-//
 import { buildFinanceChartRow } from "../utils/buildFinanceChartRow";
 import RevenueExpenseChart from "../components/charts/RevenueExpenseChart";
 import RevenueCoverageChart from "../components/charts/RevenueCoverageChart";
