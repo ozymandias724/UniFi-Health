@@ -13,6 +13,7 @@ import { parseReportingYear } from "./utils/parseReportingYear.ts";
 import {
   EXCLUDED_PARENT_CHILD_FLAGS,
   hasExcludedReportingFlag,
+  isPotentialAdministrativeEntity,
 } from "./utils/institutionEligibility.ts";
 
 import { isRecord } from "./utils/validation.ts";
@@ -111,7 +112,8 @@ function coverage(rows: RecordRow[]): void {
 }
 
 function isRetained(row: RecordRow): boolean {
-  return !hasExcludedReportingFlag(row.parent_child_flag);
+  return !hasExcludedReportingFlag(row.parent_child_flag) &&
+    !isPotentialAdministrativeEntity(row.parent_child_flag, row.rep_fte);
 }
 
 function median(values: number[]): number | null {
@@ -278,7 +280,7 @@ export async function auditFinances(path = DEFAULT_PATH): Promise<void> {
   console.log("\n2. COVERAGE — ALL DIRECTORY ENTRIES");
   coverage(rows);
   console.log(
-    `\n3. PROPOSED FILTER: exclude flags ${EXCLUDED_PARENT_CHILD_FLAGS.join(", ")}`,
+    `\n3. REPORTING ELIGIBILITY CHECK: exclude administrative entities and flags ${EXCLUDED_PARENT_CHILD_FLAGS.join(", ")}`,
   );
   console.log(
     `Retained: ${retained.length} (${percent(retained.length, rows.length)})`,
@@ -287,7 +289,7 @@ export async function auditFinances(path = DEFAULT_PATH): Promise<void> {
     `Excluded: ${excluded.length} (${percent(excluded.length, rows.length)})`,
   );
   console.log(
-    "This is a provisional comparison, NOT a validated independent-institution filter.",
+    "This reporting filter is a heuristic, not proof of independent institutions.",
   );
   console.log("\nCOVERAGE — RETAINED ENTRIES");
   coverage(retained);

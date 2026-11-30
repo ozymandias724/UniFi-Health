@@ -3,7 +3,7 @@
  * wrapper/tip; the inner university-popup markup is owned by React.
  */
 .university-popup {
-  min-width: 220px;
+  width: min(280px, max(220px, calc(100vw - 80px)));
 }
 
 /* Theme both the popup body and its arrow, including in dark mode. */
@@ -31,29 +31,67 @@
   color: var(--text-secondary);
 }
 
-/* Keep the ratio and reporting year together as a compact two-column summary. */
+/* Reuse the compact donut, with popup-specific spacing and sizing. */
 .university-popup-finances {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
   padding: 0.75rem 0;
   border-top: 1px solid var(--border-default);
   border-bottom: 1px solid var(--border-default);
 }
 
-.university-popup-finances > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.university-popup .revenue-coverage--compact {
+  padding: 0;
 }
 
-.university-popup-finances span {
+.university-popup .revenue-coverage--compact h3 {
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-layout {
+  grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-chart {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-center strong {
+  font-size: 0.875rem;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-center span {
+  font-size: 0.55rem;
+  line-height: 1.15;
+  max-width: 48px;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-details dt {
   font-size: 0.75rem;
+}
+
+.university-popup .revenue-coverage--compact .revenue-coverage-details dd {
+  font-size: 0.875rem;
+}
+
+/* Leaflet supplies its own paragraph margins. Keep the summary compact. */
+.leaflet-container .university-popup .revenue-coverage p {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+.university-popup-year {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
   color: var(--text-secondary);
 }
 
-.university-popup-finances strong {
-  font-size: 1.125rem;
+.university-popup-year strong {
+  color: var(--text-primary);
 }
 
 .university-popup a {

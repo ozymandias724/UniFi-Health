@@ -1,3 +1,4 @@
+import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import { Link } from "react-router";
 import type { ComparisonResult } from "../../types/comparison";
 import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
@@ -30,8 +31,7 @@ function ComparisonCard({ selection, university, finances }: ComparisonResult) {
           ) : finances.data ? (
             <RevenueCoverageDonut
               compact
-              revenue={finances.data.rev_total_current ?? null}
-              expenses={finances.data.exp_total_current ?? null}
+              {...getFinancialTotals(finances.data)}
             />
           ) : (
             <p>No financial data available.</p>

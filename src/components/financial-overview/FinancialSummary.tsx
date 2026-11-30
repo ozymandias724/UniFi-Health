@@ -2,6 +2,7 @@
  * Displays selected reported totals and estimated enrollment. A null value is
  * shown as N/A rather than being presented as zero.
  */
+import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import type { FinanceRecord } from "../../types/finance.ts";
 import { currencyFormatter, integerFormatter } from "../../utils/formatters";
 
@@ -10,14 +11,15 @@ interface FinancialSummaryProps {
 }
 
 function FinancialSummary({ finances }: FinancialSummaryProps) {
+  const { revenue, expenses } = getFinancialTotals(finances);
   const metrics = [
     {
       label: "Total Revenue",
-      value: finances.total_revenues_additions,
+      value: revenue,
     },
     {
       label: "Total Expenses",
-      value: finances.total_expenses_deductions,
+      value: expenses,
     },
     {
       label: "Reported Net Income",

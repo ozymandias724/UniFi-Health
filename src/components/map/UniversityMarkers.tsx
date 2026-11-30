@@ -16,6 +16,7 @@ import type { University } from "../../types/university.ts";
 import type { UniversityFinanceSummary } from "../../types/finance";
 
 import UniversityPopup from "./UniversityPopups";
+import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import { getFinanceColor } from "../../utils/getFinanceColor";
 import { getClusterFinance } from "../../utils/getClusterFinance.ts";
 import { getRevenueExpenseRatio } from "../../utils/getRevenueExpenseRatio";
@@ -74,12 +75,8 @@ function UniversityMarkers({
 
       const finance = financesByUnitid.get(marker.universityId);
 
-      if (!finance) return null;
-
-      return getRevenueExpenseRatio(
-        finance.total_revenues_additions,
-        finance.total_expenses_deductions,
-      );
+      const { revenue, expenses } = getFinancialTotals(finance);
+      return getRevenueExpenseRatio(revenue, expenses);
     });
 
     const { color } = getClusterFinance(ratios);
@@ -143,12 +140,8 @@ function UniversityMarkers({
         .map((university) => {
           const finance = financesByUnitid.get(university.unitid);
 
-          const ratio = finance
-            ? getRevenueExpenseRatio(
-                finance.total_revenues_additions,
-                finance.total_expenses_deductions,
-              )
-            : null;
+          const { revenue, expenses } = getFinancialTotals(finance);
+          const ratio = getRevenueExpenseRatio(revenue, expenses);
 
           return (
             <Marker
@@ -174,8 +167,12 @@ function UniversityMarkers({
                 }
               }}
             >
-              <Popup>
-                <UniversityPopup university={university} ratio={ratio} />
+              <Popup minWidth={220} maxWidth={280}>
+                <UniversityPopup
+                  university={university}
+                  revenue={revenue}
+                  expenses={expenses}
+                />
               </Popup>
             </Marker>
           );

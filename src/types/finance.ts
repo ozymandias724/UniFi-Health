@@ -14,6 +14,8 @@ export interface FinanceRecord {
   year: number;
 
   // Financial overview
+  rev_total_current: number | null;
+  exp_total_current: number | null;
   total_revenues_additions: number | null;
   total_expenses_deductions: number | null;
   income_net: number | null;

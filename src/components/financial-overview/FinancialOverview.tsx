@@ -3,6 +3,7 @@
  * The sections remain siblings so the page layout can space each card; the
  * category lists define which reported fields appear in the two bar charts.
  */
+import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import type { FinanceRecord } from "../../types/finance.ts";
 import type { VariableMetadata } from "../../types/metadata.ts";
 import FinancialSummary from "./FinancialSummary";
@@ -16,11 +17,12 @@ interface FinancialOverviewProps {
 }
 
 function FinancialOverview({ finances, variables }: FinancialOverviewProps) {
+  const { revenue, expenses } = getFinancialTotals(finances);
   return (
     <>
       <RevenueCoverageDonut
-        revenue={finances.total_revenues_additions ?? null}
-        expenses={finances.total_expenses_deductions ?? null}
+        revenue={revenue}
+        expenses={expenses}
       />
 
       <FinancialSummary finances={finances} />

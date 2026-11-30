@@ -204,15 +204,15 @@ export async function generateFinances(
 
   const usable = summaries.filter(
     (summary) =>
-      summary.total_revenues_additions !== null &&
-      summary.total_expenses_deductions !== null,
+      summary.rev_total_current !== null &&
+      summary.exp_total_current !== null,
   ).length;
   console.log(`Universities processed: ${unitids.length}`);
   console.log(`Financial records matched: ${records.size}`);
   console.log(
     `Universities without financial records: ${unitids.length - records.size}`,
   );
-  console.log(`Universities with usable revenue and expense data: ${usable}`);
+  console.log(`Universities with populated current revenue and expense data: ${usable}`);
   console.log(`API requests: ${requests.count}`);
   console.log(`Saved ${outputPath} (${bytes} bytes)`);
 }

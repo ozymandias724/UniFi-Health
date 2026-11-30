@@ -1,17 +1,18 @@
 import { Link } from "react-router";
 import type { University } from "../../types/university.ts";
 
+import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
 import AddToCompareButton from "../comparison/AddToCompareButton";
 
 import { useReportingYear } from "../../hooks/useReportingYear";
 
 interface UniversityPopupProps {
   university: University;
-  ratio: number | null;
+  revenue: number | null;
+  expenses: number | null;
 }
 
-function UniversityPopup({ university, ratio }: UniversityPopupProps) {
-
+function UniversityPopup({ university, revenue, expenses }: UniversityPopupProps) {
   const { year: reportingYear } = useReportingYear();
 
   return (
@@ -23,12 +24,8 @@ function UniversityPopup({ university, ratio }: UniversityPopupProps) {
       </p>
 
       <div className="university-popup-finances">
-        <div>
-          <span>Revenue / Expenses</span>
-          <strong>{ratio !== null ? `${ratio.toFixed(1)}%` : "N/A"}</strong>
-        </div>
-
-        <div>
+        <RevenueCoverageDonut revenue={revenue} expenses={expenses} compact />
+        <div className="university-popup-year">
           <span>Reporting Year</span>
           <strong>{reportingYear}</strong>
         </div>
