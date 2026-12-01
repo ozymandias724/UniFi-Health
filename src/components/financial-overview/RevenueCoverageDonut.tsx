@@ -15,32 +15,21 @@ import { getRevenueCoverage } from "../../utils/getRevenueCoverage.ts";
 interface RevenueCoverageDonutProps {
   revenue: number | null;
   expenses: number | null;
-  compact?: boolean;
-  // Comparison cards use a different hierarchy without changing the shared ring.
-  comparison?: boolean;
 }
 
 function RevenueCoverageDonut({
   revenue: reportedRevenue,
   expenses: reportedExpenses,
-  compact = false,
-  comparison = false,
 }: RevenueCoverageDonutProps) {
-  const className = `revenue-coverage${compact || comparison ? " revenue-coverage--compact" : ""}${comparison ? " revenue-coverage--comparison" : ""}`;
   const coverage = getRevenueCoverage(reportedRevenue, reportedExpenses);
   if (!coverage) {
     return (
-      <section className={className}>
-        <div className="container">
-          {!comparison && <h3>Expense-to-Revenue Ratio</h3>}
-          <p>Expense-to-revenue ratio is unavailable for this institution.</p>
-          {comparison && (
-            <>
-              <ComparisonFigures revenue={reportedRevenue} expenses={reportedExpenses} />
-            </>
-          )}
+      <div className="revenue-coverage">
+        <div className="revenue-coverage-layout">
+          <p>Expense-to-revenue ratio is unavailable.</p>
+          <RevenueFigures revenue={reportedRevenue} expenses={reportedExpenses} />
         </div>
-      </section>
+      </div>
     );
   }
 
@@ -53,8 +42,6 @@ function RevenueCoverageDonut({
     revenueAboveExpenses,
     overrunShare,
   } = coverage;
-
-  const amountFormatter = compact ? compactCurrencyFormatter : currencyFormatter;
 
   const chartData = [
     {
@@ -70,12 +57,9 @@ function RevenueCoverageDonut({
   ];
 
   return (
-    <section className={className}>
-      <div className="container">
-        {!comparison && <h3>Expense-to-Revenue Ratio</h3>}
-
-        <div className="revenue-coverage-layout">
-          <div className={comparison ? "comparison-donut-figure" : undefined} style={comparison ? undefined : { display: "contents" }}>
+    <div className="revenue-coverage">
+      <div className="revenue-coverage-layout">
+        <figure className="revenue-coverage-figure">
           <div
             className="revenue-coverage-chart"
             role="img"
@@ -130,51 +114,21 @@ function RevenueCoverageDonut({
 
             <div className="revenue-coverage-center" aria-hidden="true">
               <strong>{percentageFormatter.format(expenseShare * 100)}%</strong>
-              {!comparison && <span>expenses of revenue</span>}
             </div>
           </div>
 
-          {comparison && <p className="comparison-donut-label">Expenses / Revenue</p>}
-          </div>
-
-          {comparison ? <ComparisonFigures revenue={revenue} expenses={expenses} /> : <div className="revenue-coverage-details">
-            <dl>
-              <div>
-                <dt>Total Revenue</dt>
-                <dd title={currencyFormatter.format(revenue)}>{amountFormatter.format(revenue)}</dd>
-              </div>
-              <div>
-                <dt>Total Expenses</dt>
-                <dd title={currencyFormatter.format(expenses)}>{amountFormatter.format(expenses)}</dd>
-              </div>
-            </dl>
-
-            <p>
-              {exceededRevenue
-                ? `Reported expenses exceed revenue by ${amountFormatter.format(
-                    expenses - revenue,
-                  )}.`
-                : `Revenue above reported expenses: ${amountFormatter.format(
-                    revenueAboveExpenses,
-                  )}.`}
-            </p>
-          </div>}
-        </div>
-
-
-        {!compact && !comparison && <p className="revenue-coverage-note">
-          This compares reported totals, not net income or overall institutional
-          financial health.
-        </p>}
+          <figcaption>Expenses / Revenue</figcaption>
+        </figure>
+        <RevenueFigures revenue={revenue} expenses={expenses} />
       </div>
-    </section>
+    </div>
   );
 }
 
 // Keep reported amounts visible even when a ratio cannot be calculated.
-function ComparisonFigures({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
+function RevenueFigures({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
   return (
-    <dl className="comparison-figures">
+    <dl className="revenue-coverage-figures">
       {([["Total Expenses", expenses], ["Total Revenue", revenue]] as const).map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -183,16 +137,16 @@ function ComparisonFigures({ revenue, expenses }: Pick<RevenueCoverageDonutProps
           </dd>
         </div>
       ))}
-      <ComparisonBalance revenue={revenue} expenses={expenses} />
+      <RevenueBalance revenue={revenue} expenses={expenses} />
     </dl>
   );
 }
 
-function ComparisonBalance({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
+function RevenueBalance({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
   const balance = revenue === null || expenses === null ? null : revenue - expenses;
   const available = balance !== null && Number.isFinite(balance);
   return (
-    <div className="comparison-balance">
+    <div className="revenue-coverage-balance">
       <dt>Revenue less expenses</dt>
       <dd data-sign={!available ? "neutral" : balance > 0 ? "positive" : balance < 0 ? "negative" : "neutral"}
         title={available ? currencyFormatter.format(balance) : undefined}>

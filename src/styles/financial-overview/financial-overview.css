@@ -1,66 +1,4 @@
 /* Financial overview layouts, cards, and chart theme overrides. */
-/* Revenue coverage donut */
-.revenue-coverage {
-  text-align: center;
-}
-
-.revenue-coverage-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-lg);
-  max-width: 44rem;
-  margin-inline: auto;
-}
-
-.revenue-coverage-chart {
-  position: relative;
-  height: 240px;
-}
-
-/* The center label overlays the chart without blocking chart interactions. */
-.revenue-coverage-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  pointer-events: none;
-}
-
-.revenue-coverage-center strong {
-  font-size: 1.75rem;
-}
-.revenue-coverage-center span {
-  max-width: 90px;
-  font-size: 0.75rem;
-}
-.revenue-coverage-details dl {
-  margin: 0;
-}
-.revenue-coverage-details dl > div + div {
-  margin-top: var(--space-md);
-}
-.revenue-coverage-details dt {
-  color: var(--text-secondary);
-}
-.revenue-coverage-details dd {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.revenue-coverage-note {
-  margin: 1rem 0 0;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-.revenue-coverage-details p {
-  margin-top: var(--space-md);
-}
-
 /* Financial summary */
 .financial-summary-metrics {
   display: grid;
@@ -130,14 +68,6 @@
 }
 
 @media (max-width: 600px) {
-  .revenue-coverage-layout {
-    grid-template-columns: 1fr;
-  }
-  .revenue-coverage-chart {
-    width: 100%;
-    max-width: 260px;
-    margin-inline: auto;
-  }
   .financial-summary-metrics {
     grid-template-columns: 1fr;
   }
@@ -149,18 +79,7 @@
   }
 }
 
-/*
- * Recharts positions the donut tooltip in its own wrapper. Raising that
- * wrapper keeps the tooltip above the chart's centered percentage label.
- */
-div.revenue-coverage-chart {
-  .recharts-tooltip-wrapper {
-    z-index: 10;
-  }
-}
-
 /* Each overview section is a sibling card in the Explorer's main layout. */
-.revenue-coverage,
 .financial-summary,
 .financial-overview-charts {
   border-radius: var(--radius-lg);
@@ -171,7 +90,6 @@ div.revenue-coverage-chart {
   min-width: 0;
 }
 
-.revenue-coverage h3,
 .financial-summary h3,
 .category-chart h3 {
   margin-block-end: var(--space-lg);
@@ -190,35 +108,6 @@ div.revenue-coverage-chart {
 
 .recharts-default-tooltip .recharts-tooltip-item {
   color: var(--text-primary) !important;
-}
-
-/* Reusable compact donut variant; the default Explorer layout is unchanged. */
-.revenue-coverage--compact {
-  width: 100%; padding: var(--space-sm) 0; border: 0;
-  background: transparent; box-shadow: none; backdrop-filter: none;
-}
-.revenue-coverage--compact h3 { margin-block-end: var(--space-sm); font-size: 1rem; }
-.revenue-coverage--compact .revenue-coverage-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm);
-}
-.revenue-coverage--compact .revenue-coverage-chart { height: 155px; width: 100%; }
-.revenue-coverage--compact .revenue-coverage-center strong { font-size: 1.25rem; }
-.revenue-coverage--compact .revenue-coverage-center span { font-size: .65rem; max-width: 65px; }
-.revenue-coverage--compact .revenue-coverage-details dd { font-size: 1rem; overflow-wrap: anywhere; }
-.revenue-coverage--compact .revenue-coverage-details dt { font-size: .8rem; }
-.revenue-coverage--compact .revenue-coverage-details dl > div + div { margin-top: var(--space-sm); }
-.revenue-coverage--compact .revenue-coverage-details p { font-size: .8rem; margin-top: var(--space-sm); }
-.revenue-coverage--compact { container-type: inline-size; }
-@container (max-width: 22rem) {
-  .revenue-coverage--compact .revenue-coverage-layout { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
-  .revenue-coverage--compact .revenue-coverage-chart { height: auto; aspect-ratio: 1; }
-  .revenue-coverage--compact .revenue-coverage-center strong { font-size: 1rem; }
-  .revenue-coverage--compact .revenue-coverage-center span { font-size: .6rem; max-width: 55px; }
-  .revenue-coverage--compact .revenue-coverage-details p { font-size: .75rem; }
-}
-@container (max-width: 14rem) {
-  .revenue-coverage--compact .revenue-coverage-layout { grid-template-columns: 1fr; }
-  .revenue-coverage--compact .revenue-coverage-chart { max-width: 140px; }
 }
 
 /* Group profile cards under a consistent section heading. */

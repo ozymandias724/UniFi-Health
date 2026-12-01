@@ -9,75 +9,14 @@
   text-align: center;
   color: var(--text-secondary);
 }
-.comparison-results > .comparison-card:only-child { grid-column: 1 / -1; }
+.comparison-results > .financial-snapshot-card:only-child { grid-column: 1 / -1; }
 @media (min-width: 1150px) {
-  .comparison-results:has(> .comparison-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .comparison-results:has(> .comparison-card:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .comparison-results:has(> .financial-snapshot-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .comparison-results:has(> .financial-snapshot-card:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 850px) {
   .comparison-results { grid-template-columns: minmax(0, 1fr); }
 }
-.comparison-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
-  box-shadow: var(--shadow-elevation-1);
-  text-align: left;
-  overflow-wrap: anywhere;
-  container-type: inline-size;
-}
-.comparison-card > .comparison-card-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  border-bottom: 1px solid var(--border-default);
-}
-.comparison-card-identity h2 { font-size: 1.125rem; margin: 0; text-wrap: wrap; }
-.comparison-card-identity p { font-size: .875rem; font-style: italic; color: var(--text-secondary); margin-top: var(--space-xs); }
-.comparison-card .comparison-card-year {
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  font-weight: 700;
-  font-size: .875rem;
-  white-space: nowrap;
-}
-.comparison-card > p { padding: var(--space-md); color: var(--text-secondary); }
-.comparison-card > .revenue-coverage--comparison {
-  padding: var(--space-md);
-  text-align: left;
-  container-type: normal;
-  flex: 1;
-}
-.comparison-card .revenue-coverage--comparison .revenue-coverage-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-md);
-  max-width: none;
-}
-.comparison-card .comparison-donut-figure { display: grid; justify-items: center; gap: var(--space-xs); min-width: 0; }
-.comparison-card .revenue-coverage--comparison .revenue-coverage-chart { width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; }
-.comparison-card .revenue-coverage--comparison .revenue-coverage-center strong { font-size: 1.5rem; }
-.comparison-card .comparison-donut-label { font-size: .8rem; color: var(--text-secondary); text-align: center; }
-.comparison-card .comparison-figures { display: grid; gap: var(--space-sm); margin: 0; min-width: 0; text-align: left; }
-.comparison-card .comparison-figures dt { color: var(--text-secondary); font-size: .8rem; }
-.comparison-card .comparison-figures dd { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
-.comparison-card .comparison-balance { border-top: 1px solid var(--border-default); padding-top: var(--space-sm); }
-.comparison-card .comparison-balance dd[data-sign="positive"] { color: var(--chart-expenses); }
-.comparison-card .comparison-balance dd[data-sign="negative"] { color: var(--chart-overrun); }
-.comparison-card > .comparison-card-footer { margin-top: auto; padding: var(--space-md); border-top: 1px solid var(--border-default); }
-.comparison-card .comparison-card-footer .btn { display: flex; justify-content: center; width: 100%; white-space: normal; }
-/* Respond to card width, not viewport width: four-up cards need stacked content. */
-@container (max-width: 25rem) {
-  .comparison-card .revenue-coverage--comparison .revenue-coverage-layout { grid-template-columns: minmax(0, 1fr); }
-  .comparison-card .comparison-figures { width: 100%; }
-}
-
 /* Shared actions in the selected institution panel and map popup. */
 .university-actions {
   display: flex;
@@ -86,17 +25,6 @@
   justify-content: center;
   gap: var(--space-sm);
   margin-block-start: var(--space-md);
-}
-
-.university-popup .university-actions {
-  flex-direction: column;
-  align-items: stretch;
-  text-align: center;
-  margin-block-start: var(--space-sm);
-}
-
-.university-popup .university-actions a {
-  margin-block-start: 0;
 }
 
 .btn.add-to-compare-button[aria-pressed="true"] {

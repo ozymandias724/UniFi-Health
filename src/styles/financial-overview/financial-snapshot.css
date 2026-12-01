@@ -1,0 +1,77 @@
+/* One card and one financial body for Explorer, Compare and MapView. */
+.financial-snapshot-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-elevation-1);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.financial-snapshot-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border-default);
+}
+.financial-snapshot-header h2 { font-size: 1.125rem; margin: 0; text-wrap: wrap; }
+.financial-snapshot-header p { margin: var(--space-xs) 0 0; font-size: .875rem; }
+.financial-snapshot-header div p { font-style: italic; color: var(--text-secondary); }
+.financial-snapshot-header .financial-snapshot-year {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.financial-snapshot-card > p { padding: var(--space-md); color: var(--text-secondary); }
+.revenue-coverage { padding: var(--space-md); flex: 1; min-width: 0; container-type: inline-size; }
+.revenue-coverage-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-md);
+}
+.revenue-coverage-figure { display: grid; justify-items: center; gap: var(--space-xs); min-width: 0; margin: 0; }
+.revenue-coverage-chart { position: relative; width: 100%; max-width: 150px; aspect-ratio: 1; }
+.revenue-coverage-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.revenue-coverage-center strong { font-size: 1.5rem; }
+.revenue-coverage-figure figcaption { font-size: .8rem; color: var(--text-secondary); text-align: center; }
+.revenue-coverage-figures { display: grid; gap: var(--space-sm); margin: 0; min-width: 0; }
+.revenue-coverage-figures dt { color: var(--text-secondary); font-size: .8rem; }
+.revenue-coverage-figures dd { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
+.revenue-coverage-balance { border-top: 1px solid var(--border-default); padding-top: var(--space-sm); }
+.revenue-coverage-balance dd[data-sign="positive"] { color: var(--chart-expenses); }
+.revenue-coverage-balance dd[data-sign="negative"] { color: var(--chart-overrun); }
+.revenue-coverage-chart .recharts-tooltip-wrapper { z-index: 10; }
+.financial-snapshot-card > .revenue-coverage-note { font-size: .875rem; text-align: center; padding-top: 0; }
+.financial-snapshot-footer {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding: var(--space-md);
+  border-top: 1px solid var(--border-default);
+}
+.financial-snapshot-footer .btn { display: flex; width: 100%; white-space: normal; }
+/* A selected comparison remains recognizable without introducing an accent hue. */
+.financial-snapshot-footer .btn.add-to-compare-button[aria-pressed="true"] {
+  --_bg: var(--bg-subtle);
+  --_fg: var(--text-primary);
+  --_border: var(--text-secondary);
+  --_hover-bg: var(--bg-surface);
+}
+/* The same layout responds to its own available space, not its route. */
+@container (max-width: 19rem) {
+  .revenue-coverage-layout { grid-template-columns: minmax(0, 1fr); }
+}

@@ -167,7 +167,7 @@ function UniversityMarkers({
                 }
               }}
             >
-              <Popup minWidth={220} maxWidth={280}>
+              <Popup minWidth={1} maxWidth={360}>
                 <UniversityPopup
                   university={university}
                   revenue={revenue}
