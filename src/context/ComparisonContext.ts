@@ -5,6 +5,7 @@ interface ComparisonContextValue {
   selections: ComparisonSelection[];
   addSelection: (selection: ComparisonSelection) => void;
   removeSelection: (selection: ComparisonSelection) => void;
+  replaceSelections: (selections: ComparisonSelection[]) => void;
   clearSelections: () => void;
 }
 

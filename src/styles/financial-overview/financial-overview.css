@@ -178,13 +178,7 @@ div.revenue-coverage-chart {
 }
 
 /* Recharts renders SVG labels and grid lines rather than normal text elements. */
-.financial-overview-charts .recharts-cartesian-axis-tick-value {
-  fill: var(--text-secondary);
-}
-
-.financial-overview-charts .recharts-cartesian-grid line {
-  stroke: var(--border-default);
-}
+/* Chart typography is shared in finance-charts.css. */
 
 /* Recharts supplies inline tooltip styles, so theme overrides need !important. */
 .recharts-default-tooltip {
@@ -225,4 +219,11 @@ div.revenue-coverage-chart {
 @container (max-width: 14rem) {
   .revenue-coverage--compact .revenue-coverage-layout { grid-template-columns: 1fr; }
   .revenue-coverage--compact .revenue-coverage-chart { max-width: 140px; }
+}
+
+/* Group profile cards under a consistent section heading. */
+.financial-overview-group, .financial-breakdown-group {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
 }

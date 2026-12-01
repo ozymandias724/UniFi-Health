@@ -8,7 +8,10 @@
 .finance-metric-chart p { font-size: .875rem; color: var(--text-secondary); }
 .finance-chart-scroll { overflow-x: auto; min-width: 0; }
 .finance-chart-plot { min-width: 0; }
-.finance-metric-chart .recharts-cartesian-axis-tick-value { fill: var(--text-secondary); }
+/* Shared SVG typography for Explorer, History and Compare. */
+:is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-value { fill: var(--text-primary); font-size: 13px; }
+:is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .65; }
+:is(.finance-metric-chart, .category-chart) .recharts-legend-item-text { font-size: .8125rem; }
 .finance-metric-chart .recharts-cartesian-axis-line,
 .finance-metric-chart .recharts-cartesian-axis-tick-line { stroke: var(--border-default); }
 .finance-metric-chart .recharts-legend-item-text { color: var(--text-primary) !important; }

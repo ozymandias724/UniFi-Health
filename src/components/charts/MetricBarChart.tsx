@@ -39,8 +39,8 @@ function MetricBarChart({ title, description, data, primaryLabel, secondaryLabel
         <ResponsiveContainer width="100%" height={Math.max(150, 65 + available.length * (secondaryLabel ? 58 : 44) + (secondaryLabel ? 28 : 0))}>
           <BarChart data={available} layout="vertical" margin={{ top: 20, right: showValues ? 86 : 24, bottom: 10, left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--border-default)" />
-            <XAxis type="number" tick={{ fontSize: 12, fill: "var(--text-secondary)" }} domain={format === "percentage" ? [minimum, maximum || 25] : ["auto", "auto"]} tickFormatter={(value: number) => formatValue(value, true)} />
-            <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
+            <XAxis type="number" tick={{ fontSize: 13, fill: "var(--text-primary)" }} domain={format === "percentage" ? [minimum, maximum || 25] : [minimum, maximum === minimum ? minimum + 1 : maximum]} tickFormatter={(value: number) => formatValue(value, true)} />
+            <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 13, fill: "var(--text-primary)" }} />
             <Tooltip cursor={{ fill: "var(--bg-subtle)" }} formatter={(value) => typeof value === "number" ? formatValue(value) : "N/A"} />
             {secondaryLabel && <Legend wrapperStyle={{ fontSize: 12 }} />}
             <Bar dataKey="primary" name={primaryLabel} fill="var(--chart-primary)" maxBarSize={22}>

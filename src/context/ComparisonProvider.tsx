@@ -61,6 +61,12 @@ export function ComparisonProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // Reuse URL validation to deduplicate, enforce supported years and cap the
+  // selection count in one atomic update. Persistence remains unchanged.
+  function replaceSelections(next: ComparisonSelection[]) {
+    setSelections(parseComparisonSelections(serializeComparisonSelections(next)));
+  }
+
   function clearSelections() {
     setSelections([]);
   }
@@ -72,6 +78,7 @@ export function ComparisonProvider({ children }: { children: ReactNode }) {
         addSelection,
         removeSelection,
         clearSelections,
+        replaceSelections,
       }}
     >
       {children}

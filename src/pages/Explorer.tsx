@@ -17,6 +17,9 @@ import type { VariableMetadata } from "../types/metadata.ts";
 
 import UniversitySearch from "../components/UniversitySearch";
 import UniversityFinances from "../components/university-finances/UniversityFinances";
+import FinancialHistory from "../components/financial-history/FinancialHistory";
+import CategoryChart from "../components/financial-overview/CategoryChart";
+import { revenueCategories, expenseCategories } from "../components/financial-overview/financeCategories";
 import FinancialOverview from "../components/financial-overview/FinancialOverview";
 
 import { useReportingYear } from "../hooks/useReportingYear";
@@ -103,10 +106,29 @@ function Explorer() {
 
       {/* Display financial data for the selected university */}
       {finances && (
-        <>
-          <FinancialOverview finances={finances} variables={variables} />
-          <UniversityFinances finances={finances} variables={variables} />
-        </>
+        <FinancialOverview finances={finances} />
+      )}
+
+      {/* Published history does not depend on the detailed finance API. Keep
+          it mounted across profile-year changes, even if that directory lacks the institution. */}
+      {hasValidUnitid && (
+        <FinancialHistory unitid={unitid} />
+      )}
+
+      {finances && (
+        <section className="financial-breakdown-group">
+          <h2>Revenue and Expenditure Breakdown</h2>
+          <div className="financial-overview-charts">
+            <div className="container">
+              <CategoryChart title="Revenue" finances={finances} variables={variables} categories={revenueCategories} />
+              <CategoryChart title="Expenditures" finances={finances} variables={variables} categories={expenseCategories} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {finances && (
+        <UniversityFinances finances={finances} variables={variables} />
       )}
     </main>
   );

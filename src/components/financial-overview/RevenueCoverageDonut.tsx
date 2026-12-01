@@ -16,20 +16,29 @@ interface RevenueCoverageDonutProps {
   revenue: number | null;
   expenses: number | null;
   compact?: boolean;
+  // Comparison cards use a different hierarchy without changing the shared ring.
+  comparison?: boolean;
 }
 
 function RevenueCoverageDonut({
   revenue: reportedRevenue,
   expenses: reportedExpenses,
   compact = false,
+  comparison = false,
 }: RevenueCoverageDonutProps) {
+  const className = `revenue-coverage${compact || comparison ? " revenue-coverage--compact" : ""}${comparison ? " revenue-coverage--comparison" : ""}`;
   const coverage = getRevenueCoverage(reportedRevenue, reportedExpenses);
   if (!coverage) {
     return (
-      <section className={`revenue-coverage${compact ? " revenue-coverage--compact" : ""}`}>
+      <section className={className}>
         <div className="container">
-          <h3>Expense-to-Revenue Ratio</h3>
+          {!comparison && <h3>Expense-to-Revenue Ratio</h3>}
           <p>Expense-to-revenue ratio is unavailable for this institution.</p>
+          {comparison && (
+            <>
+              <ComparisonFigures revenue={reportedRevenue} expenses={reportedExpenses} />
+            </>
+          )}
         </div>
       </section>
     );
@@ -61,11 +70,12 @@ function RevenueCoverageDonut({
   ];
 
   return (
-    <section className={`revenue-coverage${compact ? " revenue-coverage--compact" : ""}`}>
+    <section className={className}>
       <div className="container">
-        <h3>Expense-to-Revenue Ratio</h3>
+        {!comparison && <h3>Expense-to-Revenue Ratio</h3>}
 
         <div className="revenue-coverage-layout">
+          <div className={comparison ? "comparison-donut-figure" : undefined} style={comparison ? undefined : { display: "contents" }}>
           <div
             className="revenue-coverage-chart"
             role="img"
@@ -120,11 +130,14 @@ function RevenueCoverageDonut({
 
             <div className="revenue-coverage-center" aria-hidden="true">
               <strong>{percentageFormatter.format(expenseShare * 100)}%</strong>
-              <span>expenses of revenue</span>
+              {!comparison && <span>expenses of revenue</span>}
             </div>
           </div>
 
-          <div className="revenue-coverage-details">
+          {comparison && <p className="comparison-donut-label">Expenses / Revenue</p>}
+          </div>
+
+          {comparison ? <ComparisonFigures revenue={revenue} expenses={expenses} /> : <div className="revenue-coverage-details">
             <dl>
               <div>
                 <dt>Total Revenue</dt>
@@ -145,15 +158,47 @@ function RevenueCoverageDonut({
                     revenueAboveExpenses,
                   )}.`}
             </p>
-          </div>
+          </div>}
         </div>
 
-        {!compact && <p className="revenue-coverage-note">
+
+        {!compact && !comparison && <p className="revenue-coverage-note">
           This compares reported totals, not net income or overall institutional
           financial health.
         </p>}
       </div>
     </section>
+  );
+}
+
+// Keep reported amounts visible even when a ratio cannot be calculated.
+function ComparisonFigures({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
+  return (
+    <dl className="comparison-figures">
+      {([["Total Expenses", expenses], ["Total Revenue", revenue]] as const).map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd title={value === null ? undefined : currencyFormatter.format(value)}>
+            {value === null ? "Unavailable" : compactCurrencyFormatter.format(value)}
+          </dd>
+        </div>
+      ))}
+      <ComparisonBalance revenue={revenue} expenses={expenses} />
+    </dl>
+  );
+}
+
+function ComparisonBalance({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
+  const balance = revenue === null || expenses === null ? null : revenue - expenses;
+  const available = balance !== null && Number.isFinite(balance);
+  return (
+    <div className="comparison-balance">
+      <dt>Revenue less expenses</dt>
+      <dd data-sign={!available ? "neutral" : balance > 0 ? "positive" : balance < 0 ? "negative" : "neutral"}
+        title={available ? currencyFormatter.format(balance) : undefined}>
+        {available ? `${balance > 0 ? "+" : ""}${compactCurrencyFormatter.format(balance)}` : "Unavailable"}
+      </dd>
+    </div>
   );
 }
 

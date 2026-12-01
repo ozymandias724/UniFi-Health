@@ -76,6 +76,8 @@ function CategoryChart({
 
               <XAxis
                 type="number"
+                domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]}
+                tick={{ fontSize: 13, fill: "var(--text-primary)" }}
                 tickFormatter={(value: number) =>
                   compactCurrencyFormatter.format(value)
                 }
@@ -85,7 +87,7 @@ function CategoryChart({
                 type="category"
                 dataKey="name"
                 width={240}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: 13, fill: "var(--text-primary)" }}
               />
 
               <Tooltip
