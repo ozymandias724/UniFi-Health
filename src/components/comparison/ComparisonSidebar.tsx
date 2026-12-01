@@ -16,7 +16,7 @@ function ComparisonSidebar() {
 
   const { selections, removeSelection, clearSelections } = useComparison();
   const years = selections.map(({ year }) => year);
-  const directories = useAnnualData(years, fetchUniversityDirectory);
+  const directories = useAnnualData(years, "directory", fetchUniversityDirectory);
 
   useEffect(() => {
     dialogRef.current?.close();

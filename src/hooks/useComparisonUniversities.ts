@@ -34,8 +34,8 @@ export function useComparisonUniversities(
 ): ComparisonResult[] {
   const years = selections.map(({ year }) => year);
 
-  const directories = useAnnualData(years, fetchUniversityDirectory);
-  const summaries = useAnnualData(years, fetchFinanceSummaries);
+  const directories = useAnnualData(years, "directory", fetchUniversityDirectory);
+  const summaries = useAnnualData(years, "finance-summaries", fetchFinanceSummaries);
 
   return useMemo(
     () =>

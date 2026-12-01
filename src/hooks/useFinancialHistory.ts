@@ -10,8 +10,8 @@ const HISTORY_YEARS = getHistoricalYears();
 
 export function useFinancialHistory(unitid: number) {
   // Fetch published summaries, not detailed API records. Annual datasets remain
-  // cached by useAnnualData while this hook is mounted, including institution changes.
-  const results = useAnnualData(HISTORY_YEARS, fetchFinanceSummaries);
+  // shared through the query cache across institution changes and route navigation.
+  const results = useAnnualData(HISTORY_YEARS, "finance-summaries", fetchFinanceSummaries);
 
   return useMemo(() => {
     const records: Partial<Record<number, UniversityFinanceSummary | null>> = {};

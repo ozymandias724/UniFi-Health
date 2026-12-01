@@ -7,7 +7,7 @@ import type { DataResult } from "../types/dataResult";
 export function useFinanceSummaries(
   year: number,
 ): DataResult<UniversityFinanceSummary[]> {
-  const results = useAnnualData([year], fetchFinanceSummaries);
+  const results = useAnnualData([year], "finance-summaries", fetchFinanceSummaries);
 
   return results[year] ?? { status: "loading" };
 }
