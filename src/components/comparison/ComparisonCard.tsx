@@ -1,3 +1,4 @@
+import ViewProfileButton from "../financial-overview/ViewProfileButton";
 import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
 import type { ComparisonResult } from "../../types/comparison";
@@ -10,9 +11,8 @@ function ComparisonCard({ selection, university, finances }: ComparisonResult) {
     <FinancialSnapshotCard
       name={institution?.inst_name ?? `Institution ${selection.unitid}`}
       location={institution ? `${institution.city}, ${institution.state_abbr}` : undefined}
-      unitid={selection.unitid}
       year={selection.year}
-      showProfile={Boolean(institution)}
+      actions={institution && <ViewProfileButton {...selection} />}
     >
       {university.status === "loading" || university.status === "idle" ? (
         <p role="status">Loading university...</p>

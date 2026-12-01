@@ -17,16 +17,6 @@
 @media (max-width: 850px) {
   .comparison-results { grid-template-columns: minmax(0, 1fr); }
 }
-/* Shared actions in the selected institution panel and map popup. */
-.university-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  margin-block-start: var(--space-md);
-}
-
 .btn.add-to-compare-button[aria-pressed="true"] {
   --_bg: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface));
   --_fg: var(--accent-primary);

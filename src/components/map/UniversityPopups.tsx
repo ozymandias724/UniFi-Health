@@ -1,3 +1,5 @@
+import ViewProfileButton from "../financial-overview/ViewProfileButton";
+import AddToCompareButton from "../comparison/AddToCompareButton";
 import type { University } from "../../types/university.ts";
 import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
 import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
@@ -16,9 +18,11 @@ export default function UniversityPopup({ university, revenue, expenses }: Unive
       <FinancialSnapshotCard
         name={university.inst_name}
         location={`${university.city}, ${university.state_abbr}`}
-        unitid={university.unitid}
         year={year}
-        showAddToCompare
+        actions={<>
+          <ViewProfileButton unitid={university.unitid} year={year} />
+          <AddToCompareButton unitid={university.unitid} year={year} />
+        </>}
       >
         <RevenueCoverageDonut revenue={revenue} expenses={expenses} />
       </FinancialSnapshotCard>

@@ -97,9 +97,7 @@
   /* Blur only panel-like surfaces; search results and tooltips stay opaque. */
   .site-header,
   .site-footer,
-  .selected-university,
   .financial-snapshot-card,
-  .financial-summary,
   .financial-overview-charts {
     backdrop-filter: blur(12px);
   }

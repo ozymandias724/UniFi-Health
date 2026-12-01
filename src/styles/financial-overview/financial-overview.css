@@ -1,39 +1,15 @@
-/* Financial overview layouts, cards, and chart theme overrides. */
-/* Financial summary */
+/* Additional profile figures share the snapshot surface. */
+.financial-summary {
+  padding: var(--space-md);
+  border-top: 1px solid var(--border-default);
+}
 .financial-summary-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--space-md);
-  margin: 0;
 }
-
-.financial-summary-metric {
-  min-width: 0;
-  padding: 1rem;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-}
-
-.financial-summary-metric dt {
-  margin-bottom: 0.4rem;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-.financial-summary-metric dd {
-  margin: 0;
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.financial-summary-enrollment {
-  margin: var(--space-lg) 0 0;
-  color: var(--text-secondary);
-}
-.financial-summary-enrollment strong {
-  color: var(--text-primary);
-}
+.financial-summary-metric dt { color: var(--text-secondary); font-size: .875rem; }
+.financial-summary-metric dd { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /*
  * Category charts retain room for long labels; on narrow screens the plot
@@ -60,17 +36,7 @@
   min-width: 30rem;
 }
 
-/* Reduce columns progressively as the available width shrinks. */
-@media (max-width: 800px) {
-  .financial-summary-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 600px) {
-  .financial-summary-metrics {
-    grid-template-columns: 1fr;
-  }
   .category-chart-scroll-hint {
     display: block;
     margin-bottom: var(--space-sm);
@@ -80,7 +46,6 @@
 }
 
 /* Each overview section is a sibling card in the Explorer's main layout. */
-.financial-summary,
 .financial-overview-charts {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-default);
@@ -90,7 +55,6 @@
   min-width: 0;
 }
 
-.financial-summary h3,
 .category-chart h3 {
   margin-block-end: var(--space-lg);
 }
@@ -111,7 +75,7 @@
 }
 
 /* Group profile cards under a consistent section heading. */
-.financial-overview-group, .financial-breakdown-group {
+.financial-breakdown-group {
   display: grid;
   gap: var(--space-md);
   min-width: 0;

@@ -59,3 +59,14 @@
     width: calc(100% - 2 * var(--space-md));
   }
 }
+
+/* Compact Explorer controls; other pages retain their existing introductions. */
+.main.explorer { padding-block: var(--space-md); }
+.explorer-toolbar { display: grid; gap: var(--space-sm); }
+.explorer-toolbar h1 { font-size: 1.25rem; }
+.explorer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.explorer-controls .university-search { flex: 1 1 12rem; min-width: 0; }
+.explorer-controls .university-search-control { width: 100%; }
+.explorer-controls .year-selector { margin: 0; gap: var(--space-sm); }
+.explorer-toolbar + section { margin-block-start: var(--space-md); }
+.explorer .financial-snapshot-footer { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }

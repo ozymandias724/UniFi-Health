@@ -72,7 +72,7 @@ function Header() {
     <header className="site-header">
       <div className="container">
         <Link className="site-brand" to="/">
-          Financial Explorer
+          UniFi Health
         </Link>
         <div className="header-actions">
           <ComparisonSidebar />

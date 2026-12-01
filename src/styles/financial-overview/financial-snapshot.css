@@ -55,7 +55,6 @@
 .revenue-coverage-balance dd[data-sign="positive"] { color: var(--chart-expenses); }
 .revenue-coverage-balance dd[data-sign="negative"] { color: var(--chart-overrun); }
 .revenue-coverage-chart .recharts-tooltip-wrapper { z-index: 10; }
-.financial-snapshot-card > .revenue-coverage-note { font-size: .875rem; text-align: center; padding-top: 0; }
 .financial-snapshot-footer {
   display: grid;
   gap: var(--space-sm);

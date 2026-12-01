@@ -7,7 +7,7 @@
  * The URL owns institution and reporting year selection; this page derives the selected
  * institution and loads its financial data.
  */
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useUniversityFinances } from "../hooks/useUniversityFinances";
 import { useVariableMetadata } from "../hooks/useVariableMetadata";
@@ -27,8 +27,8 @@ import YearSelector from "../components/YearSelector";
 
 import ReportingDataStatus from "../components/ReportingDataStatus.tsx";
 
-import PageIntro from "../components/PageIntro";
-import SelectedUniversitySummary from "../components/SelectedUniversitySummary";
+import FinancialSnapshotCard from "../components/financial-overview/FinancialSnapshotCard";
+import AddToCompareButton from "../components/comparison/AddToCompareButton";
 
 const EMPTY_UNIVERSITIES: University[] = [];
 const EMPTY_METADATA: Record<string, VariableMetadata> = {};
@@ -72,29 +72,18 @@ function Explorer() {
   }
 
   return (
-    <main className="main">
-      {/* Introduction section */}
-      <PageIntro title="University Financial Explorer">
-        <p>
-          Loaded {universities.length} universities for {year}.
-        </p>
-        <YearSelector />
-      </PageIntro>
-
-      {/* University search section */}
-      <UniversitySearch
-        universities={universities}
-        selectedUniversity={selectedUniversity}
-        onSelect={handleUniversitySelect}
-      />
-
-      {/* Display selected university information */}
-      {selectedUniversity && (
-        <SelectedUniversitySummary
-          university={selectedUniversity}
-          year={year}
-        />
-      )}
+    <main className="main explorer">
+      <section className="explorer-toolbar">
+        <h1>UniFi Health</h1>
+        <div className="explorer-controls">
+          <UniversitySearch
+            universities={universities}
+            selectedUniversity={selectedUniversity}
+            onSelect={handleUniversitySelect}
+          />
+          <YearSelector />
+        </div>
+      </section>
 
       <ReportingDataStatus
         year={year}
@@ -104,9 +93,23 @@ function Explorer() {
         selectedUniversity={selectedUniversity}
       />
 
-      {/* Display financial data for the selected university */}
-      {finances && (
-        <FinancialOverview finances={finances} />
+      {selectedUniversity && (
+        <section aria-label="Financial profile">
+          <FinancialSnapshotCard
+            name={selectedUniversity.inst_name}
+            location={`${selectedUniversity.city}, ${selectedUniversity.state_abbr}`}
+            year={year}
+            actions={<>
+              <Link className="btn" data-variant="secondary"
+                to={`/map-view?unitid=${selectedUniversity.unitid}&year=${year}`}>
+                View on Map <span aria-hidden="true">→</span>
+              </Link>
+              <AddToCompareButton unitid={selectedUniversity.unitid} year={year} />
+            </>}
+          >
+            {finances && <FinancialOverview finances={finances} />}
+          </FinancialSnapshotCard>
+        </section>
       )}
 
       {/* Published history does not depend on the detailed finance API. Keep

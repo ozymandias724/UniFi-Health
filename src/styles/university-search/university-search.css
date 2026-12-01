@@ -1,6 +1,5 @@
 /*
- * Styles for the shared search control and Explorer's selected-university
- * card. Both Explorer and Map View render the same search component.
+ * Shared search control for Explorer and Map View.
  */
 .university-search-control {
   position: relative;
@@ -74,22 +73,4 @@ input#university-search-input + ul button:focus-visible {
 
 input#university-search-input + ul button:focus-visible {
   outline-offset: -2px;
-}
-
-/* The selected card is rendered by Explorer, not by the search component. */
-section.selected-university {
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: clamp(var(--space-lg), 3vw, var(--space-xl));
-  background-color: var(--bg-panel);
-  box-shadow: var(--shadow-elevation-1);
-  text-align: center;
-}
-
-.selected-university p {
-  color: var(--text-secondary);
-}
-
-.selected-university h2 {
-  margin-block: var(--space-xs) var(--space-sm);
 }
