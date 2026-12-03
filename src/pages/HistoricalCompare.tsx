@@ -1,3 +1,6 @@
+import FinancialPositionHistory from "../components/financial-history/FinancialPositionHistory";
+import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
+import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
 import { useRef, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import UniversitySearch from "../components/UniversitySearch";
@@ -47,6 +50,10 @@ function HistoricalCompare() {
     }
   }
   const rows = unitid === null ? [] : buildFinancialHistory(years, records);
+
+  const loadingYears = years.filter((year) => !results[year] || results[year]?.status === "loading" || results[year]?.status === "idle");
+  const failedYears = years.filter((year) => results[year]?.status === "error");
+  const missingYears = rows.filter((row) => results[row.year]?.status === "success" && !row.available).map((row) => row.year);
 
   const pickerRef = useRef<HTMLDialogElement>(null);
   const [pickerSession, setPickerSession] = useState(0);
@@ -104,7 +111,34 @@ function HistoricalCompare() {
             </button>
           </div>
         )}
-        {unitid === null ? <p>Select an institution to explore its financial history.</p> : (
+      </section>
+      {unitid === null ? <p>Select an institution to explore its financial history.</p> : (
+        <>
+          <section className="financial-history" aria-labelledby="historical-performance-heading">
+            <header>
+              <h2 id="historical-performance-heading">Financial Performance</h2>
+              <p>Reporting years {startYear}–{endYear}.</p>
+            </header>
+            {loadingYears.length > 0 ? <p role="status">Loading financial history…</p> : (
+              <>
+                {failedYears.length > 0 && <p role="status">Unable to load reporting years: {failedYears.join(", ")}.</p>}
+                {missingYears.length > 0 && <p>No published financial summary for {missingYears.join(", ")}.</p>}
+                <FinancialPerformanceHistory rows={rows} />
+              </>
+            )}
+          </section>
+          {loadingYears.length === 0 && (
+            <>
+              <section className="financial-history" aria-labelledby="historical-position-heading">
+                <h2 id="historical-position-heading">Financial Position</h2>
+                <FinancialPositionHistory rows={rows} />
+              </section>
+              <section className="financial-history" aria-labelledby="historical-scale-heading">
+                <h2 id="historical-scale-heading">Institutional Scale</h2>
+                <InstitutionalScaleHistory rows={rows} />
+              </section>
+            </>
+          )}
           <section aria-labelledby="historical-data-heading">
             <h2 id="historical-data-heading">Historical data preview</h2>
             <p>Published annual financial summaries. Missing values are not treated as zero.</p>
@@ -131,8 +165,8 @@ function HistoricalCompare() {
               </tbody>
             </table>
           </section>
-        )}
-      </section>
+        </>
+      )}
       <dialog
         ref={pickerRef}
         className="comparison-picker"
