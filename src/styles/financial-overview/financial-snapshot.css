@@ -65,13 +65,6 @@
   border-top: 1px solid var(--border-default);
 }
 .financial-snapshot-footer .btn { display: flex; width: 100%; white-space: normal; }
-/* A selected comparison remains recognizable without introducing an accent hue. */
-.financial-snapshot-footer .btn.add-to-compare-button[aria-pressed="true"] {
-  --_bg: var(--bg-subtle);
-  --_fg: var(--text-primary);
-  --_border: var(--text-secondary);
-  --_hover-bg: var(--bg-surface);
-}
 /* The same layout responds to its own available space, not its route. */
 .revenue-coverage-grade {
   grid-area: grade;

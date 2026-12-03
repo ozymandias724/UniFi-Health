@@ -1,11 +1,8 @@
-import { useNavigate } from "react-router";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
   ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { useFinancialHistory } from "../../hooks/useFinancialHistory";
-import { useComparison } from "../../hooks/useComparison";
-import { serializeComparisonSelections } from "../../utils/comparisonParams";
 import { compactCurrencyFormatter, currencyFormatter, percentageFormatter } from "../../utils/formatters";
 
 const moneyTick = (value: number) => compactCurrencyFormatter.format(value);
@@ -18,22 +15,10 @@ const tooltipStyle = { background: "var(--bg-surface)", borderColor: "var(--bord
 
 function FinancialHistory({ unitid }: { unitid: number }) {
   const { years, rows, loadingYears, failedYears, missingYears } = useFinancialHistory(unitid);
-  const { replaceSelections } = useComparison();
-  const navigate = useNavigate();
-  const available = rows.filter((row) => row.available);
   const range = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0] ?? "");
   const hasTotals = rows.some((row) => row.revenue !== null || row.expenses !== null);
   const hasBalance = rows.some((row) => row.balance !== null);
   const hasRatio = rows.some((row) => row.ratio !== null);
-
-  function handleCompare() {
-    // This shortcut starts a new historical comparison, rather than appending
-    // to unrelated selections. Keep the sidebar and shareable URL in sync.
-    const selections = available.map(({ year }) => ({ unitid, year }));
-    replaceSelections(selections);
-    const params = new URLSearchParams({ items: serializeComparisonSelections(selections) });
-    navigate({ pathname: "/compare", search: `?${params.toString()}` });
-  }
 
   return (
     <section className="financial-history" aria-labelledby="financial-history-heading">
@@ -41,8 +26,6 @@ function FinancialHistory({ unitid }: { unitid: number }) {
         <h2 id="financial-history-heading">Recent Financial History</h2>
         <p>Reporting years {range}. Explore changes in reported revenue and expenses over time.</p>
       </header>
-      {/* Wait for the complete window before offering a comparison, so a slow
-          request cannot silently omit a year from the user's selections. */}
       {loadingYears.length > 0 ? <p role="status">Loading recent financial history…</p> : (
         <>
           {failedYears.length > 0 && <p role="status">Unable to load reporting years: {failedYears.join(", ")}.</p>}
@@ -97,12 +80,6 @@ function FinancialHistory({ unitid }: { unitid: number }) {
             </div>
           )}
           {hasTotals && <p className="financial-history-note">Reported amounts are not inflation-adjusted. Revenue minus expenses is not net income. Missing or invalid values are not plotted as zero.</p>}
-          {available.length >= 2 ? (
-            <div className="financial-history-action">
-              <p>Explore these reporting years in more detail, side by side.</p>
-              <button type="button" className="btn" data-variant="primary" onClick={handleCompare}>Compare {available.length === years.length ? range : available.map(({ year }) => year).join(", ")}</button>
-            </div>
-          ) : <p>At least two available reporting years are needed for a historical comparison.</p>}
         </>
       )}
     </section>

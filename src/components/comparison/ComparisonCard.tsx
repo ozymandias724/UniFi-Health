@@ -4,7 +4,7 @@ import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
 import type { ComparisonResult } from "../../types/comparison";
 import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
 
-function ComparisonCard({ selection, university, finances }: ComparisonResult) {
+function ComparisonCard({ selection, university, finances, onRemove }: ComparisonResult & { onRemove: () => void }) {
   const institution = university.status === "success" ? university.data : null;
 
   return (
@@ -12,7 +12,13 @@ function ComparisonCard({ selection, university, finances }: ComparisonResult) {
       name={institution?.inst_name ?? `Institution ${selection.unitid}`}
       location={institution ? `${institution.city}, ${institution.state_abbr}` : undefined}
       year={selection.year}
-      actions={institution && <ViewProfileButton {...selection} />}
+      actions={<>
+        {institution && <ViewProfileButton {...selection} />}
+        <button type="button" className="btn" data-variant="secondary" onClick={onRemove}
+          aria-label={`Remove ${institution?.inst_name ?? `institution ${selection.unitid}`} from comparison`}>
+          Remove
+        </button>
+      </>}
     >
       {university.status === "loading" || university.status === "idle" ? (
         <p role="status">Loading university...</p>

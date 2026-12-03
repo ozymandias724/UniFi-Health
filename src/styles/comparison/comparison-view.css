@@ -17,17 +17,6 @@
 @media (max-width: 850px) {
   .comparison-results { grid-template-columns: minmax(0, 1fr); }
 }
-.btn.add-to-compare-button[aria-pressed="true"] {
-  --_bg: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface));
-  --_fg: var(--accent-primary);
-  --_border: var(--accent-primary);
-  --_hover-bg: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-surface));
-}
-
-.add-to-compare-button {
-  white-space: normal;
-  max-width: 100%;
-}
 
 /* Keep comparison panels readable rather than squeezing four into one row. */
 .comparison-chart-group { display: grid; gap: var(--space-md); }
@@ -61,3 +50,6 @@
   .comparison-section-nav { gap: var(--space-xs); padding: var(--space-xs); }
   .comparison-section-nav a { padding-inline: var(--space-xs); font-size: .8rem; }
 }
+
+.comparison-controls { display: grid; justify-items: center; gap: var(--space-md); }
+.comparison-controls .university-search { width: 100%; }

@@ -5,8 +5,7 @@
   min-width: 0;
 }
 .financial-history header p,
-.financial-history-note,
-.financial-history-action p {
+.financial-history-note {
   color: var(--text-secondary);
   font-size: .875rem;
 }
@@ -16,20 +15,8 @@
   gap: var(--space-md);
 }
 .financial-history-wide { grid-column: 1 / -1; }
-.financial-history-action {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-md);
-  background: var(--bg-panel);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-}
 /* Preserve chronological charts on mobile instead of switching to the
    cross-institutional compact bar presentation. */
 @media (max-width: 48rem) {
   .financial-history-grid { grid-template-columns: minmax(0, 1fr); }
-  .financial-history-action .btn { width: 100%; white-space: normal; }
 }

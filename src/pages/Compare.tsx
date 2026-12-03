@@ -1,7 +1,11 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { parseComparisonSelections } from "../utils/comparisonParams";
-import { getComparisonKey } from "../utils/getComparisonKey";
+import { parseComparisonUnitids } from "../utils/comparisonParams";
+import { useReportingYear } from "../hooks/useReportingYear";
+import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
+import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
+import UniversitySearch from "../components/UniversitySearch";
+import YearSelector from "../components/YearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
 import PageIntro from "../components/PageIntro";
@@ -18,13 +22,25 @@ import PerStudentFinanceChart from "../components/charts/PerStudentFinanceChart"
 import ComparisonCard from "../components/comparison/ComparisonCard";
 
 function Compare() {
-  const [searchParams] = useSearchParams();
-  const itemsParam = searchParams.get("items");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { year } = useReportingYear();
+  const unitidsParam = searchParams.get("unitids");
+  const unitids = useMemo(() => parseComparisonUnitids(unitidsParam), [unitidsParam]);
+  const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
+  const directory = useUniversityDirectory(year);
+  const universities = useMemo(() => directory.status === "success"
+    ? directory.data.filter(({ unitid }) => !unitids.includes(unitid))
+    : [], [directory, unitids]);
 
-  const selections = useMemo(
-    () => parseComparisonSelections(itemsParam),
-    [itemsParam],
-  );
+  function updateSelection(nextUnitids: number[]) {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set("year", String(year));
+      if (nextUnitids.length) next.set("unitids", nextUnitids.join(","));
+      else next.delete("unitids");
+      return next;
+    });
+  }
 
   const results = useComparisonUniversities(selections);
 
@@ -46,7 +62,21 @@ function Compare() {
         </p>
       </PageIntro>
 
-      {rows.length > 0 && (
+      <section className="comparison-controls" aria-label="Comparison selection">
+        <YearSelector />
+        {unitids.length < MAX_COMPARISON_SELECTIONS ? (
+          directory.status === "success" ? (
+            <UniversitySearch key={year} universities={universities} selectedUniversity={null}
+              onSelect={({ unitid }) => {
+                if (!unitids.includes(unitid)) updateSelection([...unitids, unitid]);
+              }} />
+          ) : directory.status === "error" ? (
+            <p role="alert">Unable to load university directory.</p>
+          ) : <p role="status">Loading university directory...</p>
+        ) : <p>Comparison limit reached ({MAX_COMPARISON_SELECTIONS} institutions).</p>}
+      </section>
+
+      {rows.length >= 2 && (
         <nav
           className="comparison-section-nav"
           aria-label="Comparison sections"
@@ -65,13 +95,14 @@ function Compare() {
 
         {results.map((result) => (
           <ComparisonCard
-            key={getComparisonKey(result.selection)}
+            key={result.selection.unitid}
+            onRemove={() => updateSelection(unitids.filter((id) => id !== result.selection.unitid))}
             {...result}
           />
         ))}
       </section>
 
-      {rows.length > 0 && (
+      {rows.length >= 2 && (
         <>
           <section
             className="comparison-chart-group"

@@ -32,7 +32,7 @@ import YearSelector from "../components/YearSelector";
 import ReportingDataStatus from "../components/ReportingDataStatus.tsx";
 
 import FinancialSnapshotCard from "../components/financial-overview/FinancialSnapshotCard";
-import AddToCompareButton from "../components/comparison/AddToCompareButton";
+import CompareInstitutionLink from "../components/comparison/CompareInstitutionLink";
 
 const EMPTY_UNIVERSITIES: University[] = [];
 const EMPTY_METADATA: Record<string, VariableMetadata> = {};
@@ -146,7 +146,7 @@ function Explorer() {
                 >
                   <Map size={16} aria-hidden="true" /> View on Map
                 </Link>
-                <AddToCompareButton
+                <CompareInstitutionLink
                   unitid={selectedUniversity.unitid}
                   year={year}
                 />

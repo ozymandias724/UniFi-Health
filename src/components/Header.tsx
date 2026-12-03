@@ -7,7 +7,6 @@ import { Menu, X } from "lucide-react";
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import ComparisonSidebar from "./comparison/ComparisonSidebar";
 
 function Header() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -76,7 +75,6 @@ function Header() {
           UniFi Health
         </Link>
         <div className="header-actions">
-          <ComparisonSidebar />
           <button
             className="nav-icon-button"
             type="button"
@@ -132,6 +130,9 @@ function Header() {
           </Link>
           <Link to={mapLink} onClick={closeMenu}>
             Map View
+          </Link>
+          <Link to={{ pathname: "/compare", search: searchParams.has("year") ? `?year=${searchParams.get("year")}` : "" }} onClick={closeMenu}>
+            Compare Universities
           </Link>
         </nav>
       </dialog>

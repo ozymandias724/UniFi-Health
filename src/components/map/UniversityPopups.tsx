@@ -1,5 +1,5 @@
 import ViewProfileButton from "../financial-overview/ViewProfileButton";
-import AddToCompareButton from "../comparison/AddToCompareButton";
+import CompareInstitutionLink from "../comparison/CompareInstitutionLink";
 import type { University } from "../../types/university.ts";
 import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
 import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
@@ -21,7 +21,7 @@ export default function UniversityPopup({ university, revenue, expenses }: Unive
         year={year}
         actions={<>
           <ViewProfileButton unitid={university.unitid} year={year} />
-          <AddToCompareButton unitid={university.unitid} year={year} />
+          <CompareInstitutionLink unitid={university.unitid} year={year} />
         </>}
       >
         <RevenueCoverageDonut revenue={revenue} expenses={expenses} />

@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import { lazy, Suspense } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import { ComparisonProvider } from "./context/ComparisonProvider";
 
 const MapView = lazy(() => import("./pages/MapView"));
 const Explorer = lazy(() => import("./pages/Explorer"));
@@ -16,19 +15,17 @@ const Compare = lazy(() => import("./pages/Compare"));
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <ComparisonProvider>
-        <Header />
+      <Header />
 
-        <Suspense fallback={<div>Loading...</div>}>
-          <Routes>
-            <Route path="/" element={<Explorer />} />
-            <Route path="/map-view" element={<MapView />} />
-            <Route path="/compare" element={<Compare />} />
-          </Routes>
-        </Suspense>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Routes>
+          <Route path="/" element={<Explorer />} />
+          <Route path="/map-view" element={<MapView />} />
+          <Route path="/compare" element={<Compare />} />
+        </Routes>
+      </Suspense>
 
-        <Footer />
-      </ComparisonProvider>
+      <Footer />
     </BrowserRouter>
   );
 }
