@@ -6,6 +6,11 @@ import "../styles/historical-compare.css";
 import { useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
 import PageIntro from "../components/PageIntro";
+import { useAnnualData } from "../hooks/useAnnualData";
+import { fetchFinanceSummaries } from "../services/universityData";
+import { buildFinancialHistory } from "../utils/buildFinancialHistory";
+import { currencyFormatter } from "../utils/formatters";
+import type { UniversityFinanceSummary } from "../types/finance";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
@@ -29,6 +34,19 @@ function HistoricalCompare() {
   // Historical comparison requires at least two distinct reporting years.
   const startYear = from < to ? from : firstYear;
   const endYear = from < to ? to : lastYear;
+
+  const years = SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear);
+  const results = useAnnualData(unitid === null ? [] : years, "finance-summaries", fetchFinanceSummaries);
+  const records: Partial<Record<number, UniversityFinanceSummary | null>> = {};
+  if (unitid !== null) {
+    for (const year of years) {
+      const result = results[year];
+      if (result?.status === "success") {
+        records[year] = result.data.find((record) => record.unitid === unitid) ?? null;
+      }
+    }
+  }
+  const rows = unitid === null ? [] : buildFinancialHistory(years, records);
 
   const pickerRef = useRef<HTMLDialogElement>(null);
   const [pickerSession, setPickerSession] = useState(0);
@@ -86,7 +104,34 @@ function HistoricalCompare() {
             </button>
           </div>
         )}
-        <p>Historical analysis is coming next.</p>
+        {unitid === null ? <p>Select an institution to explore its financial history.</p> : (
+          <section aria-labelledby="historical-data-heading">
+            <h2 id="historical-data-heading">Historical data preview</h2>
+            <p>Published annual financial summaries. Missing values are not treated as zero.</p>
+            <table>
+              <caption>Reporting years {startYear}–{endYear}</caption>
+              <thead>
+                <tr><th scope="col">Year</th><th scope="col">Availability</th><th scope="col">Revenue</th><th scope="col">Expenses</th></tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const result = results[row.year];
+                  const status = result?.status === "error" ? "Request failed"
+                    : result?.status !== "success" ? "Loading"
+                    : row.available ? "Available" : "No published summary";
+                  return (
+                    <tr key={row.year}>
+                      <th scope="row">{row.year}</th>
+                      <td>{status}</td>
+                      <td>{row.revenue === null ? "—" : currencyFormatter.format(row.revenue)}</td>
+                      <td>{row.expenses === null ? "—" : currencyFormatter.format(row.expenses)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        )}
       </section>
       <dialog
         ref={pickerRef}
