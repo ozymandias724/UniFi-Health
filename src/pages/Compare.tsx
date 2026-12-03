@@ -9,8 +9,6 @@ import UniversitySearch from "../components/UniversitySearch";
 import YearSelector from "../components/YearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
-import PageIntro from "../components/PageIntro";
-
 import { buildFinanceChartRow } from "../utils/buildFinanceChartRow";
 import RevenueExpenseChart from "../components/charts/RevenueExpenseChart";
 import RevenueCoverageChart from "../components/charts/RevenueCoverageChart";
@@ -58,16 +56,9 @@ function Compare() {
 
   return (
     <main className="main comparison-view">
-      <PageIntro title="Compare Universities">
-        <p>
-          {selections.length}{" "}
-          {selections.length === 1 ? "selection" : "selections"}
-        </p>
-      </PageIntro>
-
-      <section className="comparison-controls" aria-label="Comparison selection">
+      <section className="comparison-toolbar" aria-label="Comparison controls">
+        <h1>Compare Universities</h1>
         <YearSelector />
-
       </section>
 
       {rows.length >= 2 && (

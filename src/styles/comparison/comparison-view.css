@@ -51,7 +51,43 @@
   .comparison-section-nav a { padding-inline: var(--space-xs); font-size: .8rem; }
 }
 
-.comparison-controls { display: grid; justify-items: center; gap: var(--space-md); }
+/* Match the compact controls and page rhythm of Explorer. */
+.main.comparison-view { padding-block: var(--space-md); }
+.comparison-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.comparison-toolbar h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.comparison-toolbar .year-selector { margin: 0; gap: var(--space-sm); }
+.comparison-toolbar + .comparison-section-nav { margin-block: var(--space-md); }
+.main.comparison-view > .comparison-toolbar + .comparison-results { margin-block-start: var(--space-md); }
+.comparison-view > .comparison-results + dialog + .comparison-chart-group { margin-block-start: var(--space-lg); }
+
+/* Shared grid rows align card headers, bodies and footers without truncating names. */
+@supports (grid-template-rows: subgrid) {
+.comparison-results > .financial-snapshot-card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+}
+.comparison-results .financial-snapshot-header { grid-row: 1; }
+.comparison-results .financial-snapshot-card > :not(header, footer) { grid-row: 2; }
+.comparison-results .financial-snapshot-footer { grid-row: 3; margin-top: 0; align-content: end; }
+.comparison-results .comparison-empty-slot { grid-row: span 3; }
+@media (max-width: 850px) {
+  .comparison-results > .financial-snapshot-card { display: flex; grid-row: auto; }
+  .comparison-results .comparison-empty-slot { grid-row: auto; }
+}
+}
+.comparison-results .comparison-remove { padding: var(--space-xs); min-width: 2.5rem; min-height: 2.5rem; }
+.comparison-results .comparison-remove:hover { background: var(--bg-subtle); }
+.comparison-results .revenue-coverage-grade span { order: 1; }
+
+
 
 
 /* Empty slot and Spotlight-style picker are local to Compare. */
@@ -63,13 +99,14 @@
   gap: var(--space-sm);
   min-height: 16rem;
   padding: var(--space-lg);
-  border: 1px dashed var(--border-default);
+  border: 1px dashed var(--text-secondary);
   border-radius: var(--radius-lg);
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
 }
-.comparison-empty-slot:hover { background: var(--bg-subtle); }
+.comparison-empty-slot:hover { background: var(--bg-subtle); border-color: var(--text-primary); }
+.comparison-empty-slot:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .comparison-empty-slot span { color: var(--text-secondary); font-size: .875rem; }
 .comparison-picker {
   width: min(calc(100% - 2rem), 38rem);

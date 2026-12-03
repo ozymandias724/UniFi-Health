@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import ViewProfileButton from "../financial-overview/ViewProfileButton";
 import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
@@ -12,13 +13,13 @@ function ComparisonCard({ selection, university, finances, onRemove }: Compariso
       name={institution?.inst_name ?? `Institution ${selection.unitid}`}
       location={institution ? `${institution.city}, ${institution.state_abbr}` : undefined}
       year={selection.year}
-      actions={<>
-        {institution && <ViewProfileButton {...selection} />}
-        <button type="button" className="btn" data-variant="secondary" onClick={onRemove}
+      headerAction={
+        <button type="button" className="btn comparison-remove" data-variant="ghost" onClick={onRemove}
           aria-label={`Remove ${institution?.inst_name ?? `institution ${selection.unitid}`} from comparison`}>
-          Remove
+          <X size={18} aria-hidden="true" />
         </button>
-      </>}
+      }
+      actions={institution && <ViewProfileButton {...selection} />}
     >
       {university.status === "loading" || university.status === "idle" ? (
         <p role="status">Loading university...</p>

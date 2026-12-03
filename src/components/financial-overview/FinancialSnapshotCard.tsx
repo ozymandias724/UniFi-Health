@@ -5,6 +5,7 @@ interface FinancialSnapshotCardProps {
   headingLevel?: 1 | 2;
   location?: string;
   year: number;
+  headerAction?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
 }
@@ -15,6 +16,7 @@ export default function FinancialSnapshotCard({
   headingLevel = 2,
   location,
   year,
+  headerAction,
   children,
   actions,
 }: FinancialSnapshotCardProps) {
@@ -26,12 +28,14 @@ export default function FinancialSnapshotCard({
           <Heading>{name}</Heading>
           {location && <p>{location}</p>}
         </div>
-        <p
-          className="financial-snapshot-year"
-          aria-label={`Reporting year: ${year}`}
-        >
-          {year}
-        </p>
+        {headerAction ?? (
+          <p
+            className="financial-snapshot-year"
+            aria-label={`Reporting year: ${year}`}
+          >
+            {year}
+          </p>
+        )}
       </header>
       {children}
       {actions && (
