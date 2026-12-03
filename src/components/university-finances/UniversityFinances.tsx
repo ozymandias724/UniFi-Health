@@ -5,7 +5,6 @@ import { useMemo } from "react";
 
 import { groupFinances } from "../../utils/groupFinances";
 import FinanceCategory from "./FinanceCategory";
-// import FinanceDebug from "./FinanceDebug";
 
 interface UniversityFinancesProps {
   finances: FinanceRecord;
@@ -22,8 +21,6 @@ function UniversityFinances({ finances, variables }: UniversityFinancesProps) {
     <section className="university-finances">
       <div className="container">
         <h3>Financial Data ({finances.year})</h3>
-
-        {/* <FinanceDebug finances={finances} variables={variables} /> */}
 
         {sections.map((section) => (
           <FinanceCategory

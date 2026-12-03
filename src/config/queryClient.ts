@@ -7,7 +7,7 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: Infinity,
       gcTime: 15 * 60 * 1000,
-      // Preserve the existing immediate error behavior for this migration.
+      // Surface request failures without automatic retries.
       retry: false,
     },
   },
