@@ -1,9 +1,13 @@
 import { Link } from "react-router";
 import { useFinancialHistory } from "../../hooks/useFinancialHistory";
+import { getHistoricalYears } from "../../utils/buildFinancialHistory";
 import FinancialPerformanceHistory from "./FinancialPerformanceHistory";
 
+// The preview always covers the latest supported years, regardless of profile year.
+const HISTORY_YEARS = getHistoricalYears();
+
 function FinancialHistory({ unitid }: { unitid: number }) {
-  const { years, rows, loadingYears, failedYears, missingYears } = useFinancialHistory(unitid);
+  const { years, rows, loadingYears, failedYears, missingYears } = useFinancialHistory(unitid, HISTORY_YEARS);
   const range = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0] ?? "");
   return (
     <section className="financial-history" aria-labelledby="financial-history-heading">

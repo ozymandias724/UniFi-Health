@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { fetchVariableMetadata } from "../services/universityData";
 
 import type { VariableMetadata } from "../types/metadata";
@@ -7,31 +7,12 @@ import type { DataResult } from "../types/dataResult";
 export function useVariableMetadata(): DataResult<
   Record<string, VariableMetadata>
 > {
-  const [metadata, setMetadata] = useState<
-    DataResult<Record<string, VariableMetadata>>
-  >({ status: "loading" });
+  const query = useQuery({
+    queryKey: ["variable-metadata"],
+    queryFn: ({ signal }) => fetchVariableMetadata(signal),
+  });
 
-  // Load shared financial variable definitions.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchVariableMetadata(controller.signal)
-      .then((data) => {
-        if (controller.signal.aborted) return;
-
-        setMetadata({ status: "success", data });
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-
-        setMetadata({
-          status: "error",
-          error: error instanceof Error ? error : new Error(String(error)),
-        });
-      });
-
-    return () => controller.abort();
-  }, []);
-
-  return metadata;
+  if (query.isSuccess) return { status: "success", data: query.data };
+  if (query.isError) return { status: "error", error: query.error };
+  return { status: "loading" };
 }

@@ -1,17 +1,14 @@
 import FinancialPositionHistory from "../components/financial-history/FinancialPositionHistory";
 import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
 import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Building2, Plus, Search } from "lucide-react";
 import UniversitySearch from "../components/UniversitySearch";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
 import { Link, useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
-import { useAnnualData } from "../hooks/useAnnualData";
-import { fetchFinanceSummaries } from "../services/universityData";
-import { buildFinancialHistory } from "../utils/buildFinancialHistory";
-import type { UniversityFinanceSummary } from "../types/finance";
+import { useFinancialHistory } from "../hooks/useFinancialHistory";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
@@ -36,22 +33,11 @@ function HistoricalCompare() {
   const startYear = from < to ? from : firstYear;
   const endYear = from < to ? to : lastYear;
 
-  const years = SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear);
-  const results = useAnnualData(unitid === null ? [] : years, "finance-summaries", fetchFinanceSummaries);
-  const records: Partial<Record<number, UniversityFinanceSummary | null>> = {};
-  if (unitid !== null) {
-    for (const year of years) {
-      const result = results[year];
-      if (result?.status === "success") {
-        records[year] = result.data.find((record) => record.unitid === unitid) ?? null;
-      }
-    }
-  }
-  const rows = unitid === null ? [] : buildFinancialHistory(years, records);
-
-  const loadingYears = years.filter((year) => !results[year] || results[year]?.status === "loading" || results[year]?.status === "idle");
-  const failedYears = years.filter((year) => results[year]?.status === "error");
-  const missingYears = rows.filter((row) => results[row.year]?.status === "success" && !row.available).map((row) => row.year);
+  const years = useMemo(
+    () => SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear),
+    [startYear, endYear],
+  );
+  const { rows, loadingYears, failedYears, missingYears } = useFinancialHistory(unitid, years);
 
   // Use the latest available summary in the committed reporting period.
   const profileYear = loadingYears.length === 0

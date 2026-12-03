@@ -1,59 +1,29 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { fetchUniversityFinances } from "../services/universityData";
 
 import type { FinanceRecord } from "../types/finance";
 import type { DataResult } from "../types/dataResult";
 
-interface FinanceResult {
-  unitid: number;
-  year: number;
-  result: DataResult<FinanceRecord | null>;
-}
-
 export function useUniversityFinances(
   unitid: number | null,
   year: number,
 ): DataResult<FinanceRecord | null> {
-  const [finances, setFinances] = useState<FinanceResult | null>(null);
+  const query = useQuery({
+    queryKey: ["university-finances", unitid, year],
+    enabled: unitid !== null,
+    queryFn: ({ signal }) => {
+      if (unitid === null) {
+        throw new Error("An institution must be selected.");
+      }
+      return fetchUniversityFinances(unitid, year, signal);
+    },
+    // Detailed API records can change independently of published snapshots.
+    staleTime: 5 * 60 * 1000,
+  });
 
-  // Fetch detailed financial data for the selected institution and year.
-  useEffect(() => {
-    if (unitid === null) return;
-
-    const controller = new AbortController();
-
-    fetchUniversityFinances(unitid, year, controller.signal)
-      .then((data) => {
-        if (controller.signal.aborted) return;
-
-        setFinances({
-          unitid,
-          year,
-          result: { status: "success", data },
-        });
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-
-        setFinances({
-          unitid,
-          year,
-          result: {
-            status: "error",
-            error: error instanceof Error ? error : new Error(String(error)),
-          },
-        });
-      });
-
-    return () => controller.abort();
-  }, [unitid, year]);
-
-  if (unitid === null) {
-    return { status: "idle" };
-  }
-
-  // Only expose results matching the requested institution and year.
-  return finances?.unitid === unitid && finances.year === year
-    ? finances.result
-    : { status: "loading" };
+  if (unitid === null) return { status: "idle" };
+  // Keep cached data visible during background refreshes, even if one fails.
+  if (query.data !== undefined) return { status: "success", data: query.data };
+  if (query.isError) return { status: "error", error: query.error };
+  return { status: "loading" };
 }
