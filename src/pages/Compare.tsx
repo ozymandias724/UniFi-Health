@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { parseComparisonUnitids } from "../utils/comparisonParams";
 import { useReportingYear } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
-import UniversitySearch from "../components/UniversitySearch";
+import InstitutionPicker, { type InstitutionPickerHandle } from "../components/InstitutionPicker";
 import ExpandableYearSelector from "../components/ExpandableYearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
@@ -22,16 +22,15 @@ import ComparisonCard from "../components/comparison/ComparisonCard";
 
 function Compare() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const pickerRef = useRef<HTMLDialogElement>(null);
-  const [pickerSession, setPickerSession] = useState(0);
+  const pickerRef = useRef<InstitutionPickerHandle>(null);
   const { year } = useReportingYear();
   const unitidsParam = searchParams.get("unitids");
   const unitids = useMemo(() => parseComparisonUnitids(unitidsParam), [unitidsParam]);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
   const directory = useUniversityDirectory(year);
-  const universities = useMemo(() => directory.status === "success"
-    ? directory.data.filter(({ unitid }) => !unitids.includes(unitid))
-    : [], [directory, unitids]);
+  const availableDirectory = useMemo(() => directory.status === "success"
+    ? { ...directory, data: directory.data.filter(({ unitid }) => !unitids.includes(unitid)) }
+    : directory, [directory, unitids]);
 
   function updateSelection(nextUnitids: number[]) {
     setSearchParams((previous) => {
@@ -82,10 +81,7 @@ function Compare() {
           />
         ))}
         {unitids.length < MAX_COMPARISON_SELECTIONS && (
-          <button type="button" className="comparison-empty-slot" onClick={() => {
-            pickerRef.current?.showModal();
-            pickerRef.current?.querySelector("input")?.focus();
-          }}>
+          <button type="button" className="comparison-empty-slot" onClick={() => pickerRef.current?.open()}>
             <Plus size={32} aria-hidden="true" />
             <strong>Add institution</strong>
             <span>Search for a university</span>
@@ -93,35 +89,17 @@ function Compare() {
         )}
       </section>
 
-      <dialog
+      <InstitutionPicker
         ref={pickerRef}
-        className="comparison-picker"
-        aria-label="Add institution"
-        onClose={() => setPickerSession((session) => session + 1)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
+        title="Add institution"
+        directory={availableDirectory}
+        searchKey={year}
+        onSelect={({ unitid }) => {
+          if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
+            updateSelection([...unitids, unitid]);
+          }
         }}
-      >
-        <div className="comparison-picker-panel">
-          <div className="comparison-picker-heading">
-            <h2>Add institution</h2>
-            <button type="button" className="btn" data-variant="ghost" data-size="sm"
-              onClick={() => pickerRef.current?.close()}>Close</button>
-          </div>
-          {directory.status === "success" ? (
-            <UniversitySearch key={`${year}-${pickerSession}`} universities={universities}
-              selectedUniversity={null} autoFocus dismissOnEscape={false}
-              onSelect={({ unitid }) => {
-                pickerRef.current?.close();
-                if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
-                  updateSelection([...unitids, unitid]);
-                }
-              }} />
-          ) : directory.status === "error" ? (
-            <p role="alert">Unable to load university directory.</p>
-          ) : <p role="status">Loading university directory...</p>}
-        </div>
-      </dialog>
+      />
 
       {rows.length >= 2 && (
         <>

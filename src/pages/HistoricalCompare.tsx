@@ -1,9 +1,9 @@
 import FinancialPositionHistory from "../components/financial-history/FinancialPositionHistory";
 import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
 import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { Building2, Plus, Search } from "lucide-react";
-import UniversitySearch from "../components/UniversitySearch";
+import InstitutionPicker, { type InstitutionPickerHandle } from "../components/InstitutionPicker";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
 import { Link, useSearchParams } from "react-router";
@@ -44,16 +44,14 @@ function HistoricalCompare() {
     ? [...rows].reverse().find((row) => row.available)?.year
     : undefined;
 
-  const pickerRef = useRef<HTMLDialogElement>(null);
-  const [pickerSession, setPickerSession] = useState(0);
+  const pickerRef = useRef<InstitutionPickerHandle>(null);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
   const selected = directory.status === "success"
     ? directory.data.find((university) => university.unitid === unitid)
     : undefined;
 
   function openPicker() {
-    pickerRef.current?.showModal();
-    pickerRef.current?.querySelector("input")?.focus();
+    pickerRef.current?.open();
   }
 
   function selectInstitution(id: number) {
@@ -62,7 +60,6 @@ function HistoricalCompare() {
       next.set("unitid", String(id));
       return next;
     });
-    pickerRef.current?.close();
   }
 
   return (
@@ -145,31 +142,14 @@ function HistoricalCompare() {
           )}
         </>
       )}
-      <dialog
+      <InstitutionPicker
         ref={pickerRef}
-        className="comparison-picker"
-        aria-label="Select institution"
-        onClose={() => setPickerSession((session) => session + 1)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
+        title="Select institution"
+        directory={directory}
+        onSelect={({ unitid }) => selectInstitution(unitid)}
       >
-        <div className="comparison-picker-panel">
-          <div className="comparison-picker-heading">
-            <h2>Select institution</h2>
-            <button type="button" className="btn" data-variant="ghost" data-size="sm"
-              onClick={() => pickerRef.current?.close()}>Close</button>
-          </div>
-          {directory.status === "success" ? (
-            <UniversitySearch key={pickerSession} universities={directory.data}
-              selectedUniversity={null} autoFocus dismissOnEscape={false}
-              onSelect={({ unitid }) => selectInstitution(unitid)} />
-          ) : directory.status === "error" ? (
-            <p role="alert">Unable to load university directory.</p>
-          ) : <p role="status">Loading university directory...</p>}
-          <p className="historical-picker-note">Search uses the {DEFAULT_YEAR} university directory.</p>
-        </div>
-      </dialog>
+        <p className="historical-picker-note">Search uses the {DEFAULT_YEAR} university directory.</p>
+      </InstitutionPicker>
     </main>
   );
 }
