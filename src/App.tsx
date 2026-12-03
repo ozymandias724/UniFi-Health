@@ -11,6 +11,7 @@ import Footer from "./components/Footer";
 const MapView = lazy(() => import("./pages/MapView"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const Compare = lazy(() => import("./pages/Compare"));
+const HistoricalCompare = lazy(() => import("./pages/HistoricalCompare"));
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/" element={<Explorer />} />
           <Route path="/map-view" element={<MapView />} />
           <Route path="/compare" element={<Compare />} />
+          <Route path="/history" element={<HistoricalCompare />} />
         </Routes>
       </Suspense>
 

@@ -134,6 +134,9 @@ function Header() {
           <Link to={{ pathname: "/compare", search: searchParams.has("year") ? `?year=${searchParams.get("year")}` : "" }} onClick={closeMenu}>
             Compare Universities
           </Link>
+          <Link to="/history" onClick={closeMenu}>
+            Historical Compare
+          </Link>
         </nav>
       </dialog>
     </header>
