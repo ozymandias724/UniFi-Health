@@ -96,3 +96,5 @@
     transition: none;
   }
 }
+
+.btn > svg { flex-shrink: 0; }

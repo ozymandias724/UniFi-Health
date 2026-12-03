@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useReportingYear } from "../hooks/useReportingYear";
 import { SUPPORTED_YEARS } from "../config/reportingYears";
 
@@ -21,7 +22,7 @@ function YearSelector() {
           if (previousYear !== undefined) setYear(previousYear);
         }}
       >
-        ←
+        <ArrowLeft size={18} aria-hidden="true" />
       </button>
 
       <span className="year-selector__year" aria-live="polite">
@@ -36,7 +37,7 @@ function YearSelector() {
           if (nextYear !== undefined) setYear(nextYear);
         }}
       >
-        →
+        <ArrowRight size={18} aria-hidden="true" />
       </button>
     </div>
   );

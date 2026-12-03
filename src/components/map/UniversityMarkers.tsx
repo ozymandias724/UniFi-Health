@@ -17,7 +17,7 @@ import type { UniversityFinanceSummary } from "../../types/finance";
 
 import UniversityPopup from "./UniversityPopups";
 import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
-import { getFinanceColor } from "../../utils/getFinanceColor";
+import { getRevenueCoverageRating } from "../../utils/getFinanceColor";
 import { getClusterFinance } from "../../utils/getClusterFinance.ts";
 import { getRevenueExpenseRatio } from "../../utils/getRevenueExpenseRatio";
 import { MAP_FOCUS_ZOOM } from "../../config/map";
@@ -43,8 +43,8 @@ type UniversityClusterGroup = {
   refreshClusters: () => void;
 };
 
-function createUniversityIcon(ratio: number | null) {
-  const color = getFinanceColor(ratio);
+function createUniversityIcon(revenue: number | null, expenses: number | null) {
+  const { color } = getRevenueCoverageRating(revenue, expenses);
 
   return divIcon({
     html: `<div class="university-marker" style="--marker-color: ${color}"></div>`,
@@ -141,13 +141,12 @@ function UniversityMarkers({
           const finance = financesByUnitid.get(university.unitid);
 
           const { revenue, expenses } = getFinancialTotals(finance);
-          const ratio = getRevenueExpenseRatio(revenue, expenses);
 
           return (
             <Marker
               key={university.unitid}
               position={[university.latitude!, university.longitude!]}
-              icon={createUniversityIcon(ratio)}
+              icon={createUniversityIcon(revenue, expenses)}
               eventHandlers={{
                 click: () => {
                   if (selectedUniversity?.unitid !== university.unitid) {

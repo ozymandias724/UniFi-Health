@@ -7,6 +7,7 @@
  * The URL owns institution and reporting year selection; this page derives the selected
  * institution and loads its financial data.
  */
+import { Map, Building2, ChartNoAxesColumn } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useUniversityFinances } from "../hooks/useUniversityFinances";
@@ -19,7 +20,10 @@ import UniversitySearch from "../components/UniversitySearch";
 import UniversityFinances from "../components/university-finances/UniversityFinances";
 import FinancialHistory from "../components/financial-history/FinancialHistory";
 import CategoryChart from "../components/financial-overview/CategoryChart";
-import { revenueCategories, expenseCategories } from "../components/financial-overview/financeCategories";
+import {
+  revenueCategories,
+  expenseCategories,
+} from "../components/financial-overview/financeCategories";
 import FinancialOverview from "../components/financial-overview/FinancialOverview";
 
 import { useReportingYear } from "../hooks/useReportingYear";
@@ -74,7 +78,18 @@ function Explorer() {
   return (
     <main className="main explorer">
       <section className="explorer-toolbar">
-        <h1>UniFi Health</h1>
+        {!hasValidUnitid && (
+          <div className="explorer-intro">
+            <h1>Explore the financial landscape of higher education.</h1>
+            <p>
+              Discover, visualize and compare financial data from thousands of
+              U.S. universities.
+            </p>
+          </div>
+        )}
+        {hasValidUnitid && !selectedUniversity && (
+          <h1 className="visually-hidden">University financial profile</h1>
+        )}
         <div className="explorer-controls">
           <UniversitySearch
             universities={universities}
@@ -93,19 +108,50 @@ function Explorer() {
         selectedUniversity={selectedUniversity}
       />
 
+      {!hasValidUnitid && directory.status === "success" && (
+        <section className="explorer-welcome" aria-label="About UniFi Health">
+          <div className="explorer-features">
+            <div>
+              <Building2 aria-hidden="true" />
+              <h2>Explore</h2>
+              <p>Discover institutional financial profiles.</p>
+            </div>
+            <div>
+              <Map aria-hidden="true" />
+              <h2>Map</h2>
+              <p>Explore financial patterns geographically.</p>
+            </div>
+            <div>
+              <ChartNoAxesColumn aria-hidden="true" />
+              <h2>Compare</h2>
+              <p>Examine institutions and historical trends.</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {selectedUniversity && (
         <section aria-label="Financial profile">
           <FinancialSnapshotCard
             name={selectedUniversity.inst_name}
+            headingLevel={1}
             location={`${selectedUniversity.city}, ${selectedUniversity.state_abbr}`}
             year={year}
-            actions={<>
-              <Link className="btn" data-variant="secondary"
-                to={`/map-view?unitid=${selectedUniversity.unitid}&year=${year}`}>
-                View on Map <span aria-hidden="true">→</span>
-              </Link>
-              <AddToCompareButton unitid={selectedUniversity.unitid} year={year} />
-            </>}
+            actions={
+              <>
+                <Link
+                  className="btn"
+                  data-variant="secondary"
+                  to={`/map-view?unitid=${selectedUniversity.unitid}&year=${year}`}
+                >
+                  <Map size={16} aria-hidden="true" /> View on Map
+                </Link>
+                <AddToCompareButton
+                  unitid={selectedUniversity.unitid}
+                  year={year}
+                />
+              </>
+            }
           >
             {finances && <FinancialOverview finances={finances} />}
           </FinancialSnapshotCard>
@@ -114,17 +160,25 @@ function Explorer() {
 
       {/* Published history does not depend on the detailed finance API. Keep
           it mounted across profile-year changes, even if that directory lacks the institution. */}
-      {hasValidUnitid && (
-        <FinancialHistory unitid={unitid} />
-      )}
+      {hasValidUnitid && <FinancialHistory unitid={unitid} />}
 
       {finances && (
         <section className="financial-breakdown-group">
           <h2>Revenue and Expenditure Breakdown</h2>
           <div className="financial-overview-charts">
             <div className="container">
-              <CategoryChart title="Revenue" finances={finances} variables={variables} categories={revenueCategories} />
-              <CategoryChart title="Expenditures" finances={finances} variables={variables} categories={expenseCategories} />
+              <CategoryChart
+                title="Revenue"
+                finances={finances}
+                variables={variables}
+                categories={revenueCategories}
+              />
+              <CategoryChart
+                title="Expenditures"
+                finances={finances}
+                variables={variables}
+                categories={expenseCategories}
+              />
             </div>
           </div>
         </section>

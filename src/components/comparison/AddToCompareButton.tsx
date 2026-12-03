@@ -1,3 +1,4 @@
+import { Check, Plus } from "lucide-react";
 import { useComparison } from "../../hooks/useComparison";
 import { getComparisonKey } from "../../utils/getComparisonKey";
 import { MAX_COMPARISON_SELECTIONS } from "../../config/comparison";
@@ -28,6 +29,7 @@ function AddToCompareButton({ unitid, year }: ComparisonSelection) {
         }
       }}
     >
+      {isSelected ? <Check size={16} aria-hidden="true" /> : !isFull ? <Plus size={16} aria-hidden="true" /> : null}
       {isSelected
         ? "Added to Compare"
         : isFull

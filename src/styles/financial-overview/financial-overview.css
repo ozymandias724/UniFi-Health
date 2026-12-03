@@ -1,13 +1,16 @@
 /* Additional profile figures share the snapshot surface. */
 .financial-summary {
+  container-type: inline-size;
+  text-align: center;
   padding: var(--space-md);
   border-top: 1px solid var(--border-default);
 }
 .financial-summary-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-md);
 }
+.financial-summary-metric { text-align: center; }
 .financial-summary-metric dt { color: var(--text-secondary); font-size: .875rem; }
 .financial-summary-metric dd { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -80,3 +83,15 @@
   gap: var(--space-md);
   min-width: 0;
 }
+
+@container (max-width: 48rem) {
+  .financial-summary-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 30rem) {
+  .financial-summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .financial-summary-metric:last-child { grid-column: 1 / -1; }
+}
+@container (max-width: 14rem) {
+  .financial-summary-metrics { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) { .financial-summary { padding: .75rem; } }

@@ -63,10 +63,26 @@
 /* Compact Explorer controls; other pages retain their existing introductions. */
 .main.explorer { padding-block: var(--space-md); }
 .explorer-toolbar { display: grid; gap: var(--space-sm); }
-.explorer-toolbar h1 { font-size: 1.25rem; }
+
 .explorer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .explorer-controls .university-search { flex: 1 1 12rem; min-width: 0; }
 .explorer-controls .university-search-control { width: 100%; }
 .explorer-controls .year-selector { margin: 0; gap: var(--space-sm); }
-.explorer-toolbar + section { margin-block-start: var(--space-md); }
+.main.explorer > section + section { margin-block-start: var(--space-lg); }
+.main.explorer > .explorer-toolbar + section { margin-block-start: var(--space-md); }
 .explorer .financial-snapshot-footer { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+
+/* The empty state welcomes visitors without taking space from selected profiles. */
+.explorer-intro { text-align: center; padding-block: clamp(1.5rem, 5vw, 3rem) var(--space-md); }
+.explorer-intro h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); text-wrap: balance; }
+.explorer-intro p { max-width: 42rem; margin: var(--space-sm) auto 0; color: var(--text-secondary); }
+.explorer-welcome { text-align: center; padding-block: var(--space-lg); }
+.explorer-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.explorer-features > div { display: grid; justify-items: center; align-content: start; gap: var(--space-sm); }
+.explorer-features h2 { font-size: 1.125rem; }
+.explorer-features p, .explorer-source { color: var(--text-secondary); font-size: .875rem; }
+.explorer-source { margin-block-start: var(--space-xl); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 30rem) {
+  .explorer-features { grid-template-columns: 1fr; }
+}

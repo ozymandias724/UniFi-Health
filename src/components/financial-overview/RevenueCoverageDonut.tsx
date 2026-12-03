@@ -10,6 +10,7 @@
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import { compactCurrencyFormatter, currencyFormatter, percentageFormatter } from "../../utils/formatters";
+import { getRevenueCoverageRating } from "../../utils/getFinanceColor";
 import { getRevenueCoverage } from "../../utils/getRevenueCoverage.ts";
 
 interface RevenueCoverageDonutProps {
@@ -26,7 +27,8 @@ function RevenueCoverageDonut({
     return (
       <div className="revenue-coverage">
         <div className="revenue-coverage-layout">
-          <p>Expense-to-revenue ratio is unavailable.</p>
+          <p className="revenue-coverage-figure">Expense-to-revenue ratio is unavailable.</p>
+          <RevenueGrade revenue={reportedRevenue} expenses={reportedExpenses} />
           <RevenueFigures revenue={reportedRevenue} expenses={reportedExpenses} />
         </div>
       </div>
@@ -119,8 +121,20 @@ function RevenueCoverageDonut({
 
           <figcaption>Expenses / Revenue</figcaption>
         </figure>
+        <RevenueGrade revenue={revenue} expenses={expenses} />
         <RevenueFigures revenue={revenue} expenses={expenses} />
       </div>
+    </div>
+  );
+}
+
+// The same classification drives individual map markers and every snapshot.
+function RevenueGrade({ revenue, expenses }: RevenueCoverageDonutProps) {
+  const { grade, color } = getRevenueCoverageRating(revenue, expenses);
+  return (
+    <div className="revenue-coverage-grade">
+      <span>Revenue Coverage Grade</span>
+      <strong style={{ backgroundColor: color }}>{grade}</strong>
     </div>
   );
 }

@@ -18,7 +18,7 @@
   padding: var(--space-md);
   border-bottom: 1px solid var(--border-default);
 }
-.financial-snapshot-header h2 { font-size: 1.125rem; margin: 0; text-wrap: wrap; }
+.financial-snapshot-header :is(h1, h2) { font-size: 1.125rem; margin: 0; text-wrap: wrap; }
 .financial-snapshot-header p { margin: var(--space-xs) 0 0; font-size: .875rem; }
 .financial-snapshot-header div p { font-style: italic; color: var(--text-secondary); }
 .financial-snapshot-header .financial-snapshot-year {
@@ -33,11 +33,13 @@
 .revenue-coverage { padding: var(--space-md); flex: 1; min-width: 0; container-type: inline-size; }
 .revenue-coverage-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "ratio figures grade";
+  text-align: center;
   align-items: center;
   gap: var(--space-md);
 }
-.revenue-coverage-figure { display: grid; justify-items: center; gap: var(--space-xs); min-width: 0; margin: 0; }
+.revenue-coverage-figure { grid-area: ratio; display: grid; justify-items: center; gap: var(--space-xs); min-width: 0; margin: 0; }
 .revenue-coverage-chart { position: relative; width: 100%; max-width: 150px; aspect-ratio: 1; }
 .revenue-coverage-center {
   position: absolute;
@@ -48,7 +50,7 @@
 }
 .revenue-coverage-center strong { font-size: 1.5rem; }
 .revenue-coverage-figure figcaption { font-size: .8rem; color: var(--text-secondary); text-align: center; }
-.revenue-coverage-figures { display: grid; gap: var(--space-sm); margin: 0; min-width: 0; }
+.revenue-coverage-figures { grid-area: figures; text-align: center; display: grid; gap: var(--space-sm); margin: 0; min-width: 0; }
 .revenue-coverage-figures dt { color: var(--text-secondary); font-size: .8rem; }
 .revenue-coverage-figures dd { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
 .revenue-coverage-balance { border-top: 1px solid var(--border-default); padding-top: var(--space-sm); }
@@ -71,6 +73,61 @@
   --_hover-bg: var(--bg-surface);
 }
 /* The same layout responds to its own available space, not its route. */
-@container (max-width: 19rem) {
-  .revenue-coverage-layout { grid-template-columns: minmax(0, 1fr); }
+.revenue-coverage-grade {
+  grid-area: grade;
+  min-width: 0;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  color: var(--text-secondary);
+  font-size: .875rem;
+}
+.revenue-coverage-grade strong {
+  display: grid;
+  place-items: center;
+  width: min(100%, 6rem);
+  background-color: var(--bg-subtle);
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  color: #101010;
+  /* Muted badge presentation; the underlying map classification is unchanged. */
+  background-blend-mode: screen;
+  background-image: linear-gradient(#ffffff45, #ffffff45);
+  font-size: 3.5rem;
+  line-height: 1;
+}
+.revenue-coverage-figures {
+  border-inline: 1px solid var(--border-default);
+  padding-inline: var(--space-md);
+}
+@container (max-width: 34rem) {
+  .revenue-coverage-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "ratio grade" "figures figures";
+  }
+  .revenue-coverage-figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-inline: 0;
+    border-top: 1px solid var(--border-default);
+    padding: var(--space-sm) 0 0;
+    align-items: start;
+  }
+  .revenue-coverage-figures dt {
+    min-height: 2.5em;
+    display: grid;
+    align-items: end;
+  }
+  .revenue-coverage-balance { border-top: 0; padding-top: 0; }
+}
+@container (max-width: 16rem) {
+  .revenue-coverage-figures { grid-template-columns: minmax(0, 1fr); }
+  .revenue-coverage-figures dt { min-height: 0; }
+  .revenue-coverage-balance { border-top: 1px solid var(--border-default); padding-top: var(--space-sm); }
+  .revenue-coverage-grade strong { font-size: 2.5rem; }
+}
+
+@media (max-width: 600px) {
+  .revenue-coverage, .financial-snapshot-footer { padding: .75rem; }
+  .revenue-coverage-layout { gap: .75rem; }
 }

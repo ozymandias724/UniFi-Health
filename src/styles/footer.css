@@ -1,14 +1,63 @@
-/*
- * Shared footer styling. Its width and outer padding come from layout.css;
- * this file supplies the surface and subdued placeholder text.
- */
+/* Match the shared header surface and content width from layout.css. */
 .site-footer {
   background-color: var(--bg-panel);
   border-top: 1px solid var(--border-default);
-}
-
-.site-footer p {
-  text-align: center;
   color: var(--text-secondary);
   font-size: 0.875rem;
+}
+
+.footer-primary,
+.footer-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.footer-primary {
+  padding-block: var(--space-sm) var(--space-md);
+}
+
+.footer-brand {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-block-end: var(--space-xs);
+}
+
+.footer-repository {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  color: var(--text-primary);
+  text-decoration: none;
+  padding-block: var(--space-sm);
+}
+
+.footer-repository:hover {
+  text-decoration: underline;
+}
+
+.footer-secondary {
+  border-top: 1px solid var(--border-default);
+  padding-block-start: var(--space-md);
+  font-size: 0.8125rem;
+}
+
+.footer-secondary a {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    padding-inline: var(--space-md);
+  }
+
+  .footer-primary,
+  .footer-secondary {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--space-sm);
+  }
 }

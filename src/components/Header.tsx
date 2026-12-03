@@ -1,3 +1,4 @@
+import { Menu, X } from "lucide-react";
 /*
  * Shared header and responsive navigation. A native modal dialog provides the
  * menu on every screen size; CSS makes it full-screen on mobile and a drawer
@@ -85,9 +86,7 @@ function Header() {
             aria-expanded={isOpen}
             onClick={openMenu}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Menu aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -124,9 +123,7 @@ function Header() {
           onClick={closeMenu}
           autoFocus
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <X aria-hidden="true" />
         </button>
 
         <nav aria-label="Main navigation">

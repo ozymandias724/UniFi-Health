@@ -9,7 +9,7 @@
 
 input#university-search-input {
   width: 100%;
-  padding: 0.875rem 1.125rem;
+  padding: 0.875rem 1.125rem 0.875rem 2.75rem;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface);
@@ -73,4 +73,13 @@ input#university-search-input + ul button:focus-visible {
 
 input#university-search-input + ul button:focus-visible {
   outline-offset: -2px;
+}
+
+.university-search-icon {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
 }

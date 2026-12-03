@@ -12,6 +12,7 @@
  *
  * Fuse.js reference: https://www.fusejs.io/articles/using-fuse-with-react.html
  */
+import { Search } from "lucide-react";
 import Fuse from "fuse.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { University } from "../types/university.ts";
@@ -127,6 +128,7 @@ function UniversitySearch({
         className="container university-search-control"
         onKeyDown={handleSearchKeyDown}
       >
+        <Search className="university-search-icon" size={18} aria-hidden="true" />
         <input
           ref={inputRef}
           id="university-search-input"

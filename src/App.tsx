@@ -6,6 +6,7 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 import { lazy, Suspense } from "react";
 import Header from "./components/Header";
+import Footer from "./components/Footer";
 import { ComparisonProvider } from "./context/ComparisonProvider";
 
 const MapView = lazy(() => import("./pages/MapView"));
@@ -28,11 +29,7 @@ function App() {
           </Routes>
         </Suspense>
 
-        <footer className="site-footer">
-          <div className="container">
-            <p>Site Footer</p>
-          </div>
-        </footer>
+        <Footer />
       </ComparisonProvider>
     </BrowserRouter>
   );
