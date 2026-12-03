@@ -1,13 +1,14 @@
-import { MAX_COMPARISON_SELECTIONS } from "../config/comparison.ts";
 import { SUPPORTED_YEARS } from "../config/reportingYears.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
 import { getRevenueCoverage } from "./getRevenueCoverage.ts";
 
-// Keep the preview compatible with Compare, independently of the profile year.
+const HISTORICAL_PREVIEW_YEARS = 4;
+
+// The Explorer preview covers the latest supported years, independently of the profile year.
 export function getHistoricalYears(
   years: readonly number[] = SUPPORTED_YEARS,
 ): number[] {
-  return [...new Set(years)].sort((a, b) => a - b).slice(-MAX_COMPARISON_SELECTIONS);
+  return [...new Set(years)].sort((a, b) => a - b).slice(-HISTORICAL_PREVIEW_YEARS);
 }
 
 function finite(value: unknown): number | null {

@@ -90,7 +90,7 @@ function ReportingPeriodSelector({ from, to, onChange }: ReportingPeriodSelector
       </div>
       <div className="reporting-period-heading">
         <span>{displayed[1] - displayed[0] + 1} reporting years</span>
-        <button type="button" className="btn" data-size="sm" onClick={() => commit([0, lastIndex])}
+        <button type="button" className="btn" data-variant="secondary" data-size="sm" onClick={() => commit([0, lastIndex])}
           disabled={displayed[0] === 0 && displayed[1] === lastIndex}>Reset range</button>
       </div>
     </div>

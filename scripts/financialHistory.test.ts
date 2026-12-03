@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildFinancialHistory, getHistoricalYears } from "../src/utils/buildFinancialHistory.ts";
-import { MAX_COMPARISON_SELECTIONS } from "../src/config/comparison.ts";
 
-test("historical window is chronological, unique and limited to Compare capacity", () => {
+test("historical preview contains at most four unique years in chronological order", () => {
   const years = [2024, 2018, 2023, 2022, 2021, 2024, 2020];
-  assert.deepEqual(getHistoricalYears(years), [2018, 2020, 2021, 2022, 2023, 2024].slice(-MAX_COMPARISON_SELECTIONS));
+  assert.deepEqual(getHistoricalYears(years), [2021, 2022, 2023, 2024]);
   assert.equal(years[0], 2024);
   assert.deepEqual(getHistoricalYears([]), []);
+  assert.deepEqual(getHistoricalYears([2023, 2021]), [2021, 2023]);
+  assert.deepEqual(getHistoricalYears(), [2020, 2021, 2022, 2023]);
 });
 
 test("missing years remain gaps and current totals are used", () => {
