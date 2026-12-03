@@ -33,7 +33,9 @@ function FinancialSummary({ finances }: FinancialSummaryProps) {
     },
     {
       label: "Estimated Enrollment (FTE)",
-      value: finances.est_fte,
+      value: finances.est_fte != null && finances.est_fte >= 0
+        ? finances.est_fte
+        : null,
       formatter: integerFormatter,
       titleFormatter: integerFormatter,
     },
@@ -47,22 +49,18 @@ function FinancialSummary({ finances }: FinancialSummaryProps) {
           value,
           formatter = compactCurrencyFormatter,
           titleFormatter = currencyFormatter,
-        }) => (
-          <div key={label} className="financial-summary-metric">
-            <dt>{label}</dt>
-            <dd
-              title={
-                value != null && Number.isFinite(value)
-                  ? titleFormatter.format(value)
-                  : undefined
-              }
-            >
-              {value == null || !Number.isFinite(value)
-                ? "N/A"
-                : formatter.format(value)}
-            </dd>
-          </div>
-        ))}
+        }) => {
+          const available = value != null && Number.isFinite(value);
+
+          return (
+            <div key={label} className="financial-summary-metric">
+              <dt>{label}</dt>
+              <dd title={available ? titleFormatter.format(value) : undefined}>
+                {available ? formatter.format(value) : "N/A"}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </div>
   );

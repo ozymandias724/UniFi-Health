@@ -16,14 +16,16 @@ import type { VariableMetadata } from "../types/metadata.ts";
 import { DEFAULT_YEAR } from "../config/reportingYears.ts";
 import { fetchJson } from "../utils/fetchJson.ts";
 
-const DATA_URL = `${import.meta.env.BASE_URL}data`;
+function getDataUrl() {
+  return `${import.meta.env.BASE_URL}data`;
+}
 
 export function fetchFinanceSummaries(
   year: number = DEFAULT_YEAR,
   signal?: AbortSignal,
 ): Promise<UniversityFinanceSummary[]> {
   return fetchJson<UniversityFinanceSummary[]>(
-    `${DATA_URL}/${year}/finances.json`,
+    `${getDataUrl()}/${year}/finances.json`,
     "Failed to load financial summaries",
     signal,
   );
@@ -34,7 +36,7 @@ export function fetchUniversityDirectory(
   signal?: AbortSignal,
 ): Promise<University[]> {
   return fetchJson<University[]>(
-    `${DATA_URL}/${year}/universities.json`,
+    `${getDataUrl()}/${year}/universities.json`,
     "Failed to load university directory",
     signal,
   );
@@ -44,7 +46,7 @@ export function fetchVariableMetadata(
   signal?: AbortSignal,
 ): Promise<Record<string, VariableMetadata>> {
   return fetchJson<Record<string, VariableMetadata>>(
-    `${DATA_URL}/variables.json`,
+    `${getDataUrl()}/variables.json`,
     "Failed to load variable metadata",
     signal,
   );
@@ -71,5 +73,12 @@ export async function fetchUniversityFinances(
     throw new Error("Finance API returned an invalid response.");
   }
 
-  return data.results[0] ?? null;
+  if (data.results.length === 0) return null;
+
+  const record = data.results[0];
+  if (record?.unitid !== unitid || record.year !== year) {
+    throw new Error("Finance API returned an unexpected record.");
+  }
+
+  return record;
 }
