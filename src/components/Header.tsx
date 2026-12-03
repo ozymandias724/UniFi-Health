@@ -130,9 +130,6 @@ function Header() {
           <Link to={explorerLink} onClick={closeMenu}>
             Financial Explorer
           </Link>
-          <Link to="/kitchen-sink" onClick={closeMenu}>
-            Kitchen Sink
-          </Link>
           <Link to={mapLink} onClick={closeMenu}>
             Map View
           </Link>

@@ -11,7 +11,6 @@ import { ComparisonProvider } from "./context/ComparisonProvider";
 
 const MapView = lazy(() => import("./pages/MapView"));
 const Explorer = lazy(() => import("./pages/Explorer"));
-const KitchenSink = lazy(() => import("./pages/KitchenSink"));
 const Compare = lazy(() => import("./pages/Compare"));
 
 function App() {
@@ -23,7 +22,6 @@ function App() {
         <Suspense fallback={<div>Loading...</div>}>
           <Routes>
             <Route path="/" element={<Explorer />} />
-            <Route path="/kitchen-sink" element={<KitchenSink />} />
             <Route path="/map-view" element={<MapView />} />
             <Route path="/compare" element={<Compare />} />
           </Routes>

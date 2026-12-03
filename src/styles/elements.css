@@ -34,14 +34,6 @@
     transform 80ms ease;
 }
 
-/* Kitchen Sink examples wrap instead of relying on margins between buttons. */
-.button-examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-block-start: var(--space-md);
-}
-
 .btn:hover:not(:disabled) {
   background-color: var(--_hover-bg);
 }
