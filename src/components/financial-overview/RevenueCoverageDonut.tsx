@@ -11,6 +11,7 @@ import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import { compactCurrencyFormatter, currencyFormatter, percentageFormatter } from "../../utils/formatters";
 import { getRevenueCoverageRating } from "../../utils/getFinanceColor";
+import { getRevenueBalance } from "../../utils/financialCalculations";
 import { getRevenueCoverage } from "../../utils/getRevenueCoverage.ts";
 
 interface RevenueCoverageDonutProps {
@@ -157,8 +158,8 @@ function RevenueFigures({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "
 }
 
 function RevenueBalance({ revenue, expenses }: Pick<RevenueCoverageDonutProps, "revenue" | "expenses">) {
-  const balance = revenue === null || expenses === null ? null : revenue - expenses;
-  const available = balance !== null && Number.isFinite(balance);
+  const balance = getRevenueBalance(revenue, expenses);
+  const available = balance !== null;
   return (
     <div className="revenue-coverage-balance">
       <dt>Revenue less expenses</dt>

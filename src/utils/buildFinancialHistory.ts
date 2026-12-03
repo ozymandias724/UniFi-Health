@@ -1,3 +1,4 @@
+import { getNetAssets, getLiabilitiesAssetsRatio, getAmountPerFte, getRevenueBalance } from "./financialCalculations.ts";
 import { SUPPORTED_YEARS } from "../config/reportingYears.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
 import { getRevenueCoverage } from "./getRevenueCoverage.ts";
@@ -12,10 +13,6 @@ export function getHistoricalYears(
   return [...new Set(years)]
     .sort((a, b) => a - b)
     .slice(-HISTORICAL_PREVIEW_YEARS);
-}
-
-function finite(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 export function buildFinancialHistory(
@@ -43,8 +40,6 @@ export function buildFinancialHistory(
       const record = records[year];
       const { revenue, expenses } = getFinancialTotals(record);
       const coverage = getRevenueCoverage(revenue, expenses);
-      const difference =
-        revenue !== null && expenses !== null ? revenue - expenses : null;
       const assets = normalizeReportedValue(record?.assets);
       const liabilities = normalizeReportedValue(record?.liabilities);
       const reportedFte = normalizeReportedValue(record?.rep_fte);
@@ -53,28 +48,14 @@ export function buildFinancialHistory(
         year,
         assets,
         liabilities,
-        netAssets:
-          assets !== null && liabilities !== null
-            ? finite(assets - liabilities)
-            : null,
-        liabilitiesAssetsRatio:
-          assets !== null &&
-          assets > 0 &&
-          liabilities !== null &&
-          liabilities >= 0
-            ? finite((liabilities / assets) * 100)
-            : null,
+        netAssets: getNetAssets(assets, liabilities),
+        liabilitiesAssetsRatio: getLiabilitiesAssetsRatio(liabilities, assets),
         fte,
-        revenuePerFte:
-          fte !== null && revenue !== null ? finite(revenue / fte) : null,
-        expensesPerFte:
-          fte !== null && expenses !== null ? finite(expenses / fte) : null,
+        revenuePerFte: getAmountPerFte(revenue, fte),
+        expensesPerFte: getAmountPerFte(expenses, fte),
         revenue,
         expenses,
-        balance:
-          difference !== null && Number.isFinite(difference)
-            ? difference
-            : null,
+        balance: getRevenueBalance(revenue, expenses),
         ratio: coverage ? coverage.expenseShare * 100 : null,
         available: record != null,
       };
