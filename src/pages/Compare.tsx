@@ -6,7 +6,7 @@ import { useReportingYear } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import UniversitySearch from "../components/UniversitySearch";
-import YearSelector from "../components/YearSelector";
+import ExpandableYearSelector from "../components/ExpandableYearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
 import { buildFinanceChartRow } from "../utils/buildFinanceChartRow";
@@ -58,7 +58,7 @@ function Compare() {
     <main className="main comparison-view">
       <section className="comparison-toolbar" aria-label="Comparison controls">
         <h1>Compare Universities</h1>
-        <YearSelector />
+        <ExpandableYearSelector />
       </section>
 
       {rows.length >= 2 && (

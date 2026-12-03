@@ -1,0 +1,30 @@
+.expandable-year-selector { position: relative; }
+.expandable-year-selector .year-selector .expandable-year-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: auto;
+  padding-inline: var(--space-xs);
+  border-color: transparent;
+}
+.expandable-year-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.expandable-year-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--space-sm));
+  z-index: 20;
+  width: min(20rem, calc(100vw - 2 * var(--space-lg)));
+  padding: var(--space-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px #0004;
+}
+.expandable-year-label { display: grid; gap: var(--space-md); }
+.expandable-year-label > span, .expandable-year-endpoints { display: flex; justify-content: space-between; }
+.expandable-year-label input { width: 100%; accent-color: var(--accent-primary); touch-action: none; cursor: pointer; }
+.expandable-year-endpoints { color: var(--text-secondary); font-size: .875rem; }
+@media (max-width: 600px) {
+  .expandable-year-selector { position: static; }
+  .comparison-toolbar:has(.expandable-year-selector) { position: relative; }
+}
