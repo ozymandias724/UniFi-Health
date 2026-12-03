@@ -18,27 +18,50 @@
   .comparison-results { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Compare needs more horizontal room than the standard reading layout. */
+.main.comparison-view {
+  max-width: 90rem;
+  width: calc(100% - 2 * var(--space-lg));
+  padding-block: var(--space-md);
+}
+
 /* Keep comparison panels readable rather than squeezing four into one row. */
 .comparison-chart-group { display: grid; gap: var(--space-md); }
-.comparison-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--space-md); }
+.comparison-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  align-items: stretch;
+}
 .comparison-chart-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .comparison-note { color: var(--text-secondary); font-size: .875rem; }
-.comparison-section-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
-.comparison-section-nav a { padding: var(--space-sm); border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-primary); font-size: .875rem; }
-.comparison-view [id] { scroll-margin-top: 5rem; }
-.comparison-chart-grid { align-items: stretch; }
-/* Compare needs more horizontal room than the standard reading layout. */
-.main.comparison-view { max-width: 90rem; width: calc(100% - 2 * var(--space-lg)); }
-.comparison-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Sticky section navigation is shared by both comparison pages. */
 .comparison-section-nav {
-  position: sticky; top: 0; z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  position: sticky;
+  top: 0;
+  z-index: 10;
   margin-block: var(--space-lg) var(--space-md);
   padding: var(--space-sm);
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
 }
-.comparison-section-nav a { text-decoration: none; min-height: 2.5rem; display: inline-flex; align-items: center; }
+.comparison-section-nav a {
+  padding: var(--space-sm);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: .875rem;
+  text-decoration: none;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+}
 .comparison-section-nav a:hover { background: var(--bg-subtle); }
 .comparison-section-nav a:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .comparison-view [id] { scroll-margin-top: 8rem; }
@@ -52,7 +75,6 @@
 }
 
 /* Match the compact controls and page rhythm of Explorer. */
-.main.comparison-view { padding-block: var(--space-md); }
 .comparison-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -68,29 +90,26 @@
 
 /* Shared grid rows align card headers, bodies and footers without truncating names. */
 @supports (grid-template-rows: subgrid) {
-.comparison-results > .financial-snapshot-card {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  row-gap: 0;
-}
-.comparison-results .financial-snapshot-header { grid-row: 1; }
-.comparison-results .financial-snapshot-card > :not(header, footer) { grid-row: 2; }
-.comparison-results .financial-snapshot-footer { grid-row: 3; margin-top: 0; align-content: end; }
-.comparison-results .comparison-empty-slot { grid-row: span 3; }
-@media (max-width: 850px) {
-  .comparison-results > .financial-snapshot-card { display: flex; grid-row: auto; }
-  .comparison-results .comparison-empty-slot { grid-row: auto; }
-}
+  .comparison-results > .financial-snapshot-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+  .comparison-results .financial-snapshot-header { grid-row: 1; }
+  .comparison-results .financial-snapshot-card > :not(header, footer) { grid-row: 2; }
+  .comparison-results .financial-snapshot-footer { grid-row: 3; margin-top: 0; align-content: end; }
+  .comparison-results .comparison-empty-slot { grid-row: span 3; }
+  @media (max-width: 850px) {
+    .comparison-results > .financial-snapshot-card { display: flex; grid-row: auto; }
+    .comparison-results .comparison-empty-slot { grid-row: auto; }
+  }
 }
 .comparison-results .comparison-remove { padding: var(--space-xs); min-width: 2.5rem; min-height: 2.5rem; }
 .comparison-results .comparison-remove:hover { background: var(--bg-subtle); }
 .comparison-results .revenue-coverage-grade span { order: 1; }
 
-
-
-
-/* Empty slot and Spotlight-style picker are local to Compare. */
+/* Empty slots and Spotlight-style pickers for the comparison pages. */
 .comparison-empty-slot {
   display: flex;
   flex-direction: column;
