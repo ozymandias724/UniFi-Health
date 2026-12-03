@@ -18,6 +18,7 @@ import {
 
 import { isRecord } from "./utils/validation.ts";
 
+import { normalizeReportedValue } from "../src/utils/normalizeReportedValue.ts";
 import { SUMMARY_FIELDS } from "../src/config/financeSummaryFields.ts";
 
 const DEFAULT_PATH = `public/data/${parseReportingYear([])}/finances.json`;
@@ -34,11 +35,7 @@ const PAIRS = [
 type RecordRow = Record<string, unknown>;
 
 function isPopulated(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isFinite(value) &&
-    ![-1, -2, -3].includes(value)
-  );
+  return normalizeReportedValue(value) !== null;
 }
 
 function isReportingForm(value: unknown): value is string | number {

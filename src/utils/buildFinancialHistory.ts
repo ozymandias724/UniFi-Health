@@ -1,6 +1,7 @@
 import { SUPPORTED_YEARS } from "../config/reportingYears.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
 import { getRevenueCoverage } from "./getRevenueCoverage.ts";
+import { normalizeReportedValue } from "./normalizeReportedValue.ts";
 
 const HISTORICAL_PREVIEW_YEARS = 4;
 
@@ -13,10 +14,6 @@ export function getHistoricalYears(
 
 function finite(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-function reportedAmount(value: unknown): number | null {
-  return value === -1 || value === -2 || value === -3 ? null : finite(value);
 }
 
 export function buildFinancialHistory(
@@ -36,9 +33,9 @@ export function buildFinancialHistory(
     const { revenue, expenses } = getFinancialTotals(record);
     const coverage = getRevenueCoverage(revenue, expenses);
     const difference = revenue !== null && expenses !== null ? revenue - expenses : null;
-    const assets = reportedAmount(record?.assets);
-    const liabilities = reportedAmount(record?.liabilities);
-    const reportedFte = reportedAmount(record?.rep_fte);
+    const assets = normalizeReportedValue(record?.assets);
+    const liabilities = normalizeReportedValue(record?.liabilities);
+    const reportedFte = normalizeReportedValue(record?.rep_fte);
     const fte = reportedFte !== null && reportedFte > 0 ? reportedFte : null;
     return {
       year,

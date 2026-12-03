@@ -24,6 +24,7 @@ const DIRECTORY_PATH = `data/raw/directory-${YEAR}.json`;
 const OUTPUT_PATH = `data/raw/finances-${YEAR}.json`;
 const BATCH_SIZE = 300;
 
+import { normalizeReportedValue } from "../src/utils/normalizeReportedValue.ts";
 import { SUMMARY_FIELDS } from "../src/config/financeSummaryFields.ts";
 
 function makeSummary(
@@ -32,23 +33,13 @@ function makeSummary(
 ): UniversityFinanceSummary {
   const summary = { unitid, year: YEAR } as UniversityFinanceSummary;
   for (const field of SUMMARY_FIELDS) {
-    summary[field] = financeValue(record[field]);
+    summary[field] = normalizeReportedValue(record[field]);
   }
   return summary;
 }
 
 interface RequestCounter {
   count: number;
-}
-
-function financeValue(value: unknown): number | null {
-  return typeof value === "number" &&
-    Number.isFinite(value) &&
-    value !== -1 &&
-    value !== -2 &&
-    value !== -3
-    ? value
-    : null;
 }
 
 async function fetchBatch(
@@ -144,7 +135,7 @@ function validateSummaries(
       SUMMARY_FIELDS.some(
         (field) =>
           summary[field] !== null &&
-          financeValue(summary[field]) !== summary[field],
+          normalizeReportedValue(summary[field]) !== summary[field],
       )
     ) {
       throw new Error("Invalid financial summary.");
