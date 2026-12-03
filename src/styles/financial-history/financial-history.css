@@ -20,3 +20,11 @@
 @media (max-width: 48rem) {
   .financial-history-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.financial-history-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}

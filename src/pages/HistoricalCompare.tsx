@@ -2,17 +2,15 @@ import FinancialPositionHistory from "../components/financial-history/FinancialP
 import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
 import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
 import { useRef, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Building2, Plus, Search } from "lucide-react";
 import UniversitySearch from "../components/UniversitySearch";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
-import PageIntro from "../components/PageIntro";
 import { useAnnualData } from "../hooks/useAnnualData";
 import { fetchFinanceSummaries } from "../services/universityData";
 import { buildFinancialHistory } from "../utils/buildFinancialHistory";
-import { currencyFormatter } from "../utils/formatters";
 import type { UniversityFinanceSummary } from "../types/finance";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
@@ -55,6 +53,11 @@ function HistoricalCompare() {
   const failedYears = years.filter((year) => results[year]?.status === "error");
   const missingYears = rows.filter((row) => results[row.year]?.status === "success" && !row.available).map((row) => row.year);
 
+  // Use the latest available summary in the committed reporting period.
+  const profileYear = loadingYears.length === 0
+    ? [...rows].reverse().find((row) => row.available)?.year
+    : undefined;
+
   const pickerRef = useRef<HTMLDialogElement>(null);
   const [pickerSession, setPickerSession] = useState(0);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
@@ -78,19 +81,18 @@ function HistoricalCompare() {
 
   return (
     <main className="main historical-compare">
-      <PageIntro title="Historical Compare">
-        <p>Explore how an institution's finances change over time.</p>
-      </PageIntro>
-      <section aria-label="Historical comparison selection">
-        <ReportingPeriodSelector from={startYear} to={endYear}
-          onChange={(from, to) => {
-            setSearchParams((previous) => {
-              const next = new URLSearchParams(previous);
-              next.set("from", String(from));
-              next.set("to", String(to));
-              return next;
-            });
-          }} />
+      <header className="comparison-toolbar">
+        <h1>Historical Compare</h1>
+      </header>
+      {unitid !== null && loadingYears.length === 0 && (
+        <nav className="comparison-section-nav" aria-label="Historical comparison sections">
+          <a href="#historical-overview">Overview</a>
+          <a href="#historical-performance-heading">Performance</a>
+          <a href="#historical-position-heading">Position</a>
+          <a href="#historical-scale-heading">Scale</a>
+        </nav>
+      )}
+      <section className="historical-selection" id="historical-overview" aria-label="Historical comparison selection">
         {unitid === null ? (
           <button type="button" className="comparison-empty-slot historical-institution-slot" onClick={openPicker}>
             <Plus size={32} aria-hidden="true" />
@@ -106,13 +108,29 @@ function HistoricalCompare() {
               {directory.status === "loading" && <p role="status">Loading institution details...</p>}
               {directory.status === "error" && <p role="alert">Unable to load university directory.</p>}
             </div>
-            <button type="button" className="btn" onClick={openPicker}>
-              <Search size={16} aria-hidden="true" /> Change institution
-            </button>
+            <div className="historical-institution-actions">
+              {profileYear !== undefined && (
+                <Link className="btn" data-variant="secondary" to={`/?unitid=${unitid}&year=${profileYear}`}>
+                  <Building2 size={16} aria-hidden="true" /> View {profileYear} Profile
+                </Link>
+              )}
+              <button type="button" className="btn" data-variant="secondary" onClick={openPicker}>
+                <Search size={16} aria-hidden="true" /> Change institution
+              </button>
+            </div>
           </div>
         )}
+        <ReportingPeriodSelector from={startYear} to={endYear}
+          onChange={(from, to) => {
+            setSearchParams((previous) => {
+              const next = new URLSearchParams(previous);
+              next.set("from", String(from));
+              next.set("to", String(to));
+              return next;
+            });
+          }} />
       </section>
-      {unitid === null ? <p>Select an institution to explore its financial history.</p> : (
+      {unitid === null ? <p className="historical-empty-note">Select an institution to explore its financial history.</p> : (
         <>
           <section className="financial-history" aria-labelledby="historical-performance-heading">
             <header>
@@ -139,32 +157,6 @@ function HistoricalCompare() {
               </section>
             </>
           )}
-          <section aria-labelledby="historical-data-heading">
-            <h2 id="historical-data-heading">Historical data preview</h2>
-            <p>Published annual financial summaries. Missing values are not treated as zero.</p>
-            <table>
-              <caption>Reporting years {startYear}–{endYear}</caption>
-              <thead>
-                <tr><th scope="col">Year</th><th scope="col">Availability</th><th scope="col">Revenue</th><th scope="col">Expenses</th></tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => {
-                  const result = results[row.year];
-                  const status = result?.status === "error" ? "Request failed"
-                    : result?.status !== "success" ? "Loading"
-                    : row.available ? "Available" : "No published summary";
-                  return (
-                    <tr key={row.year}>
-                      <th scope="row">{row.year}</th>
-                      <td>{status}</td>
-                      <td>{row.revenue === null ? "—" : currencyFormatter.format(row.revenue)}</td>
-                      <td>{row.expenses === null ? "—" : currencyFormatter.format(row.expenses)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
         </>
       )}
       <dialog

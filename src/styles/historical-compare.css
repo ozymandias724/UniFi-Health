@@ -1,6 +1,22 @@
+.main.historical-compare {
+  padding-block: var(--space-md);
+}
+.historical-compare .comparison-toolbar + .historical-selection {
+  margin-block-start: var(--space-md);
+}
+.historical-compare [id] {
+  scroll-margin-top: 8rem;
+}
+.historical-selection {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
 .historical-compare .historical-institution-slot {
-  width: 100%;
-  margin-block: var(--space-md);
+  width: calc(100% - 2 * var(--space-md));
+  min-height: 7rem;
+  margin: var(--space-md);
+  padding: var(--space-md);
 }
 .historical-institution-selection {
   display: flex;
@@ -9,13 +25,25 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-md);
-  margin-block: var(--space-md);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+}
+.historical-selection .reporting-period-selector {
+  border: 0;
+  border-top: 1px solid var(--border-default);
+  border-radius: 0;
+  background: transparent;
 }
 .historical-institution-selection p,
-.historical-picker-note {
+.historical-picker-note,
+.historical-empty-note {
   color: var(--text-secondary);
   font-size: .875rem;
+}
+.historical-empty-note {
+  margin-block-start: var(--space-md);
+}
+
+.historical-institution-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
