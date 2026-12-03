@@ -1,4 +1,4 @@
-import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
+import { MAX_COMPARISON_SELECTIONS } from "../config/comparison.ts";
 
 export function parseComparisonUnitids(value: string | null): number[] {
   const unitids = new Set<number>();
