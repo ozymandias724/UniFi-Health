@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
+import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { parseComparisonUnitids } from "../utils/comparisonParams";
 import { useReportingYear } from "../hooks/useReportingYear";
@@ -23,6 +24,8 @@ import ComparisonCard from "../components/comparison/ComparisonCard";
 
 function Compare() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const pickerRef = useRef<HTMLDialogElement>(null);
+  const [pickerSession, setPickerSession] = useState(0);
   const { year } = useReportingYear();
   const unitidsParam = searchParams.get("unitids");
   const unitids = useMemo(() => parseComparisonUnitids(unitidsParam), [unitidsParam]);
@@ -64,16 +67,7 @@ function Compare() {
 
       <section className="comparison-controls" aria-label="Comparison selection">
         <YearSelector />
-        {unitids.length < MAX_COMPARISON_SELECTIONS ? (
-          directory.status === "success" ? (
-            <UniversitySearch key={year} universities={universities} selectedUniversity={null}
-              onSelect={({ unitid }) => {
-                if (!unitids.includes(unitid)) updateSelection([...unitids, unitid]);
-              }} />
-          ) : directory.status === "error" ? (
-            <p role="alert">Unable to load university directory.</p>
-          ) : <p role="status">Loading university directory...</p>
-        ) : <p>Comparison limit reached ({MAX_COMPARISON_SELECTIONS} institutions).</p>}
+
       </section>
 
       {rows.length >= 2 && (
@@ -89,10 +83,6 @@ function Compare() {
       )}
 
       <section className="comparison-results" id="comparison-overview">
-        {results.length === 0 && (
-          <p>No institutions selected for comparison.</p>
-        )}
-
         {results.map((result) => (
           <ComparisonCard
             key={result.selection.unitid}
@@ -100,7 +90,47 @@ function Compare() {
             {...result}
           />
         ))}
+        {unitids.length < MAX_COMPARISON_SELECTIONS && (
+          <button type="button" className="comparison-empty-slot" onClick={() => {
+            pickerRef.current?.showModal();
+            pickerRef.current?.querySelector("input")?.focus();
+          }}>
+            <Plus size={32} aria-hidden="true" />
+            <strong>Add institution</strong>
+            <span>Search for a university</span>
+          </button>
+        )}
       </section>
+
+      <dialog
+        ref={pickerRef}
+        className="comparison-picker"
+        aria-label="Add institution"
+        onClose={() => setPickerSession((session) => session + 1)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="comparison-picker-panel">
+          <div className="comparison-picker-heading">
+            <h2>Add institution</h2>
+            <button type="button" className="btn" data-variant="ghost" data-size="sm"
+              onClick={() => pickerRef.current?.close()}>Close</button>
+          </div>
+          {directory.status === "success" ? (
+            <UniversitySearch key={`${year}-${pickerSession}`} universities={universities}
+              selectedUniversity={null} autoFocus dismissOnEscape={false}
+              onSelect={({ unitid }) => {
+                pickerRef.current?.close();
+                if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
+                  updateSelection([...unitids, unitid]);
+                }
+              }} />
+          ) : directory.status === "error" ? (
+            <p role="alert">Unable to load university directory.</p>
+          ) : <p role="status">Loading university directory...</p>}
+        </div>
+      </dialog>
 
       {rows.length >= 2 && (
         <>

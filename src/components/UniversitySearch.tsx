@@ -21,12 +21,16 @@ interface UniversitySearchProps {
   universities: University[];
   selectedUniversity: University | null;
   onSelect: (university: University) => void;
+  autoFocus?: boolean;
+  dismissOnEscape?: boolean;
 }
 
 function UniversitySearch({
   universities,
   selectedUniversity,
   onSelect,
+  autoFocus = false,
+  dismissOnEscape = true,
 }: UniversitySearchProps) {
   // Keep an editable query separate from the parent-owned selection.
   const selectedName = selectedUniversity?.inst_name ?? "";
@@ -108,7 +112,7 @@ function UniversitySearch({
   }
 
   function handleSearchKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && isOpen) {
+    if (event.key === "Escape" && isOpen && dismissOnEscape) {
       event.preventDefault();
       inputRef.current?.focus();
       setIsOpen(false);
@@ -131,6 +135,7 @@ function UniversitySearch({
         <Search className="university-search-icon" size={18} aria-hidden="true" />
         <input
           ref={inputRef}
+          autoFocus={autoFocus}
           id="university-search-input"
           type="search"
           autoComplete="off"

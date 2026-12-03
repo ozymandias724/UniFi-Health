@@ -9,10 +9,10 @@
   text-align: center;
   color: var(--text-secondary);
 }
-.comparison-results > .financial-snapshot-card:only-child { grid-column: 1 / -1; }
+.comparison-results > :only-child { grid-column: 1 / -1; }
 @media (min-width: 1150px) {
-  .comparison-results:has(> .financial-snapshot-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .comparison-results:has(> .financial-snapshot-card:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .comparison-results:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .comparison-results:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 850px) {
   .comparison-results { grid-template-columns: minmax(0, 1fr); }
@@ -52,4 +52,49 @@
 }
 
 .comparison-controls { display: grid; justify-items: center; gap: var(--space-md); }
-.comparison-controls .university-search { width: 100%; }
+
+
+/* Empty slot and Spotlight-style picker are local to Compare. */
+.comparison-empty-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 16rem;
+  padding: var(--space-lg);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.comparison-empty-slot:hover { background: var(--bg-subtle); }
+.comparison-empty-slot span { color: var(--text-secondary); font-size: .875rem; }
+.comparison-picker {
+  width: min(calc(100% - 2rem), 38rem);
+  max-height: calc(100dvh - 2rem);
+  margin: min(18vh, 8rem) auto auto;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-elevation-2);
+  overflow: auto;
+}
+.comparison-picker::backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: blur(3px); }
+.comparison-picker-panel { padding: var(--space-md); display: grid; gap: var(--space-md); }
+.comparison-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.comparison-picker-heading h2 { font-size: 1.125rem; }
+/* Results participate in dialog layout rather than being clipped by it. */
+.comparison-picker input#university-search-input + ul {
+  position: static;
+  margin-block-start: var(--space-sm);
+  max-height: min(18rem, 40dvh);
+  box-shadow: none;
+}
+.comparison-picker .university-search-icon { top: 1.5rem; }
+@media (max-width: 600px) {
+  .comparison-picker { margin-block-start: 1rem; }
+}
