@@ -14,7 +14,7 @@ import type { University } from "../types/university.ts";
 import type { VariableMetadata } from "../types/metadata.ts";
 
 import { DEFAULT_YEAR } from "../config/reportingYears.ts";
-import { fetchJson } from "../utils/fetchJson.ts";
+import { fetchJson, fetchJsonArray } from "../utils/fetchJson.ts";
 
 function getDataUrl() {
   return `${import.meta.env.BASE_URL}data`;
@@ -24,7 +24,7 @@ export function fetchFinanceSummaries(
   year: number = DEFAULT_YEAR,
   signal?: AbortSignal,
 ): Promise<UniversityFinanceSummary[]> {
-  return fetchJson<UniversityFinanceSummary[]>(
+  return fetchJsonArray<UniversityFinanceSummary>(
     `${getDataUrl()}/${year}/finances.json`,
     "Failed to load financial summaries",
     signal,
@@ -35,7 +35,7 @@ export function fetchUniversityDirectory(
   year: number = DEFAULT_YEAR,
   signal?: AbortSignal,
 ): Promise<University[]> {
-  return fetchJson<University[]>(
+  return fetchJsonArray<University>(
     `${getDataUrl()}/${year}/universities.json`,
     "Failed to load university directory",
     signal,
