@@ -2,7 +2,7 @@ import FinancialPositionHistory from "../components/financial-history/FinancialP
 import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
 import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
 import { useMemo, useRef } from "react";
-import { Building2, Plus, Search } from "lucide-react";
+import { Building2, Plus, X } from "lucide-react";
 import InstitutionPicker, { type InstitutionPickerHandle } from "../components/InstitutionPicker";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
@@ -44,19 +44,17 @@ function HistoricalCompare() {
 
   const pickerRef = useRef<InstitutionPickerHandle>(null);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
-  const selected = directory.status === "success"
-    ? directory.data.find((university) => university.unitid === unitid)
-    : undefined;
 
   function openPicker() {
     pickerRef.current?.open();
   }
 
-  function selectInstitution(id: number) {
+  function updateSelection(ids: number[]) {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
       next.delete("unitid");
-      next.set("unitids", String(id));
+      if (ids.length) next.set("unitids", ids.join(","));
+      else next.delete("unitids");
       return next;
     });
   }
@@ -81,27 +79,34 @@ function HistoricalCompare() {
             <strong>Select institution</strong>
             <span>Search for a university</span>
           </button>
-        ) : (
-          <div className="historical-institution-selection">
-            <div>
-              <h2>{selected?.inst_name ?? `Institution ${unitid}`}</h2>
-              {selected && <p>{selected.city}, {selected.state_abbr}</p>}
-              {!selected && directory.status === "success" && <p>Not listed in the latest directory.</p>}
-              {directory.status === "loading" && <p role="status">Loading institution details...</p>}
-              {directory.status === "error" && <p role="alert">Unable to load university directory.</p>}
+        ) : unitids.map((id) => {
+          const selected = directory.status === "success"
+            ? directory.data.find((university) => university.unitid === id)
+            : undefined;
+          return (
+            <div className="historical-institution-selection" key={id}>
+              <div>
+                <h2>{selected?.inst_name ?? `Institution ${id}`}</h2>
+                {selected && <p>{selected.city}, {selected.state_abbr}</p>}
+                {!selected && directory.status === "success" && <p>Not listed in the latest directory.</p>}
+                {directory.status === "loading" && <p role="status">Loading institution details...</p>}
+                {directory.status === "error" && <p role="alert">Unable to load university directory.</p>}
+              </div>
+              <div className="historical-institution-actions">
+                {id === unitid && profileYear !== undefined && (
+                  <Link className="btn" data-variant="secondary" to={`/?unitid=${id}&year=${profileYear}`}>
+                    <Building2 size={16} aria-hidden="true" /> View {profileYear} Profile
+                  </Link>
+                )}
+                <button type="button" className="btn comparison-remove" data-variant="ghost"
+                  aria-label={`Remove ${selected?.inst_name ?? `institution ${id}`} from comparison`}
+                  onClick={() => updateSelection(unitids.filter((selectedId) => selectedId !== id))}>
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <div className="historical-institution-actions">
-              {profileYear !== undefined && (
-                <Link className="btn" data-variant="secondary" to={`/?unitid=${unitid}&year=${profileYear}`}>
-                  <Building2 size={16} aria-hidden="true" /> View {profileYear} Profile
-                </Link>
-              )}
-              <button type="button" className="btn" data-variant="secondary" onClick={openPicker}>
-                <Search size={16} aria-hidden="true" /> Change institution
-              </button>
-            </div>
-          </div>
-        )}
+          );
+        })}
         <ReportingPeriodSelector from={startYear} to={endYear}
           onChange={(from, to) => {
             setSearchParams((previous) => {
@@ -146,7 +151,7 @@ function HistoricalCompare() {
         ref={pickerRef}
         title="Select institution"
         directory={directory}
-        onSelect={({ unitid }) => selectInstitution(unitid)}
+        onSelect={({ unitid }) => updateSelection([unitid])}
       >
         <p className="historical-picker-note">Search uses the {DEFAULT_YEAR} university directory.</p>
       </InstitutionPicker>

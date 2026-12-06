@@ -47,3 +47,10 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
+
+.historical-institution-selection + .historical-institution-selection {
+  border-top: 1px solid var(--border-default);
+}
+.historical-institution-actions {
+  align-items: center;
+}
