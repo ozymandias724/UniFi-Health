@@ -7,3 +7,9 @@
 .trends .finance-metric-chart {
   min-width: 0;
 }
+.migration-results { margin-block: var(--space-md); }
+.migration-results-controls, .migration-results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.migration-results-controls { justify-content: space-between; margin-block: var(--space-sm); }
+.migration-results-list { list-style: none; padding: 0; }
+.migration-results-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-sm); padding-block: var(--space-sm); border-bottom: 1px solid var(--border-default); }
+@media (max-width: 640px) { .migration-results-list li { grid-template-columns: minmax(0, 1fr) auto; } .migration-results-actions { grid-column: 1 / -1; } }

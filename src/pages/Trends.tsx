@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import MigrationResults from "../components/MigrationResults";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
 import "../styles/trends.css";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -50,6 +51,8 @@ function Trends() {
     const percent = (count: number) => migration && migration.gradedCount > 0
       ? count / migration.gradedCount * 100 : null;
     return {
+      previousYear,
+      currentYear: year,
       period: `${previousYear}–${String(year).slice(-2)}`,
       improved: percent(migration?.improved.length ?? 0),
       unchanged: percent(migration?.unchanged.length ?? 0),
@@ -196,6 +199,11 @@ function Trends() {
                 <h3>{selectedRow.period}: {selection.outcome}</h3>
                 <p>{integerFormatter.format(selectedMigration[selection.outcome].length)} of {integerFormatter.format(selectedMigration.gradedCount)} comparable institutions ({formatPercent(selectedMigration[selection.outcome].length / selectedMigration.gradedCount * 100)}).</p>
               </div>
+            )}
+            {selection && selectedRow && selectedMigration && (
+              <MigrationResults key={`${selection.period}-${selection.outcome}`}
+                from={selectedRow.previousYear} to={selectedRow.currentYear}
+                changes={selectedMigration.changes.filter(change => selection.outcome === "improved" ? change.steps > 0 : selection.outcome === "declined" ? change.steps < 0 : change.steps === 0)} />
             )}
             <p>Only institutions with valid grades in both reporting years are included. Missing reporting periods are left blank.</p>
           </section>
