@@ -54,3 +54,14 @@
 .historical-institution-actions {
   align-items: center;
 }
+
+.historical-institution-identity {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.historical-institution-color {
+  flex: 0 0 4px;
+  border-radius: 4px;
+}
