@@ -11,14 +11,14 @@ import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
 import { Link, useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
-import { useFinancialHistory } from "../hooks/useFinancialHistory";
+import { useInstitutionFinancialHistories } from "../hooks/useFinancialHistory";
 import { parseHistoricalUnitids } from "../utils/comparisonParams";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const unitids = parseHistoricalUnitids(searchParams);
+  const unitids = useMemo(() => parseHistoricalUnitids(searchParams), [searchParams]);
   const [previousColors, setPreviousColors] = useState(() =>
     assignHistoricalInstitutionColors(unitids),
   );
@@ -47,16 +47,11 @@ function HistoricalCompare() {
       SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear),
     [startYear, endYear],
   );
-  const { rows, loadingYears, failedYears, missingYears } = useFinancialHistory(
-    unitid,
-    years,
-  );
-
-  // Use the latest available summary in the committed reporting period.
-  const profileYear =
-    loadingYears.length === 0
-      ? [...rows].reverse().find((row) => row.available)?.year
-      : undefined;
+  const { histories, loadingYears, failedYears } = useInstitutionFinancialHistories(unitids, years);
+  const rows = unitid === null ? [] : histories.get(unitid) ?? [];
+  const missingYears = rows.filter((row) => !row.available &&
+    !loadingYears.includes(row.year) && !failedYears.includes(row.year)
+  ).map((row) => row.year);
 
   const pickerRef = useRef<InstitutionPickerHandle>(null);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
@@ -111,6 +106,9 @@ function HistoricalCompare() {
             directory.status === "success"
               ? directory.data.find((university) => university.unitid === id)
               : undefined;
+          const profileYear = loadingYears.length === 0
+            ? [...(histories.get(id) ?? [])].reverse().find((row) => row.available)?.year
+            : undefined;
           return (
             <div className="historical-institution-selection" key={id}>
               <div className="historical-institution-identity">
@@ -138,7 +136,7 @@ function HistoricalCompare() {
                 </div>
               </div>
               <div className="historical-institution-actions">
-                {id === unitid && profileYear !== undefined && (
+                {profileYear !== undefined && (
                   <Link
                     className="btn"
                     data-variant="secondary"

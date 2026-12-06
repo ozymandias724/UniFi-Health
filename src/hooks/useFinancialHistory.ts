@@ -4,18 +4,20 @@ import { fetchFinanceSummaries } from "../services/universityData";
 import { buildFinancialHistory } from "../utils/buildFinancialHistory";
 import type { UniversityFinanceSummary } from "../types/finance";
 
-export function useFinancialHistory(unitid: number | null, years: readonly number[]) {
+export function useInstitutionFinancialHistories(unitids: readonly number[], years: readonly number[]) {
   // Fetch published summaries, not detailed API records. Annual datasets remain
   // shared through the query cache across institution changes and route navigation.
-  const results = useAnnualData(unitid === null ? [] : years, "finance-summaries", fetchFinanceSummaries);
+  const results = useAnnualData(unitids.length === 0 ? [] : years, "finance-summaries", fetchFinanceSummaries);
 
   return useMemo(() => {
-    const records: Partial<Record<number, UniversityFinanceSummary | null>> = {};
+    const histories = new Map<number, ReturnType<typeof buildFinancialHistory>>();
+    const recordsByInstitution = new Map<number, Partial<Record<number, UniversityFinanceSummary | null>>>(
+      unitids.map((id) => [id, {}]),
+    );
     const loadingYears: number[] = [];
     const failedYears: number[] = [];
-    const missingYears: number[] = [];
 
-    const requestedYears = unitid === null ? [] : [...new Set(years)].sort((a, b) => a - b);
+    const requestedYears = unitids.length === 0 ? [] : [...new Set(years)].sort((a, b) => a - b);
 
     for (const year of requestedYears) {
       const result = results[year];
@@ -24,18 +26,32 @@ export function useFinancialHistory(unitid: number | null, years: readonly numbe
       } else if (result.status === "error") {
         failedYears.push(year);
       } else if (result.status === "success") {
-        const record = result.data.find((item) => item.unitid === unitid) ?? null;
-        records[year] = record;
-        if (!record) missingYears.push(year);
+        for (const [id, records] of recordsByInstitution) {
+          records[year] = result.data.find((item) => item.unitid === id) ?? null;
+        }
       }
+    }
+
+    for (const [id, records] of recordsByInstitution) {
+      histories.set(id, buildFinancialHistory(requestedYears, records));
     }
 
     return {
       years: requestedYears,
-      rows: buildFinancialHistory(requestedYears, records),
+      histories,
       loadingYears,
       failedYears,
-      missingYears,
     };
-  }, [results, unitid, years]);
+  }, [results, unitids, years]);
+}
+
+// Preserve the single-institution contract used by the Explorer preview.
+export function useFinancialHistory(unitid: number | null, years: readonly number[]) {
+  const unitids = useMemo(() => unitid === null ? [] : [unitid], [unitid]);
+  const { histories, ...status } = useInstitutionFinancialHistories(unitids, years);
+  const rows = unitid === null ? [] : histories.get(unitid) ?? [];
+  const missingYears = rows.filter((row) => !row.available &&
+    !status.loadingYears.includes(row.year) && !status.failedYears.includes(row.year)
+  ).map((row) => row.year);
+  return { ...status, rows, missingYears };
 }
