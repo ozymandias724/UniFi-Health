@@ -1,0 +1,9 @@
+.trends > .reporting-period-selector {
+  margin-block: var(--space-lg);
+}
+.trends .financial-history-preview-header {
+  flex-wrap: wrap;
+}
+.trends .finance-metric-chart {
+  min-width: 0;
+}

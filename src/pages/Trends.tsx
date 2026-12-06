@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
+import "../styles/trends.css";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SUPPORTED_YEARS } from "../config/reportingYears";
 import { useAnnualData } from "../hooks/useAnnualData";
@@ -17,17 +20,25 @@ const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`
 
 function Trends() {
   const [distributionMode, setDistributionMode] = useState<"percent" | "count">("percent");
-  const results = useAnnualData(SUPPORTED_YEARS, "finance-summaries", fetchFinanceSummaries);
-  const rows = useMemo(() => SUPPORTED_YEARS.map((year) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const firstYear = Math.min(...SUPPORTED_YEARS);
+  const lastYear = Math.max(...SUPPORTED_YEARS);
+  const from = SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("from"))) ?? firstYear;
+  const to = SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("to"))) ?? lastYear;
+  const startYear = from < to ? from : firstYear;
+  const endYear = from < to ? to : lastYear;
+  const years = useMemo(() => SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear), [startYear, endYear]);
+  const results = useAnnualData(years, "finance-summaries", fetchFinanceSummaries);
+  const rows = useMemo(() => years.map((year) => {
     const result = results[year];
     return {
       year,
       status: result?.status ?? "loading",
       summary: result?.status === "success" ? buildSectorSummary(result.data) : null,
     };
-  }), [results]);
-  const migrationRows = useMemo(() => SUPPORTED_YEARS.slice(1).map((year, index) => {
-    const previousYear = SUPPORTED_YEARS[index];
+  }), [results, years]);
+  const migrationRows = useMemo(() => years.slice(1).map((year, index) => {
+    const previousYear = years[index];
     const previous = results[previousYear];
     const current = results[year];
     const migration = previous?.status === "success" && current?.status === "success"
@@ -41,7 +52,7 @@ function Trends() {
       declined: percent(migration?.declined.length ?? 0),
       graded: migration?.gradedCount ?? null,
     };
-  }), [results]);
+  }), [results, years]);
   const loadedCount = rows.filter((row) => row.status === "success").length;
   const failedYears = rows.filter((row) => row.status === "error").map((row) => row.year);
   const percentMode = distributionMode === "percent";
@@ -54,6 +65,10 @@ function Trends() {
       ? (summary.institutionCount > 0 ? summary.gradeDistribution[grade] / summary.institutionCount * 100 : null)
       : summary.gradeDistribution[grade]])),
   }));
+  const medianValues = chartData.flatMap(({ medianRatio }) => medianRatio === null ? [] : [medianRatio]);
+  const medianMin = Math.max(0, Math.floor(Math.min(100, ...medianValues) / 5) * 5 - 5);
+  const medianMax = Math.ceil(Math.max(100, ...medianValues) / 5) * 5 + 5;
+  const populationMax = Math.max(500, Math.ceil(Math.max(0, ...chartData.map(row => row.institutions ?? 0)) / 500) * 500);
   const metrics = [
     { key: "deficitPercent", title: "Institutions with Expenses Exceeding Revenue", percent: true, note: "Percentage of institutions with valid revenue coverage data whose expenses exceed revenue." },
     { key: "medianRatio", title: "Median Expense-to-Revenue Ratio", percent: true, note: "The middle institutional ratio. Dashed line: expenses equal revenue (100%)." },
@@ -66,6 +81,14 @@ function Trends() {
         <h1>Higher Education Trends</h1>
         <p>Explore how the financial landscape of higher education has changed over time.</p>
       </header>
+      <ReportingPeriodSelector from={startYear} to={endYear} onChange={(from, to) => {
+        setSearchParams((previous) => {
+          const next = new URLSearchParams(previous);
+          next.set("from", String(from));
+          next.set("to", String(to));
+          return next;
+        });
+      }} />
       <section className="financial-history">
         <header>
           <h2>Revenue Coverage Trends</h2>
@@ -88,7 +111,7 @@ function Trends() {
                 <BarChart data={chartData} margin={chartMargin}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
                   <XAxis dataKey="year" tick={axisTick} />
-                  <YAxis tick={axisTick} width={60} domain={percentMode ? [0, 100] : [0, "auto"]} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
+                  <YAxis tick={axisTick} width={60} domain={percentMode ? [0, 100] : [0, populationMax]} ticks={percentMode ? [0, 25, 50, 75, 100] : undefined} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (percentMode ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
                   <Legend itemSorter={(item) => grades.findIndex((grade) => grade === item.dataKey)} />
                   {grades.map((grade, index) => <Bar key={grade} dataKey={grade} stackId="grades" fill={gradeColors[index]} isAnimationActive={false} />)}
@@ -103,7 +126,7 @@ function Trends() {
                   <LineChart data={chartData} margin={chartMargin}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
                     <XAxis dataKey="year" tick={axisTick} />
-                    <YAxis tick={axisTick} width={60} tickFormatter={percent ? formatPercent : integerFormatter.format} domain={[0, (max: number) => Math.max(key === "medianRatio" ? 100 : 0, max)]} />
+                    <YAxis tick={axisTick} width={60} tickFormatter={percent ? formatPercent : integerFormatter.format} domain={key === "medianRatio" ? [medianMin, medianMax] : [0, percent ? 100 : populationMax]} ticks={key === "deficitPercent" ? [0, 25, 50, 75, 100] : key === "institutions" ? [0, populationMax / 5, populationMax * 2 / 5, populationMax * 3 / 5, populationMax * 4 / 5, populationMax] : undefined} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (percent ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
                     {key === "medianRatio" && <ReferenceLine y={100} stroke="var(--text-secondary)" strokeDasharray="4 4" />}
                     <Line dataKey={key} name={title} type="linear" stroke="#94bdf8" strokeWidth={2} connectNulls={false} isAnimationActive={false} />
@@ -120,7 +143,7 @@ function Trends() {
         <div className="financial-history-grid">
           <section className="finance-metric-chart financial-history-wide">
             <h3>Revenue Coverage Grade Migration</h3>
-            <ResponsiveContainer width="100%" height={380}>
+            <ResponsiveContainer width="100%" height={Math.max(180, migrationRows.length * 34 + 74)}>
               <BarChart data={migrationRows} layout="vertical" margin={chartMargin}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
                 <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={axisTick} tickFormatter={formatPercent} />
