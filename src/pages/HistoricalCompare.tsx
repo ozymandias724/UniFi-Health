@@ -1,3 +1,4 @@
+import ComparativeHistory from "../components/financial-history/ComparativeHistory";
 import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useRef, useState } from "react";
 import { assignHistoricalInstitutionColors } from "../utils/historicalInstitutionColors";
@@ -203,9 +204,20 @@ function HistoricalCompare() {
           }
         />
       ) : (
-        <p role="status">
-          Multi-institution historical charts are coming in the next update.
-        </p>
+        <ComparativeHistory
+          years={years}
+          histories={histories}
+          institutions={unitids.map((id) => ({
+            id,
+            name: (directory.status === "success"
+              ? directory.data.find((institution) => institution.unitid === id)?.inst_name
+              : undefined) ?? `Institution ${id}`,
+            color: institutionColors.get(id) ?? "var(--chart-primary)",
+          }))}
+          loadingYears={loadingYears}
+          failedYears={failedYears}
+          missingYearsByInstitution={missingYearsByInstitution}
+        />
       )}
       <InstitutionPicker
         ref={pickerRef}
