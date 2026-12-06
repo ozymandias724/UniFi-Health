@@ -176,11 +176,11 @@ function Trends() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
                 <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={axisTick} tickFormatter={formatPercent} />
                 <YAxis type="category" dataKey="period" tick={axisTick} width={80} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? formatPercent(value) : "N/A"} />
+                <Tooltip cursor={{ fill: "rgba(255, 255, 255, 0.04)" }} contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? formatPercent(value) : "N/A"} />
                 <Legend itemSorter={(item) => ["improved", "unchanged", "declined"].findIndex(key => key === item.dataKey)} />
                 {outcomes.map((outcome, index) => (
                   <Bar key={outcome} dataKey={outcome} name={outcome[0].toUpperCase() + outcome.slice(1)}
-                    stackId="migration" fill={index === 1 ? "#eeeeee" : gradeColors[[0, 5, 4][index]]} isAnimationActive={false}
+                    stackId="migration" fill={index === 1 ? "#888888" : gradeColors[[0, 5, 4][index]]} isAnimationActive={false}
                     cursor="pointer" onClick={(_entry, rowIndex) => {
                       const row = migrationRows[rowIndex];
                       if (row?.migration?.gradedCount && row.migration[outcome].length > 0) {
