@@ -81,7 +81,7 @@ function HistoricalCompare() {
       <header className="comparison-toolbar">
         <h1>Historical Compare</h1>
       </header>
-      {unitids.length === 1 && loadingYears.length === 0 && (
+      {unitids.length > 0 && loadingYears.length === 0 && (
         <nav
           className="comparison-section-nav"
           aria-label="Historical comparison sections"

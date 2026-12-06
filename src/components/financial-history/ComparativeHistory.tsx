@@ -33,6 +33,7 @@ interface Metric {
   key: HistoricalMetric;
   title: string;
   note?: string;
+  wide?: boolean;
 }
 
 const sections: { id: string; title: string; metrics: Metric[] }[] = [
@@ -40,10 +41,10 @@ const sections: { id: string; title: string; metrics: Metric[] }[] = [
     id: "performance",
     title: "Financial Performance",
     metrics: [
-      { key: "ratio", title: "Expense-to-Revenue Ratio", note: "Dashed line: expenses equal revenue (100%)." },
+      { key: "ratio", wide: true, title: "Expense-to-Revenue Ratio", note: "Dashed line: expenses equal revenue (100%)." },
       { key: "revenue", title: "Total Revenue" },
       { key: "expenses", title: "Total Expenses" },
-      { key: "balance", title: "Revenue Above or Below Expenses", note: "Revenue minus expenses is not net income." },
+      { key: "balance", wide: true, title: "Revenue Above or Below Expenses", note: "Revenue minus expenses is not net income." },
     ],
   },
   {
@@ -60,7 +61,7 @@ const sections: { id: string; title: string; metrics: Metric[] }[] = [
     id: "scale",
     title: "Institutional Scale",
     metrics: [
-      { key: "fte", title: "Reported FTE Enrollment", note: "Reported full-time equivalent enrollment." },
+      { key: "fte", wide: true, title: "Reported FTE Enrollment", note: "Reported full-time equivalent enrollment." },
       { key: "revenuePerFte", title: "Revenue per FTE", note: "Institution-wide reported revenue divided by reported FTE enrollment, not student-derived revenue." },
       { key: "expensesPerFte", title: "Expenses per FTE", note: "Institution-wide reported expenses divided by reported FTE enrollment." },
     ],
@@ -72,7 +73,7 @@ function ComparativeHistory({ years, histories, institutions, loadingYears, fail
     <>
       {sections.map(({ id: sectionId, title: sectionTitle, metrics }, index) => {
         if (index > 0 && loadingYears.length > 0) return null;
-        const headingId = `comparative-${sectionId}-heading`;
+        const headingId = `historical-${sectionId}-heading`;
         return (
           <section key={sectionId} className="financial-history" aria-labelledby={headingId}>
             <header>
@@ -89,14 +90,14 @@ function ComparativeHistory({ years, histories, institutions, loadingYears, fail
                   return missing.length > 0 ? <p key={id}>{name}: No published financial summary for {missing.join(", ")}.</p> : null;
                 })}
                 <div className="financial-history-grid">
-                  {metrics.map(({ key, title, note }) => {
+                  {metrics.map(({ key, title, note, wide }) => {
                     const data = buildComparativeHistory(years, histories, key);
                     const isRatio = key === "ratio" || key === "liabilitiesAssetsRatio";
                     const isEnrollment = key === "fte";
                     const hasData = data.some((row) => institutions.some(({ id }) => typeof row[String(id)] === "number"));
                     const tickFormatter = (value: number) => isRatio ? `${percentageFormatter.format(value)}%` : isEnrollment ? integerFormatter.format(value) : compactCurrencyFormatter.format(value);
                     return (
-                      <section key={key} className="finance-metric-chart financial-history-wide">
+                      <section key={key} className={`finance-metric-chart${wide ? " financial-history-wide" : ""}`}>
                         <h3>{title}</h3>
                         {hasData ? (
                           <ResponsiveContainer width="100%" height={260}>
@@ -105,7 +106,7 @@ function ComparativeHistory({ years, histories, institutions, loadingYears, fail
                               <XAxis dataKey="year" tick={axisTick} />
                               <YAxis tick={axisTick} width={68} tickFormatter={tickFormatter} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(isRatio ? 100 : 0, max)]} />
                               <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (isRatio || isEnrollment ? tickFormatter(value) : currencyFormatter.format(value)) : "N/A"} />
-                              <Legend />
+                              <Legend itemSorter={(item) => institutions.findIndex(({ id }) => String(id) === String(item.dataKey))} />
                               {(key === "balance" || key === "netAssets") && <ReferenceLine y={0} stroke="var(--text-secondary)" />}
                               {isRatio && <ReferenceLine y={100} stroke="var(--text-secondary)" strokeDasharray="4 4" />}
                               {institutions.map(({ id, name, color }) => (
