@@ -137,6 +137,9 @@ function Header() {
           <Link to="/history" onClick={closeMenu}>
             Historical Compare
           </Link>
+          <Link to="/trends" onClick={closeMenu}>
+            Higher Education Trends
+          </Link>
         </nav>
       </dialog>
     </header>

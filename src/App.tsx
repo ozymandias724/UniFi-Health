@@ -13,6 +13,8 @@ const Explorer = lazy(() => import("./pages/Explorer"));
 const Compare = lazy(() => import("./pages/Compare"));
 const HistoricalCompare = lazy(() => import("./pages/HistoricalCompare"));
 
+const Trends = lazy(() => import("./pages/Trends"));
+
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -24,6 +26,7 @@ function App() {
           <Route path="/map-view" element={<MapView />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/history" element={<HistoricalCompare />} />
+          <Route path="/trends" element={<Trends />} />
         </Routes>
       </Suspense>
 
