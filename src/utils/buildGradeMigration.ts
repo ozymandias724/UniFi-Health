@@ -1,16 +1,14 @@
 import type { UniversityFinanceSummary } from "../types/finance.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
-import { getRevenueCoverageRating } from "./getFinanceColor.ts";
+import { getRevenueCoverageRating, REVENUE_COVERAGE_GRADES as grades, type RevenueCoverageGrade as Grade } from "./getFinanceColor.ts";
 
 type MigrationRecord = Pick<UniversityFinanceSummary,
   "unitid" | "rev_total_current" | "exp_total_current">;
-const grades = ["A", "B", "C", "D", "F"] as const;
-type Grade = typeof grades[number];
 
 function getGrade(record: MigrationRecord): Grade | undefined {
   const { revenue, expenses } = getFinancialTotals(record);
   const { grade } = getRevenueCoverageRating(revenue, expenses);
-  return grades.find(value => value === grade);
+  return grade === "N/A" ? undefined : grade;
 }
 
 // Each input represents one reporting year, with one record per UNITID.

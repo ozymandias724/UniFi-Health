@@ -1,3 +1,5 @@
+import { getRevenueCoverageGradeColor } from "./getFinanceColor.ts";
+
 export function getClusterFinance(
   ratios: readonly (number | null)[],
 ) {
@@ -27,16 +29,16 @@ export function getClusterFinance(
 
   const color =
     deficitPercentage === null
-      ? "#94a3b8"
+      ? getRevenueCoverageGradeColor("N/A")
       : deficitPercentage >= 80
-        ? "#dc2626"
+        ? getRevenueCoverageGradeColor("F")
         : deficitPercentage >= 60
-          ? "#f97316"
+          ? getRevenueCoverageGradeColor("D")
           : deficitPercentage >= 40
-            ? "#eab308"
+            ? getRevenueCoverageGradeColor("C")
             : deficitPercentage >= 20
-              ? "#84cc16"
-              : "#16a34a";
+              ? getRevenueCoverageGradeColor("B")
+              : getRevenueCoverageGradeColor("A");
 
   return {
     validCount,

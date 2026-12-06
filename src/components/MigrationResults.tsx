@@ -2,15 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import type { buildGradeMigration } from "../utils/buildGradeMigration";
-import { getRevenueCoverageRating } from "../utils/getFinanceColor";
+import { getRevenueCoverageGradeColor } from "../utils/getFinanceColor";
 import { integerFormatter, percentageFormatter } from "../utils/formatters";
 
 type Change = ReturnType<typeof buildGradeMigration>["changes"][number];
 const PAGE_SIZE = 10;
-const gradeColors = Object.fromEntries([120, 105, 95, 80, 79].map(revenue => {
-  const { grade, color } = getRevenueCoverageRating(revenue, 100);
-  return [grade, color];
-}));
 
 function MigrationResults({ changes, from, to, outcome, comparableCount }: { changes: Change[]; from: number; to: number; outcome: "improved" | "unchanged" | "declined"; comparableCount: number }) {
   const directory = useUniversityDirectory(to);
@@ -46,7 +42,7 @@ function MigrationResults({ changes, from, to, outcome, comparableCount }: { cha
           {rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(row => (
             <li key={row.unitid}>
               <div><strong>{row.name}</strong>{row.location && <p>{row.location}</p>}</div>
-              <span className="migration-grade-transition"><strong style={{ color: gradeColors[row.from] }}>{row.from}</strong><span aria-hidden="true">→</span><span className="migration-sr-only"> to </span><strong style={{ color: gradeColors[row.to] }}>{row.to}</strong></span>
+              <span className="migration-grade-transition"><strong style={{ color: getRevenueCoverageGradeColor(row.from) }}>{row.from}</strong><span aria-hidden="true">→</span><span className="migration-sr-only"> to </span><strong style={{ color: getRevenueCoverageGradeColor(row.to) }}>{row.to}</strong></span>
               <div className="migration-results-actions">
                 <Link className="btn" data-variant="secondary" to={`/?unitid=${row.unitid}&year=${to}`}>View profile</Link>
                 <Link className="btn" data-variant="secondary" to={`/history?unitid=${row.unitid}&from=${from}&to=${to}`}>View history</Link>

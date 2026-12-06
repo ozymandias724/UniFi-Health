@@ -9,14 +9,12 @@ import { useAnnualData } from "../hooks/useAnnualData";
 import { fetchFinanceSummaries } from "../services/universityData";
 import { buildGradeMigration } from "../utils/buildGradeMigration";
 import { buildSectorSummary } from "../utils/buildSectorSummary";
-import { getRevenueCoverageRating } from "../utils/getFinanceColor";
+import { getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES as grades } from "../utils/getFinanceColor";
 import { integerFormatter, percentageFormatter } from "../utils/formatters";
 
 const outcomes = ["improved", "unchanged", "declined"] as const;
 type MigrationOutcome = typeof outcomes[number];
 
-const grades = ["A", "B", "C", "D", "F", "N/A"] as const;
-const gradeColors = [120, 105, 95, 80, 79, null].map((revenue) => getRevenueCoverageRating(revenue, 100).color);
 const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
 const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 const tooltipStyle = { background: "var(--bg-surface)", borderColor: "var(--border-default)", color: "var(--text-primary)" };
@@ -142,7 +140,7 @@ function Trends() {
                   <YAxis tick={axisTick} width={60} domain={percentMode ? [0, 100] : [0, populationMax]} ticks={percentMode ? [0, 25, 50, 75, 100] : undefined} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (percentMode ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
                   <Legend itemSorter={(item) => grades.findIndex((grade) => grade === item.dataKey)} />
-                  {grades.map((grade, index) => <Bar key={grade} dataKey={grade} stackId="grades" fill={gradeColors[index]} isAnimationActive={false} />)}
+                  {grades.map((grade) => <Bar key={grade} dataKey={grade} stackId="grades" fill={getRevenueCoverageGradeColor(grade)} isAnimationActive={false} />)}
                 </BarChart>
               </ResponsiveContainer>
               <p>Grades describe annual revenue coverage, not overall institutional financial health. Percentages include institutions with unavailable grades (N/A).</p>
@@ -180,7 +178,7 @@ function Trends() {
                 <Legend itemSorter={(item) => ["improved", "unchanged", "declined"].findIndex(key => key === item.dataKey)} />
                 {outcomes.map((outcome, index) => (
                   <Bar key={outcome} dataKey={outcome} name={outcome[0].toUpperCase() + outcome.slice(1)}
-                    stackId="migration" fill={index === 1 ? "#888888" : gradeColors[[0, 5, 4][index]]} isAnimationActive={false}
+                    stackId="migration" fill={index === 1 ? "#888888" : getRevenueCoverageGradeColor(index === 0 ? "A" : "F")} isAnimationActive={false}
                     cursor="pointer" onClick={(_entry, rowIndex) => {
                       const row = migrationRows[rowIndex];
                       if (row?.migration?.gradedCount && row.migration[outcome].length > 0) {

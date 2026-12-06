@@ -15,7 +15,7 @@ export function buildSectorSummary(finances: readonly SectorFinanceRecord[]) {
   for (const finance of finances) {
     const { revenue, expenses } = getFinancialTotals(finance);
     const { grade } = getRevenueCoverageRating(revenue, expenses);
-    gradeDistribution[grade as keyof typeof gradeDistribution]++;
+    gradeDistribution[grade]++;
 
     const coverage = getRevenueCoverage(revenue, expenses);
     if (coverage !== null) {
