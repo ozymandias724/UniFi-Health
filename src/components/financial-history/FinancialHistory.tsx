@@ -1,3 +1,4 @@
+import { historyLink } from "../../utils/applicationUrl";
 import { Link } from "react-router";
 import { useFinancialHistory } from "../../hooks/useFinancialHistory";
 import { getHistoricalYears } from "../../utils/buildFinancialHistory";
@@ -16,7 +17,7 @@ function FinancialHistory({ unitid }: { unitid: number }) {
           <h2 id="financial-history-heading">Recent Financial History</h2>
           <p>Reporting years {range}. Explore changes in reported revenue and expenses over time.</p>
         </div>
-        <Link className="btn" data-variant="secondary" to={`/history?unitid=${unitid}`}>
+        <Link className="btn" data-variant="secondary" to={historyLink(unitid)}>
           Explore full history
         </Link>
       </header>

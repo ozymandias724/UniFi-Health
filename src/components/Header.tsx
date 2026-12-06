@@ -1,3 +1,4 @@
+import { navigationLink } from "../utils/applicationUrl";
 import { Menu, X } from "lucide-react";
 /*
  * Shared header and responsive navigation. A native modal dialog provides the
@@ -14,27 +15,8 @@ function Header() {
 
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
-  const navigationParams = new URLSearchParams();
-
-  for (const key of ["unitid", "year"]) {
-    const value = searchParams.get(key);
-
-    if (value !== null) {
-      navigationParams.set(key, value);
-    }
-  }
-
-  const search = navigationParams.toString();
-
-  const explorerLink = {
-    pathname: "/",
-    search,
-  };
-
-  const mapLink = {
-    pathname: "/map-view",
-    search,
-  };
+  const explorerLink = navigationLink("/", searchParams);
+  const mapLink = navigationLink("/map-view", searchParams);
 
   // Also close the menu when browser history changes the current route.
   useEffect(() => {
@@ -131,7 +113,7 @@ function Header() {
           <Link to={mapLink} onClick={closeMenu}>
             Map View
           </Link>
-          <Link to={{ pathname: "/compare", search: searchParams.has("year") ? `?year=${searchParams.get("year")}` : "" }} onClick={closeMenu}>
+          <Link to={navigationLink("/compare", searchParams)} onClick={closeMenu}>
             Compare Universities
           </Link>
           <Link to="/history" onClick={closeMenu}>

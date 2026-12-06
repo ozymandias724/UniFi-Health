@@ -1,3 +1,4 @@
+import { parseReportingPeriod, updateUrlParams, profileLink } from "../utils/applicationUrl";
 import ComparativeHistory from "../components/financial-history/ComparativeHistory";
 import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useRef, useState } from "react";
@@ -27,18 +28,7 @@ function HistoricalCompare() {
   }
   const unitid = unitids[0] ?? null;
 
-  const firstYear = Math.min(...SUPPORTED_YEARS);
-  const lastYear = Math.max(...SUPPORTED_YEARS);
-  const from =
-    SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("from"))) ??
-    firstYear;
-  const to =
-    SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("to"))) ??
-    lastYear;
-
-  // Historical comparison requires at least two distinct reporting years.
-  const startYear = from < to ? from : firstYear;
-  const endYear = from < to ? to : lastYear;
+  const { startYear, endYear } = parseReportingPeriod(searchParams);
 
   const years = useMemo(
     () =>
@@ -67,13 +57,7 @@ function HistoricalCompare() {
   }
 
   function updateSelection(ids: number[]) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.delete("unitid");
-      if (ids.length) next.set("unitids", ids.join(","));
-      else next.delete("unitids");
-      return next;
-    });
+    setSearchParams(previous => updateUrlParams(previous, { unitid: null, unitids: ids.length ? ids.join(",") : null }));
   }
 
   return (
@@ -136,7 +120,7 @@ function HistoricalCompare() {
                   <Link
                     className="btn"
                     data-variant="secondary"
-                    to={`/?unitid=${id}&year=${profileYear}`}
+                    to={profileLink(id, profileYear)}
                   >
                     <Building2 size={16} aria-hidden="true" /> View{" "}
                     {profileYear} Profile
@@ -176,12 +160,7 @@ function HistoricalCompare() {
           from={startYear}
           to={endYear}
           onChange={(from, to) => {
-            setSearchParams((previous) => {
-              const next = new URLSearchParams(previous);
-              next.set("from", String(from));
-              next.set("to", String(to));
-              return next;
-            });
+            setSearchParams(previous => updateUrlParams(previous, { from, to }));
           }}
         />
       </section>

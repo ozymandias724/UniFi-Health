@@ -1,3 +1,4 @@
+import { parseReportingPeriod, updateUrlParams, URL_PARAMS } from "../utils/applicationUrl";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import MigrationResults from "../components/MigrationResults";
@@ -23,12 +24,7 @@ const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`
 function Trends() {
   const [distributionMode, setDistributionMode] = useState<"percent" | "count">("percent");
   const [searchParams, setSearchParams] = useSearchParams();
-  const firstYear = Math.min(...SUPPORTED_YEARS);
-  const lastYear = Math.max(...SUPPORTED_YEARS);
-  const from = SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("from"))) ?? firstYear;
-  const to = SUPPORTED_YEARS.find((year) => year === Number(searchParams.get("to"))) ?? lastYear;
-  const startYear = from < to ? from : firstYear;
-  const endYear = from < to ? to : lastYear;
+  const { startYear, endYear } = parseReportingPeriod(searchParams);
   const years = useMemo(() => SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear), [startYear, endYear]);
   const results = useAnnualData(years, "finance-summaries", fetchFinanceSummaries);
   const rows = useMemo(() => years.map((year) => {
@@ -58,23 +54,16 @@ function Trends() {
       migration,
     };
   }), [results, years]);
-  const migrationParam = searchParams.get("migration");
-  const outcomeParam = outcomes.find(outcome => outcome === searchParams.get("outcome"));
+  const migrationParam = searchParams.get(URL_PARAMS.migration);
+  const outcomeParam = outcomes.find(outcome => outcome === searchParams.get(URL_PARAMS.outcome));
   const selectedRow = migrationRows.find(row => `${row.previousYear}-${row.currentYear}` === migrationParam);
   const selection = selectedRow && outcomeParam ? { period: selectedRow.period, outcome: outcomeParam } : null;
   const setSelection = (nextSelection: { period: string; outcome: MigrationOutcome } | null) => {
     const row = migrationRows.find(row => row.period === nextSelection?.period);
-    setSearchParams(previous => {
-      const next = new URLSearchParams(previous);
-      if (row && nextSelection) {
-        next.set("migration", `${row.previousYear}-${row.currentYear}`);
-        next.set("outcome", nextSelection.outcome);
-      } else {
-        next.delete("migration");
-        next.delete("outcome");
-      }
-      return next;
-    });
+    setSearchParams(previous => updateUrlParams(previous, {
+      migration: row && nextSelection ? `${row.previousYear}-${row.currentYear}` : null,
+      outcome: row && nextSelection ? nextSelection.outcome : null,
+    }));
   };
   const selectedMigration = selectedRow?.migration;
   const loadedCount = rows.filter((row) => row.status === "success").length;
@@ -106,14 +95,7 @@ function Trends() {
         <p>Explore how the financial landscape of higher education has changed over time.</p>
       </header>
       <ReportingPeriodSelector from={startYear} to={endYear} onChange={(from, to) => {
-        setSearchParams((previous) => {
-          const next = new URLSearchParams(previous);
-          next.delete("migration");
-          next.delete("outcome");
-          next.set("from", String(from));
-          next.set("to", String(to));
-          return next;
-        });
+        setSearchParams(previous => updateUrlParams(previous, { from, to, migration: null, outcome: null }));
       }} />
       <section className="financial-history">
         <header>

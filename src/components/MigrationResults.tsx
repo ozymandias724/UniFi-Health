@@ -1,3 +1,4 @@
+import { profileLink, historyLink } from "../utils/applicationUrl";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
@@ -44,8 +45,8 @@ function MigrationResults({ changes, from, to, outcome, comparableCount }: { cha
               <div><strong>{row.name}</strong>{row.location && <p>{row.location}</p>}</div>
               <span className="migration-grade-transition"><strong style={{ color: getRevenueCoverageGradeColor(row.from) }}>{row.from}</strong><span aria-hidden="true">→</span><span className="migration-sr-only"> to </span><strong style={{ color: getRevenueCoverageGradeColor(row.to) }}>{row.to}</strong></span>
               <div className="migration-results-actions">
-                <Link className="btn" data-variant="secondary" to={`/?unitid=${row.unitid}&year=${to}`}>View profile</Link>
-                <Link className="btn" data-variant="secondary" to={`/history?unitid=${row.unitid}&from=${from}&to=${to}`}>View history</Link>
+                <Link className="btn" data-variant="secondary" to={profileLink(row.unitid, to)}>View profile</Link>
+                <Link className="btn" data-variant="secondary" to={historyLink(row.unitid, from, to)}>View history</Link>
               </div>
             </li>
           ))}

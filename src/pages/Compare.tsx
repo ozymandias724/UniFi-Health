@@ -1,3 +1,4 @@
+import { URL_PARAMS, updateUrlParams } from "../utils/applicationUrl";
 import { useMemo, useRef } from "react";
 import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router";
@@ -24,7 +25,7 @@ function Compare() {
   const [searchParams, setSearchParams] = useSearchParams();
   const pickerRef = useRef<InstitutionPickerHandle>(null);
   const { year } = useReportingYear();
-  const unitidsParam = searchParams.get("unitids");
+  const unitidsParam = searchParams.get(URL_PARAMS.unitids);
   const unitids = useMemo(() => parseComparisonUnitids(unitidsParam), [unitidsParam]);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
   const directory = useUniversityDirectory(year);
@@ -33,13 +34,7 @@ function Compare() {
     : directory, [directory, unitids]);
 
   function updateSelection(nextUnitids: number[]) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set("year", String(year));
-      if (nextUnitids.length) next.set("unitids", nextUnitids.join(","));
-      else next.delete("unitids");
-      return next;
-    });
+    setSearchParams(previous => updateUrlParams(previous, { year, unitids: nextUnitids.length ? nextUnitids.join(",") : null }));
   }
 
   const results = useComparisonUniversities(selections);

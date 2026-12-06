@@ -1,3 +1,4 @@
+import { parseInstitutionId, updateUrlParams, mapLink } from "../utils/applicationUrl";
 /*
  * Financial Explorer page.
  * - Loads the local university directory and field metadata.
@@ -41,8 +42,8 @@ function Explorer() {
   const { year } = useReportingYear();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const unitid = Number(searchParams.get("unitid"));
-  const hasValidUnitid = Number.isSafeInteger(unitid) && unitid > 0;
+  const unitid = parseInstitutionId(searchParams);
+  const hasValidUnitid = unitid !== null;
 
   const directory = useUniversityDirectory(year);
   const universities =
@@ -62,17 +63,7 @@ function Explorer() {
     metadata.status === "success" ? metadata.data : EMPTY_METADATA;
 
   function handleUniversitySelect(university: University | null) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-
-      if (university) {
-        next.set("unitid", String(university.unitid));
-      } else {
-        next.delete("unitid");
-      }
-
-      return next;
-    });
+    setSearchParams(previous => updateUrlParams(previous, { unitid: university?.unitid ?? null }));
   }
 
   return (
@@ -142,7 +133,7 @@ function Explorer() {
                 <Link
                   className="btn"
                   data-variant="secondary"
-                  to={`/map-view?unitid=${selectedUniversity.unitid}&year=${year}`}
+                  to={mapLink(selectedUniversity.unitid, year)}
                 >
                   <Map size={16} aria-hidden="true" /> View on Map
                 </Link>

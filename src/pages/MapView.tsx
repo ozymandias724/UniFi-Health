@@ -1,3 +1,4 @@
+import { parseInstitutionId, updateUrlParams } from "../utils/applicationUrl";
 /*
  * University map page. The directory supplies locations, while the local
  * finance summaries supply marker and cluster colors. Search selection moves
@@ -46,27 +47,16 @@ function MapView() {
 
   // The URL is the source of truth for institution selection.
   const [searchParams, setSearchParams] = useSearchParams();
-  const unitidParam = searchParams.get("unitid");
-  const unitid = unitidParam === null ? null : Number(unitidParam);
+  const unitid = parseInstitutionId(searchParams);
 
   // Resolve the selected institution from the current directory.
   const selectedUniversity =
-    unitid !== null && Number.isSafeInteger(unitid) && unitid > 0
+    unitid !== null
       ? (universities.find((university) => university.unitid === unitid) ??
         null)
       : null;
   function handleUniversitySelect(university: University | null) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-
-      if (university) {
-        next.set("unitid", String(university.unitid));
-      } else {
-        next.delete("unitid");
-      }
-
-      return next;
-    });
+    setSearchParams(previous => updateUrlParams(previous, { unitid: university?.unitid ?? null }));
   }
 
   const financesByUnitid = useMemo(
