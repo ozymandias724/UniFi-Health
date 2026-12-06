@@ -1,6 +1,4 @@
-import FinancialPositionHistory from "../components/financial-history/FinancialPositionHistory";
-import InstitutionalScaleHistory from "../components/financial-history/InstitutionalScaleHistory";
-import FinancialPerformanceHistory from "../components/financial-history/FinancialPerformanceHistory";
+import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useRef, useState } from "react";
 import { assignHistoricalInstitutionColors } from "../utils/historicalInstitutionColors";
 import { Building2, Plus, X } from "lucide-react";
@@ -26,7 +24,6 @@ function HistoricalCompare() {
   if (institutionColors !== previousColors) {
     setPreviousColors(institutionColors);
   }
-  // Until multi-institution charts are introduced, render only the first selection.
   const unitid = unitids[0] ?? null;
 
   const firstYear = Math.min(...SUPPORTED_YEARS);
@@ -83,7 +80,7 @@ function HistoricalCompare() {
       <header className="comparison-toolbar">
         <h1>Historical Compare</h1>
       </header>
-      {unitid !== null && loadingYears.length === 0 && (
+      {unitids.length === 1 && loadingYears.length === 0 && (
         <nav
           className="comparison-section-nav"
           aria-label="Historical comparison sections"
@@ -187,72 +184,28 @@ function HistoricalCompare() {
           }}
         />
       </section>
-      {unitids.length > 1 && (
-        <p role="status">
-          Multiple institutions are selected. For now, charts show only the
-          first institution.
-        </p>
-      )}
       {unitid === null ? (
         <p className="historical-empty-note">
           Select an institution to explore its financial history.
         </p>
+      ) : unitids.length === 1 ? (
+        <IndividualHistory
+          rows={rows}
+          startYear={startYear}
+          endYear={endYear}
+          loadingYears={loadingYears}
+          failedYears={failedYears}
+          missingYears={missingYearsByInstitution.get(unitid) ?? []}
+          institutionName={
+            (directory.status === "success"
+              ? directory.data.find((institution) => institution.unitid === unitid)?.inst_name
+              : undefined) ?? `Institution ${unitid}`
+          }
+        />
       ) : (
-        <>
-          <section
-            className="financial-history"
-            aria-labelledby="historical-performance-heading"
-          >
-            <header>
-              <h2 id="historical-performance-heading">Financial Performance</h2>
-              <p>
-                Reporting years {startYear}–{endYear}.
-              </p>
-            </header>
-            {loadingYears.length > 0 ? (
-              <p role="status">Loading financial history…</p>
-            ) : (
-              <>
-                {failedYears.length > 0 && (
-                  <p role="status">
-                    Unable to load reporting years: {failedYears.join(", ")}.
-                  </p>
-                )}
-                {unitids.map((id) => {
-                  const missingYears = missingYearsByInstitution.get(id) ?? [];
-                  if (missingYears.length === 0) return null;
-                  const name = directory.status === "success"
-                    ? directory.data.find((institution) => institution.unitid === id)?.inst_name
-                    : undefined;
-                  return (
-                    <p key={id}>
-                      {name ?? `Institution ${id}`}: No published financial summary for {missingYears.join(", ")}.
-                    </p>
-                  );
-                })}
-                <FinancialPerformanceHistory rows={rows} />
-              </>
-            )}
-          </section>
-          {loadingYears.length === 0 && (
-            <>
-              <section
-                className="financial-history"
-                aria-labelledby="historical-position-heading"
-              >
-                <h2 id="historical-position-heading">Financial Position</h2>
-                <FinancialPositionHistory rows={rows} />
-              </section>
-              <section
-                className="financial-history"
-                aria-labelledby="historical-scale-heading"
-              >
-                <h2 id="historical-scale-heading">Institutional Scale</h2>
-                <InstitutionalScaleHistory rows={rows} />
-              </section>
-            </>
-          )}
-        </>
+        <p role="status">
+          Multi-institution historical charts are coming in the next update.
+        </p>
       )}
       <InstitutionPicker
         ref={pickerRef}
