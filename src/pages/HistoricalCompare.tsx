@@ -9,16 +9,14 @@ import "../styles/historical-compare.css";
 import { Link, useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
 import { useFinancialHistory } from "../hooks/useFinancialHistory";
+import { parseHistoricalUnitids } from "../utils/comparisonParams";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const unitidParam = searchParams.get("unitid") ?? "";
-  const parsedUnitid = Number(unitidParam);
-  const unitid = /^\d+$/.test(unitidParam) &&
-    Number.isSafeInteger(parsedUnitid) && parsedUnitid > 0
-    ? parsedUnitid
-    : null;
+  const unitids = parseHistoricalUnitids(searchParams);
+  // Until multi-institution charts are introduced, render only the first selection.
+  const unitid = unitids[0] ?? null;
 
   const firstYear = Math.min(...SUPPORTED_YEARS);
   const lastYear = Math.max(...SUPPORTED_YEARS);
@@ -57,7 +55,8 @@ function HistoricalCompare() {
   function selectInstitution(id: number) {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
-      next.set("unitid", String(id));
+      next.delete("unitid");
+      next.set("unitids", String(id));
       return next;
     });
   }
@@ -113,6 +112,7 @@ function HistoricalCompare() {
             });
           }} />
       </section>
+      {unitids.length > 1 && <p role="status">Multiple institutions are selected in the URL. For now, charts show only the first institution.</p>}
       {unitid === null ? <p className="historical-empty-note">Select an institution to explore its financial history.</p> : (
         <>
           <section className="financial-history" aria-labelledby="historical-performance-heading">

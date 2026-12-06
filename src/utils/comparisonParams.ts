@@ -11,3 +11,10 @@ export function parseComparisonUnitids(value: string | null): number[] {
   }
   return [...unitids];
 }
+
+// Prefer the multi-institution parameter; legacy links contain one ID only.
+export function parseHistoricalUnitids(params: URLSearchParams): number[] {
+  if (params.has("unitids")) return parseComparisonUnitids(params.get("unitids"));
+  const legacy = params.get("unitid");
+  return legacy !== null && /^\d+$/.test(legacy) ? parseComparisonUnitids(legacy) : [];
+}
