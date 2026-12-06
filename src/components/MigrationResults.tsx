@@ -2,12 +2,17 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import type { buildGradeMigration } from "../utils/buildGradeMigration";
-import { integerFormatter } from "../utils/formatters";
+import { getRevenueCoverageRating } from "../utils/getFinanceColor";
+import { integerFormatter, percentageFormatter } from "../utils/formatters";
 
 type Change = ReturnType<typeof buildGradeMigration>["changes"][number];
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+const gradeColors = Object.fromEntries([120, 105, 95, 80, 79].map(revenue => {
+  const { grade, color } = getRevenueCoverageRating(revenue, 100);
+  return [grade, color];
+}));
 
-function MigrationResults({ changes, from, to }: { changes: Change[]; from: number; to: number }) {
+function MigrationResults({ changes, from, to, outcome, comparableCount }: { changes: Change[]; from: number; to: number; outcome: "improved" | "unchanged" | "declined"; comparableCount: number }) {
   const directory = useUniversityDirectory(to);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"change" | "name">("change");
@@ -22,12 +27,15 @@ function MigrationResults({ changes, from, to }: { changes: Change[]; from: numb
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
   return (
-    <section className="migration-results">
-      <h3>Matching institutions</h3>
+    <section className="migration-results finance-metric-chart financial-history-wide">
+      <header className="migration-summary">
+        <div><h3>Institutions with {outcome === "improved" ? "improving" : outcome === "declined" ? "declining" : "unchanged"} grades</h3><p>{from}–{to}</p></div>
+        <div><strong className="migration-total">{integerFormatter.format(changes.length)}</strong><p>{comparableCount > 0 ? percentageFormatter.format(changes.length / comparableCount * 100) : "0"}% of comparable institutions</p></div>
+      </header>
       {directory.status === "loading" && <p role="status">Loading institution names…</p>}
       {directory.status === "error" && <p role="alert">Institution names could not be loaded. Results are shown by UNITID.</p>}
       <div className="migration-results-controls">
-        <label>Search institutions <input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} /></label>
+        <label>Search institutions <input placeholder="Name or location" type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} /></label>
         <label>Sort by <select value={sort} onChange={event => { setSort(event.target.value === "name" ? "name" : "change"); setPage(0); }}>
           <option value="change">Largest grade change</option><option value="name">Institution name</option>
         </select></label>
@@ -38,7 +46,7 @@ function MigrationResults({ changes, from, to }: { changes: Change[]; from: numb
           {rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(row => (
             <li key={row.unitid}>
               <div><strong>{row.name}</strong>{row.location && <p>{row.location}</p>}</div>
-              <span>{row.from} → {row.to}</span>
+              <span className="migration-grade-transition"><strong style={{ color: gradeColors[row.from] }}>{row.from}</strong><span aria-hidden="true">→</span><span className="migration-sr-only"> to </span><strong style={{ color: gradeColors[row.to] }}>{row.to}</strong></span>
               <div className="migration-results-actions">
                 <Link className="btn" data-variant="secondary" to={`/?unitid=${row.unitid}&year=${to}`}>View profile</Link>
                 <Link className="btn" data-variant="secondary" to={`/history?unitid=${row.unitid}&from=${from}&to=${to}`}>View history</Link>
