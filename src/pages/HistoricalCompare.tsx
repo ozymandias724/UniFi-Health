@@ -10,6 +10,7 @@ import { Link, useSearchParams } from "react-router";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
 import { useFinancialHistory } from "../hooks/useFinancialHistory";
 import { parseHistoricalUnitids } from "../utils/comparisonParams";
+import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
@@ -45,6 +46,10 @@ function HistoricalCompare() {
   const pickerRef = useRef<InstitutionPickerHandle>(null);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
 
+  const availableDirectory = directory.status === "success"
+    ? { ...directory, data: directory.data.filter(({ unitid }) => !unitids.includes(unitid)) }
+    : directory;
+
   function openPicker() {
     pickerRef.current?.open();
   }
@@ -73,13 +78,7 @@ function HistoricalCompare() {
         </nav>
       )}
       <section className="historical-selection" id="historical-overview" aria-label="Historical comparison selection">
-        {unitid === null ? (
-          <button type="button" className="comparison-empty-slot historical-institution-slot" onClick={openPicker}>
-            <Plus size={32} aria-hidden="true" />
-            <strong>Select institution</strong>
-            <span>Search for a university</span>
-          </button>
-        ) : unitids.map((id) => {
+        {unitids.map((id) => {
           const selected = directory.status === "success"
             ? directory.data.find((university) => university.unitid === id)
             : undefined;
@@ -107,6 +106,13 @@ function HistoricalCompare() {
             </div>
           );
         })}
+        {unitids.length < MAX_COMPARISON_SELECTIONS && (
+          <button type="button" className="comparison-empty-slot historical-institution-slot" onClick={openPicker}>
+            <Plus size={32} aria-hidden="true" />
+            <strong>{unitids.length === 0 ? "Select institution" : "Add institution"}</strong>
+            <span>Search for a university</span>
+          </button>
+        )}
         <ReportingPeriodSelector from={startYear} to={endYear}
           onChange={(from, to) => {
             setSearchParams((previous) => {
@@ -117,7 +123,7 @@ function HistoricalCompare() {
             });
           }} />
       </section>
-      {unitids.length > 1 && <p role="status">Multiple institutions are selected in the URL. For now, charts show only the first institution.</p>}
+      {unitids.length > 1 && <p role="status">Multiple institutions are selected. For now, charts show only the first institution.</p>}
       {unitid === null ? <p className="historical-empty-note">Select an institution to explore its financial history.</p> : (
         <>
           <section className="financial-history" aria-labelledby="historical-performance-heading">
@@ -149,9 +155,13 @@ function HistoricalCompare() {
       )}
       <InstitutionPicker
         ref={pickerRef}
-        title="Select institution"
-        directory={directory}
-        onSelect={({ unitid }) => updateSelection([unitid])}
+        title={unitids.length === 0 ? "Select institution" : "Add institution"}
+        directory={availableDirectory}
+        onSelect={({ unitid }) => {
+          if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
+            updateSelection([...unitids, unitid]);
+          }
+        }}
       >
         <p className="historical-picker-note">Search uses the {DEFAULT_YEAR} university directory.</p>
       </InstitutionPicker>
