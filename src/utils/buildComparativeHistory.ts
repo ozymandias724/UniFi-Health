@@ -21,3 +21,14 @@ export function buildComparativeHistory(
     return point;
   });
 }
+
+// Only successfully retrieved years can be classified as missing reports.
+export function getMissingReportingYears(
+  rows: readonly HistoryRow[],
+  loadingYears: readonly number[],
+  failedYears: readonly number[],
+): number[] {
+  const unresolved = new Set([...loadingYears, ...failedYears]);
+  return rows.filter((row) => !row.available && !unresolved.has(row.year))
+    .map((row) => row.year);
+}

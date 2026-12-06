@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildFinancialHistory } from "../src/utils/buildFinancialHistory.ts";
-import { buildComparativeHistory } from "../src/utils/buildComparativeHistory.ts";
+import { buildComparativeHistory, getMissingReportingYears } from "../src/utils/buildComparativeHistory.ts";
 
 const histories = new Map([
   [100, buildFinancialHistory([2022, 2023], { 2022: { rev_total_current: 100, exp_total_current: 80 }, 2023: { rev_total_current: 0 } })],
@@ -26,4 +26,13 @@ test("retains requested years outside available history", () => {
 test("handles empty selections and periods", () => {
   assert.deepEqual(buildComparativeHistory([2022], new Map(), "revenue"), [{ year: 2022 }]);
   assert.deepEqual(buildComparativeHistory([], histories, "revenue"), []);
+});
+
+test("distinguishes missing reports from pending and failed requests", () => {
+  const rows = buildFinancialHistory([2020, 2021, 2022, 2023], { 2023: {} });
+  assert.deepEqual(getMissingReportingYears(rows, [2020], [2021]), [2022]);
+});
+test("missing reports are institution-specific", () => {
+  assert.deepEqual(getMissingReportingYears(histories.get(100)!, [], []), []);
+  assert.deepEqual(getMissingReportingYears(histories.get(200)!, [], []), [2022]);
 });

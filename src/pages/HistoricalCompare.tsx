@@ -47,11 +47,9 @@ function HistoricalCompare() {
       SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear),
     [startYear, endYear],
   );
-  const { histories, loadingYears, failedYears } = useInstitutionFinancialHistories(unitids, years);
+  const { histories, loadingYears, failedYears, missingYearsByInstitution } = useInstitutionFinancialHistories(unitids, years);
   const rows = unitid === null ? [] : histories.get(unitid) ?? [];
-  const missingYears = rows.filter((row) => !row.available &&
-    !loadingYears.includes(row.year) && !failedYears.includes(row.year)
-  ).map((row) => row.year);
+
 
   const pickerRef = useRef<InstitutionPickerHandle>(null);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
@@ -220,12 +218,18 @@ function HistoricalCompare() {
                     Unable to load reporting years: {failedYears.join(", ")}.
                   </p>
                 )}
-                {missingYears.length > 0 && (
-                  <p>
-                    No published financial summary for {missingYears.join(", ")}
-                    .
-                  </p>
-                )}
+                {unitids.map((id) => {
+                  const missingYears = missingYearsByInstitution.get(id) ?? [];
+                  if (missingYears.length === 0) return null;
+                  const name = directory.status === "success"
+                    ? directory.data.find((institution) => institution.unitid === id)?.inst_name
+                    : undefined;
+                  return (
+                    <p key={id}>
+                      {name ?? `Institution ${id}`}: No published financial summary for {missingYears.join(", ")}.
+                    </p>
+                  );
+                })}
                 <FinancialPerformanceHistory rows={rows} />
               </>
             )}

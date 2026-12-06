@@ -1,3 +1,4 @@
+import { getMissingReportingYears } from "../utils/buildComparativeHistory";
 import { useMemo } from "react";
 import { useAnnualData } from "./useAnnualData";
 import { fetchFinanceSummaries } from "../services/universityData";
@@ -39,6 +40,9 @@ export function useInstitutionFinancialHistories(unitids: readonly number[], yea
     return {
       years: requestedYears,
       histories,
+      missingYearsByInstitution: new Map([...histories].map(([id, rows]) =>
+        [id, getMissingReportingYears(rows, loadingYears, failedYears)] as const,
+      )),
       loadingYears,
       failedYears,
     };
@@ -48,10 +52,8 @@ export function useInstitutionFinancialHistories(unitids: readonly number[], yea
 // Preserve the single-institution contract used by the Explorer preview.
 export function useFinancialHistory(unitid: number | null, years: readonly number[]) {
   const unitids = useMemo(() => unitid === null ? [] : [unitid], [unitid]);
-  const { histories, ...status } = useInstitutionFinancialHistories(unitids, years);
+  const { histories, missingYearsByInstitution, ...status } = useInstitutionFinancialHistories(unitids, years);
   const rows = unitid === null ? [] : histories.get(unitid) ?? [];
-  const missingYears = rows.filter((row) => !row.available &&
-    !status.loadingYears.includes(row.year) && !status.failedYears.includes(row.year)
-  ).map((row) => row.year);
+  const missingYears = unitid === null ? [] : missingYearsByInstitution.get(unitid) ?? [];
   return { ...status, rows, missingYears };
 }
