@@ -11,6 +11,9 @@ import { buildSectorSummary } from "../utils/buildSectorSummary";
 import { getRevenueCoverageRating } from "../utils/getFinanceColor";
 import { integerFormatter, percentageFormatter } from "../utils/formatters";
 
+const outcomes = ["improved", "unchanged", "declined"] as const;
+type MigrationOutcome = typeof outcomes[number];
+
 const grades = ["A", "B", "C", "D", "F", "N/A"] as const;
 const gradeColors = [120, 105, 95, 80, 79, null].map((revenue) => getRevenueCoverageRating(revenue, 100).color);
 const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
@@ -20,6 +23,7 @@ const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`
 
 function Trends() {
   const [distributionMode, setDistributionMode] = useState<"percent" | "count">("percent");
+  const [selection, setSelection] = useState<{ period: string; outcome: MigrationOutcome } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const firstYear = Math.min(...SUPPORTED_YEARS);
   const lastYear = Math.max(...SUPPORTED_YEARS);
@@ -51,8 +55,11 @@ function Trends() {
       unchanged: percent(migration?.unchanged.length ?? 0),
       declined: percent(migration?.declined.length ?? 0),
       graded: migration?.gradedCount ?? null,
+      migration,
     };
   }), [results, years]);
+  const selectedRow = migrationRows.find(row => row.period === selection?.period);
+  const selectedMigration = selectedRow?.migration;
   const loadedCount = rows.filter((row) => row.status === "success").length;
   const failedYears = rows.filter((row) => row.status === "error").map((row) => row.year);
   const percentMode = distributionMode === "percent";
@@ -82,6 +89,7 @@ function Trends() {
         <p>Explore how the financial landscape of higher education has changed over time.</p>
       </header>
       <ReportingPeriodSelector from={startYear} to={endYear} onChange={(from, to) => {
+        setSelection(null);
         setSearchParams((previous) => {
           const next = new URLSearchParams(previous);
           next.set("from", String(from));
@@ -150,11 +158,45 @@ function Trends() {
                 <YAxis type="category" dataKey="period" tick={axisTick} width={80} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? formatPercent(value) : "N/A"} />
                 <Legend itemSorter={(item) => ["improved", "unchanged", "declined"].findIndex(key => key === item.dataKey)} />
-                <Bar dataKey="improved" name="Improved" stackId="migration" fill={gradeColors[0]} isAnimationActive={false} />
-                <Bar dataKey="unchanged" name="Unchanged" stackId="migration" fill={gradeColors[5]} isAnimationActive={false} />
-                <Bar dataKey="declined" name="Declined" stackId="migration" fill={gradeColors[4]} isAnimationActive={false} />
+                {outcomes.map((outcome, index) => (
+                  <Bar key={outcome} dataKey={outcome} name={outcome[0].toUpperCase() + outcome.slice(1)}
+                    stackId="migration" fill={gradeColors[[0, 5, 4][index]]} isAnimationActive={false}
+                    cursor="pointer" onClick={(_entry, rowIndex) => {
+                      const row = migrationRows[rowIndex];
+                      if (row?.migration?.gradedCount && row.migration[outcome].length > 0) {
+                        setSelection({ period: row.period, outcome });
+                      }
+                    }} />
+                ))}
               </BarChart>
             </ResponsiveContainer>
+            <p>Select a chart segment to inspect its reporting period and outcome.</p>
+            <div className="financial-history-preview-header">
+              <label>Reporting period: {" "}
+                <select value={selectedRow?.period ?? ""} onChange={event => {
+                  const period = event.target.value;
+                  setSelection(period ? { period, outcome: selection?.outcome ?? "declined" } : null);
+                }}>
+                  <option value="">Select a period</option>
+                  {migrationRows.filter(row => row.migration?.gradedCount).map(row => <option key={row.period} value={row.period}>{row.period}</option>)}
+                </select>
+              </label>
+              <label>Outcome: {" "}
+                <select disabled={!selectedRow} value={selection?.outcome ?? "declined"} onChange={event => {
+                  const outcome = outcomes.find(value => value === event.target.value);
+                  if (selectedRow && outcome) setSelection({ period: selectedRow.period, outcome });
+                }}>
+                  {outcomes.map(outcome => <option key={outcome} value={outcome}>{outcome[0].toUpperCase() + outcome.slice(1)}</option>)}
+                </select>
+              </label>
+              {selection && <button type="button" onClick={() => setSelection(null)}>Clear selection</button>}
+            </div>
+            {selection && selectedRow && selectedMigration && selectedMigration.gradedCount > 0 && (
+              <div role="status">
+                <h3>{selectedRow.period}: {selection.outcome}</h3>
+                <p>{integerFormatter.format(selectedMigration[selection.outcome].length)} of {integerFormatter.format(selectedMigration.gradedCount)} comparable institutions ({formatPercent(selectedMigration[selection.outcome].length / selectedMigration.gradedCount * 100)}).</p>
+              </div>
+            )}
             <p>Only institutions with valid grades in both reporting years are included. Missing reporting periods are left blank.</p>
           </section>
         </div>
