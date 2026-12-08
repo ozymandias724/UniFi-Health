@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { buildSectorSummary } from "../../utils/buildSectorSummary";
 import { getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES as grades } from "../../utils/getFinanceColor";
@@ -51,12 +52,20 @@ function SectorTrends({ rows }: { rows: SectorRow[] }) {
             <section className="finance-metric-chart financial-history-wide">
               <div className="financial-history-preview-header">
                 <h3>Revenue Coverage Grade Distribution</h3>
-                <label>Display: {" "}
-                  <select value={distributionMode} onChange={(event) => setDistributionMode(event.target.value === "count" ? "count" : "percent")}>
-                    <option value="percent">Percentage</option>
-                    <option value="count">Institution count</option>
-                  </select>
-                </label>
+                <ToggleGroup.Root
+                  type="single"
+                  className="segmented-control"
+                  aria-label="Grade distribution display mode"
+                  value={distributionMode}
+                  onValueChange={(value) => {
+                    if (value === "percent" || value === "count") {
+                      setDistributionMode(value);
+                    }
+                  }}
+                >
+                  <ToggleGroup.Item value="percent">Percentage</ToggleGroup.Item>
+                  <ToggleGroup.Item value="count">Institution count</ToggleGroup.Item>
+                </ToggleGroup.Root>
               </div>
               <ResponsiveContainer width="100%" height={320}>
                 <BarChart data={chartData} margin={chartMargin}>
