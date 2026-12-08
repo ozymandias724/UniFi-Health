@@ -22,13 +22,7 @@ interface ComparativeHistoryProps {
   missingYearsByInstitution: ReadonlyMap<number, number[]>;
 }
 
-const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
 const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
-const tooltipStyle = {
-  background: "var(--bg-surface)",
-  borderColor: "var(--border-default)",
-  color: "var(--text-primary)",
-};
 interface Metric {
   key: HistoricalMetric;
   title: string;
@@ -102,10 +96,10 @@ function ComparativeHistory({ years, histories, institutions, loadingYears, fail
                         {hasData ? (
                           <ResponsiveContainer width="100%" height={260}>
                             <LineChart data={data} margin={chartMargin}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                              <XAxis dataKey="year" tick={axisTick} />
-                              <YAxis tick={axisTick} width={68} tickFormatter={tickFormatter} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(isRatio ? 100 : 0, max)]} />
-                              <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (isRatio || isEnrollment ? tickFormatter(value) : currencyFormatter.format(value)) : "N/A"} />
+                              <CartesianGrid />
+                              <XAxis dataKey="year" fontSize={13} />
+                              <YAxis fontSize={13} width={68} tickFormatter={tickFormatter} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(isRatio ? 100 : 0, max)]} />
+                              <Tooltip formatter={(value: unknown) => typeof value === "number" ? (isRatio || isEnrollment ? tickFormatter(value) : currencyFormatter.format(value)) : "N/A"} />
                               <Legend itemSorter={(item) => institutions.findIndex(({ id }) => String(id) === String(item.dataKey))} />
                               {(key === "balance" || key === "netAssets") && <ReferenceLine y={0} stroke="var(--text-secondary)" />}
                               {isRatio && <ReferenceLine y={100} stroke="var(--text-secondary)" strokeDasharray="4 4" />}

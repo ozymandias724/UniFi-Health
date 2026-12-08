@@ -9,7 +9,7 @@
 .finance-chart-scroll { overflow-x: auto; min-width: 0; }
 .finance-chart-plot { min-width: 0; }
 /* Shared SVG typography for Explorer, History and Compare. */
-:is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-value { fill: var(--text-primary); font-size: 13px; }
+:is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick text { fill: var(--text-primary); font-size: 13px; }
 :is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .65; stroke-dasharray: 3 3; }
 :is(.finance-metric-chart, .category-chart) .recharts-legend-item-text { font-size: .8125rem; }
 .finance-metric-chart .recharts-cartesian-axis-line,
@@ -19,6 +19,13 @@
 /* Bar tooltip cursors are filled shapes; leave line-chart cursors alone. */
 :is(.finance-metric-chart, .category-chart) :is(rect, .recharts-rectangle).recharts-tooltip-cursor {
   fill: var(--chart-hover-fill, rgba(128, 128, 128, 0.08));
+  stroke: none;
+}
+
+/* Keep keyboard focus visible without outlining pointer-focused charts. */
+:is(.finance-metric-chart, .category-chart) .recharts-surface:focus:not(:focus-visible),
+:is(.finance-metric-chart, .category-chart) .recharts-wrapper:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Recharts supplies inline tooltip styles, so theme overrides need !important. */
@@ -53,5 +60,5 @@
 
 @media (max-width: 600px) {
   .finance-metric-chart { padding: .75rem; }
-  :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-value { font-size: 11px; }
+  :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick text { font-size: 11px; }
 }

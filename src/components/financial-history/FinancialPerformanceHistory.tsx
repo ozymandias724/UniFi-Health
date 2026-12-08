@@ -25,13 +25,7 @@ const moneyTooltip = (value: unknown) =>
   typeof value === "number" ? currencyFormatter.format(value) : "N/A";
 const percentTooltip = (value: unknown) =>
   typeof value === "number" ? percentTick(value) : "N/A";
-const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
 const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
-const tooltipStyle = {
-  background: "var(--bg-surface)",
-  borderColor: "var(--border-default)",
-  color: "var(--text-primary)",
-};
 
 function FinancialPerformanceHistory({
   rows,
@@ -54,13 +48,10 @@ function FinancialPerformanceHistory({
             <h3>Revenue vs. Expenses</h3>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={rows} margin={chartMargin}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--border-default)"
-                />
-                <XAxis dataKey="year" tick={axisTick} />
+                <CartesianGrid />
+                <XAxis dataKey="year" fontSize={13} />
                 <YAxis
-                  tick={axisTick}
+                  fontSize={13}
                   width={68}
                   tickFormatter={moneyTick}
                   domain={[
@@ -68,7 +59,7 @@ function FinancialPerformanceHistory({
                     (max: number) => Math.max(0, max),
                   ]}
                 />
-                <Tooltip formatter={moneyTooltip} contentStyle={tooltipStyle} />
+                <Tooltip formatter={moneyTooltip} />
                 <Legend />
                 {/* Never connect across missing years or smooth reported values. */}
                 <Line
@@ -97,13 +88,10 @@ function FinancialPerformanceHistory({
             {hasBalance ? (
               <ResponsiveContainer width="100%" height={230}>
                 <BarChart data={rows} margin={chartMargin}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="var(--border-default)"
-                  />
-                  <XAxis dataKey="year" tick={axisTick} />
+                  <CartesianGrid />
+                  <XAxis dataKey="year" fontSize={13} />
                   <YAxis
-                    tick={axisTick}
+                    fontSize={13}
                     width={68}
                     tickFormatter={moneyTick}
                     domain={[
@@ -113,7 +101,6 @@ function FinancialPerformanceHistory({
                   />
                   <Tooltip
                     formatter={moneyTooltip}
-                    contentStyle={tooltipStyle}
                   />
                   <ReferenceLine y={0} stroke="var(--text-secondary)" />
                   <Bar
@@ -148,20 +135,16 @@ function FinancialPerformanceHistory({
             {hasRatio ? (
               <ResponsiveContainer width="100%" height={230}>
                 <LineChart data={rows} margin={chartMargin}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="var(--border-default)"
-                  />
-                  <XAxis dataKey="year" tick={axisTick} />
+                  <CartesianGrid />
+                  <XAxis dataKey="year" fontSize={13} />
                   <YAxis
-                    tick={axisTick}
+                    fontSize={13}
                     width={52}
                     tickFormatter={percentTick}
                     domain={[0, (max: number) => Math.max(100, max)]}
                   />
                   <Tooltip
                     formatter={percentTooltip}
-                    contentStyle={tooltipStyle}
                   />
                   <ReferenceLine
                     y={100}
