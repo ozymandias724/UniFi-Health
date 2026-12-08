@@ -10,11 +10,29 @@
 .finance-chart-plot { min-width: 0; }
 /* Shared SVG typography for Explorer, History and Compare. */
 :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-value { fill: var(--text-primary); font-size: 13px; }
-:is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .65; }
+:is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .65; stroke-dasharray: 3 3; }
 :is(.finance-metric-chart, .category-chart) .recharts-legend-item-text { font-size: .8125rem; }
 .finance-metric-chart .recharts-cartesian-axis-line,
 .finance-metric-chart .recharts-cartesian-axis-tick-line { stroke: var(--border-default); }
 .finance-metric-chart .recharts-legend-item-text { color: var(--text-primary) !important; }
+
+/* Bar tooltip cursors are filled shapes; leave line-chart cursors alone. */
+:is(.finance-metric-chart, .category-chart) :is(rect, .recharts-rectangle).recharts-tooltip-cursor {
+  fill: var(--chart-hover-fill, rgba(128, 128, 128, 0.08));
+}
+
+/* Recharts supplies inline tooltip styles, so theme overrides need !important. */
+.recharts-default-tooltip {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.recharts-default-tooltip .recharts-tooltip-item {
+  color: var(--text-primary) !important;
+}
 
 /* Select the presentation by chart width, not viewport width. */
 .finance-chart-responsive { container-type: inline-size; min-width: 0; }

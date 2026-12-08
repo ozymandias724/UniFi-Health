@@ -17,9 +17,7 @@ type MigrationRow = {
   migration: ReturnType<typeof buildGradeMigration> | null;
 };
 
-const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
 const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
-const tooltipStyle = { background: "var(--bg-surface)", borderColor: "var(--border-default)", color: "var(--text-primary)" };
 const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`;
 
 function GradeMigration({ migrationRows, selection, selectedRow, setSelection }: {
@@ -37,10 +35,10 @@ function GradeMigration({ migrationRows, selection, selectedRow, setSelection }:
             <h3>Revenue Coverage Grade Migration</h3>
             <ResponsiveContainer width="100%" height={Math.max(180, migrationRows.length * 34 + 74)}>
               <BarChart data={migrationRows} layout="vertical" margin={chartMargin}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={axisTick} tickFormatter={formatPercent} />
-                <YAxis type="category" dataKey="period" tick={axisTick} width={80} />
-                <Tooltip cursor={{ fill: "rgba(255, 255, 255, 0.04)" }} contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? formatPercent(value) : "N/A"} />
+                <CartesianGrid />
+                <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} fontSize={13} tickFormatter={formatPercent} />
+                <YAxis type="category" dataKey="period" fontSize={13} width={80} />
+                <Tooltip formatter={(value: unknown) => typeof value === "number" ? formatPercent(value) : "N/A"} />
                 <Legend itemSorter={(item) => ["improved", "unchanged", "declined"].findIndex(key => key === item.dataKey)} />
                 {outcomes.map((outcome, index) => (
                   <Bar key={outcome} dataKey={outcome} name={outcome[0].toUpperCase() + outcome.slice(1)}

@@ -65,18 +65,6 @@
 /* Recharts renders SVG labels and grid lines rather than normal text elements. */
 /* Chart typography is shared in finance-charts.css. */
 
-/* Recharts supplies inline tooltip styles, so theme overrides need !important. */
-.recharts-default-tooltip {
-  background-color: var(--bg-surface) !important;
-  border: 1px solid var(--border-default) !important;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-elevation-1);
-}
-
-.recharts-default-tooltip .recharts-tooltip-item {
-  color: var(--text-primary) !important;
-}
-
 /* Group profile cards under a consistent section heading. */
 .financial-breakdown-group {
   display: grid;

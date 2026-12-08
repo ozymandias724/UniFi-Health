@@ -11,9 +11,7 @@ type SectorRow = {
   summary: ReturnType<typeof buildSectorSummary> | null;
 };
 
-const axisTick = { fontSize: 13, fill: "var(--text-primary)" };
 const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
-const tooltipStyle = { background: "var(--bg-surface)", borderColor: "var(--border-default)", color: "var(--text-primary)" };
 const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`;
 
 function SectorTrends({ rows }: { rows: SectorRow[] }) {
@@ -69,10 +67,10 @@ function SectorTrends({ rows }: { rows: SectorRow[] }) {
               </div>
               <ResponsiveContainer width="100%" height={320}>
                 <BarChart data={chartData} margin={chartMargin}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                  <XAxis dataKey="year" tick={axisTick} />
-                  <YAxis tick={axisTick} width={60} domain={percentMode ? [0, 100] : [0, populationMax]} ticks={percentMode ? [0, 25, 50, 75, 100] : undefined} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (percentMode ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
+                  <CartesianGrid />
+                  <XAxis dataKey="year" fontSize={13} />
+                  <YAxis fontSize={13} width={60} domain={percentMode ? [0, 100] : [0, populationMax]} ticks={percentMode ? [0, 25, 50, 75, 100] : undefined} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
+                  <Tooltip formatter={(value: unknown) => typeof value === "number" ? (percentMode ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
                   <Legend itemSorter={(item) => grades.findIndex((grade) => grade === item.dataKey)} />
                   {grades.map((grade) => <Bar key={grade} dataKey={grade} stackId="grades" fill={getRevenueCoverageGradeColor(grade)} isAnimationActive={false} />)}
                 </BarChart>
@@ -84,10 +82,10 @@ function SectorTrends({ rows }: { rows: SectorRow[] }) {
                 <h3>{title}</h3>
                 <ResponsiveContainer width="100%" height={260}>
                   <LineChart data={chartData} margin={chartMargin}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                    <XAxis dataKey="year" tick={axisTick} />
-                    <YAxis tick={axisTick} width={60} tickFormatter={percent ? formatPercent : integerFormatter.format} domain={key === "medianRatio" ? [medianMin, medianMax] : [0, percent ? 100 : populationMax]} ticks={key === "deficitPercent" ? [0, 25, 50, 75, 100] : key === "institutions" ? [0, populationMax / 5, populationMax * 2 / 5, populationMax * 3 / 5, populationMax * 4 / 5, populationMax] : undefined} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(value: unknown) => typeof value === "number" ? (percent ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
+                    <CartesianGrid />
+                    <XAxis dataKey="year" fontSize={13} />
+                    <YAxis fontSize={13} width={60} tickFormatter={percent ? formatPercent : integerFormatter.format} domain={key === "medianRatio" ? [medianMin, medianMax] : [0, percent ? 100 : populationMax]} ticks={key === "deficitPercent" ? [0, 25, 50, 75, 100] : key === "institutions" ? [0, populationMax / 5, populationMax * 2 / 5, populationMax * 3 / 5, populationMax * 4 / 5, populationMax] : undefined} />
+                    <Tooltip formatter={(value: unknown) => typeof value === "number" ? (percent ? formatPercent(value) : integerFormatter.format(value)) : "N/A"} />
                     {key === "medianRatio" && <ReferenceLine y={100} stroke="var(--text-secondary)" strokeDasharray="4 4" />}
                     <Line dataKey={key} name={title} type="linear" stroke="#94bdf8" strokeWidth={2} connectNulls={false} isAnimationActive={false} />
                   </LineChart>
