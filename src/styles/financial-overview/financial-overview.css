@@ -62,9 +62,6 @@
   margin-block-end: var(--space-lg);
 }
 
-/* Recharts renders SVG labels and grid lines rather than normal text elements. */
-/* Chart typography is shared in finance-charts.css. */
-
 /* Group profile cards under a consistent section heading. */
 .financial-breakdown-group {
   display: grid;

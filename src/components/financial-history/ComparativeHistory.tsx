@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid,
   Legend,
@@ -22,7 +23,6 @@ interface ComparativeHistoryProps {
   missingYearsByInstitution: ReadonlyMap<number, number[]>;
 }
 
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 interface Metric {
   key: HistoricalMetric;
   title: string;
@@ -95,7 +95,7 @@ function ComparativeHistory({ years, histories, institutions, loadingYears, fail
                         <h3>{title}</h3>
                         {hasData ? (
                           <ResponsiveContainer width="100%" height={260}>
-                            <LineChart data={data} margin={chartMargin}>
+                            <LineChart data={data} margin={STANDARD_CHART_MARGIN}>
                               <CartesianGrid />
                               <XAxis dataKey="year" fontSize={13} />
                               <YAxis fontSize={13} width={68} tickFormatter={tickFormatter} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(isRatio ? 100 : 0, max)]} />

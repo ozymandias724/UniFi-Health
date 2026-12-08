@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import { useState } from "react";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -11,7 +12,6 @@ type SectorRow = {
   summary: ReturnType<typeof buildSectorSummary> | null;
 };
 
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`;
 
 function SectorTrends({ rows }: { rows: SectorRow[] }) {
@@ -66,7 +66,7 @@ function SectorTrends({ rows }: { rows: SectorRow[] }) {
                 </ToggleGroup.Root>
               </div>
               <ResponsiveContainer width="100%" height={320}>
-                <BarChart data={chartData} margin={chartMargin}>
+                <BarChart data={chartData} margin={STANDARD_CHART_MARGIN}>
                   <CartesianGrid />
                   <XAxis dataKey="year" fontSize={13} />
                   <YAxis fontSize={13} width={60} domain={percentMode ? [0, 100] : [0, populationMax]} ticks={percentMode ? [0, 25, 50, 75, 100] : undefined} tickFormatter={percentMode ? formatPercent : integerFormatter.format} />
@@ -81,7 +81,7 @@ function SectorTrends({ rows }: { rows: SectorRow[] }) {
               <section key={key} className={`finance-metric-chart${percent ? "" : " financial-history-wide"}`}>
                 <h3>{title}</h3>
                 <ResponsiveContainer width="100%" height={260}>
-                  <LineChart data={chartData} margin={chartMargin}>
+                  <LineChart data={chartData} margin={STANDARD_CHART_MARGIN}>
                     <CartesianGrid />
                     <XAxis dataKey="year" fontSize={13} />
                     <YAxis fontSize={13} width={60} tickFormatter={percent ? formatPercent : integerFormatter.format} domain={key === "medianRatio" ? [medianMin, medianMax] : [0, percent ? 100 : populationMax]} ticks={key === "deficitPercent" ? [0, 25, 50, 75, 100] : key === "institutions" ? [0, populationMax / 5, populationMax * 2 / 5, populationMax * 3 / 5, populationMax * 4 / 5, populationMax] : undefined} />

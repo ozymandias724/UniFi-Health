@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -8,7 +9,6 @@ const moneyTick = (value: number) => compactCurrencyFormatter.format(value);
 const moneyTooltip = (value: unknown) => typeof value === "number" ? currencyFormatter.format(value) : "N/A";
 const integerTick = (value: number) => integerFormatter.format(value);
 const integerTooltip = (value: unknown) => typeof value === "number" ? integerTick(value) : "N/A";
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 
 function InstitutionalScaleHistory({ rows }: { rows: ReturnType<typeof buildFinancialHistory> }) {
   return (
@@ -18,7 +18,7 @@ function InstitutionalScaleHistory({ rows }: { rows: ReturnType<typeof buildFina
         <p>Reported full-time equivalent enrollment.</p>
         {rows.some((row) => row.fte !== null) ? (
           <ResponsiveContainer width="100%" height={230}>
-            <LineChart data={rows} margin={chartMargin}>
+            <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
               <YAxis fontSize={13} width={68} tickFormatter={integerTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
@@ -33,7 +33,7 @@ function InstitutionalScaleHistory({ rows }: { rows: ReturnType<typeof buildFina
         <p>Institution-wide reported totals divided by reported FTE enrollment, not student-derived revenue.</p>
         {rows.some((row) => row.revenuePerFte !== null || row.expensesPerFte !== null) ? (
           <ResponsiveContainer width="100%" height={230}>
-            <LineChart data={rows} margin={chartMargin}>
+            <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
               <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />

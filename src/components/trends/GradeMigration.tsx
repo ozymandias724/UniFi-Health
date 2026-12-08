@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import { Bar, BarChart, Cell, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { buildGradeMigration } from "../../utils/buildGradeMigration";
 import { getRevenueCoverageGradeColor } from "../../utils/getFinanceColor";
@@ -17,7 +18,6 @@ type MigrationRow = {
   migration: ReturnType<typeof buildGradeMigration> | null;
 };
 
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 const formatPercent = (value: number) => `${percentageFormatter.format(value)}%`;
 
 function GradeMigration({ migrationRows, selection, selectedRow, setSelection }: {
@@ -34,7 +34,7 @@ function GradeMigration({ migrationRows, selection, selectedRow, setSelection }:
           <section className="finance-metric-chart financial-history-wide">
             <h3>Revenue Coverage Grade Migration</h3>
             <ResponsiveContainer width="100%" height={Math.max(180, migrationRows.length * 34 + 74)}>
-              <BarChart data={migrationRows} layout="vertical" margin={chartMargin}>
+              <BarChart data={migrationRows} layout="vertical" margin={STANDARD_CHART_MARGIN}>
                 <CartesianGrid />
                 <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} fontSize={13} tickFormatter={formatPercent} />
                 <YAxis type="category" dataKey="period" fontSize={13} width={80} />

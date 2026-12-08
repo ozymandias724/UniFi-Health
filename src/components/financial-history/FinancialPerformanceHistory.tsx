@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   Bar,
   BarChart,
@@ -25,7 +26,6 @@ const moneyTooltip = (value: unknown) =>
   typeof value === "number" ? currencyFormatter.format(value) : "N/A";
 const percentTooltip = (value: unknown) =>
   typeof value === "number" ? percentTick(value) : "N/A";
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 
 function FinancialPerformanceHistory({
   rows,
@@ -47,7 +47,7 @@ function FinancialPerformanceHistory({
           <section className="finance-metric-chart financial-history-wide">
             <h3>Revenue vs. Expenses</h3>
             <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={rows} margin={chartMargin}>
+              <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
                 <CartesianGrid />
                 <XAxis dataKey="year" fontSize={13} />
                 <YAxis
@@ -87,7 +87,7 @@ function FinancialPerformanceHistory({
             <h3>Revenue Above or Below Expenses</h3>
             {hasBalance ? (
               <ResponsiveContainer width="100%" height={230}>
-                <BarChart data={rows} margin={chartMargin}>
+                <BarChart data={rows} margin={STANDARD_CHART_MARGIN}>
                   <CartesianGrid />
                   <XAxis dataKey="year" fontSize={13} />
                   <YAxis
@@ -134,7 +134,7 @@ function FinancialPerformanceHistory({
             <h3>Expense-to-Revenue Ratio</h3>
             {hasRatio ? (
               <ResponsiveContainer width="100%" height={230}>
-                <LineChart data={rows} margin={chartMargin}>
+                <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
                   <CartesianGrid />
                   <XAxis dataKey="year" fontSize={13} />
                   <YAxis

@@ -1,3 +1,4 @@
+import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -8,7 +9,6 @@ const moneyTick = (value: number) => compactCurrencyFormatter.format(value);
 const moneyTooltip = (value: unknown) => typeof value === "number" ? currencyFormatter.format(value) : "N/A";
 const percentTick = (value: number) => `${percentageFormatter.format(value)}%`;
 const percentTooltip = (value: unknown) => typeof value === "number" ? percentTick(value) : "N/A";
-const chartMargin = { top: 12, right: 16, bottom: 8, left: 0 };
 
 function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinancialHistory> }) {
   return (
@@ -17,7 +17,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
         <h3>Assets vs. Liabilities</h3>
         {rows.some((row) => row.assets !== null || row.liabilities !== null) ? (
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={rows} margin={chartMargin}>
+            <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
               <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
@@ -34,7 +34,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
         <p>Calculated as reported assets minus liabilities; not necessarily the reported equity field.</p>
         {rows.some((row) => row.netAssets !== null) ? (
           <ResponsiveContainer width="100%" height={230}>
-            <LineChart data={rows} margin={chartMargin}>
+            <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
               <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
@@ -50,7 +50,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
         <p>Reported liabilities as a percentage of assets. Dashed line: 100%.</p>
         {rows.some((row) => row.liabilitiesAssetsRatio !== null) ? (
           <ResponsiveContainer width="100%" height={230}>
-            <LineChart data={rows} margin={chartMargin}>
+            <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
               <YAxis fontSize={13} width={52} tickFormatter={percentTick} domain={[0, (max: number) => Math.max(100, max)]} />
