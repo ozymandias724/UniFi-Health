@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: var(--space-sm);
 }
-/* Match the rail inset to align labels with the native thumb centers. */
+/* Align labels with the thumb centers. */
 .reporting-period-years {
   position: relative;
   margin-inline: 12px;
@@ -41,51 +41,38 @@
 .reporting-period-year[data-selected="true"] { opacity: 1; color: inherit; }
 .reporting-period-year[data-endpoint="true"] { font-weight: 700; }
 
-.reporting-period-track { position: relative; height: 32px; }
+.reporting-period-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  touch-action: none;
+  user-select: none;
+}
 .reporting-period-rail {
-  position: absolute;
-  inset-inline: 12px;
-  top: 50%;
+  position: relative;
+  flex: 1;
   height: 5px;
-  transform: translateY(-50%);
   background: var(--border-default);
   border-radius: 4px;
-  pointer-events: none;
 }
-.reporting-period-fill { position: absolute; height: 100%; background: var(--accent-primary, #86a6c8); border-radius: inherit; }
-.reporting-period-track input {
+.reporting-period-fill {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  background: transparent;
-  pointer-events: none;
-  touch-action: none;
+  height: 100%;
+  background: var(--accent-primary, #86a6c8);
+  border-radius: inherit;
 }
-.reporting-period-track input::-webkit-slider-runnable-track { background: transparent; }
-.reporting-period-track input::-moz-range-track { background: transparent; }
-.reporting-period-track input::-webkit-slider-thumb {
-  appearance: none;
+.reporting-period-thumb {
+  display: block;
   box-sizing: border-box;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   border: 2px solid var(--bg-surface);
   background: var(--accent-primary, #86a6c8);
-  pointer-events: auto;
   cursor: grab;
 }
-.reporting-period-track input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid var(--bg-surface);
-  background: var(--accent-primary, #86a6c8);
-  pointer-events: auto;
-  cursor: grab;
+.reporting-period-thumb:focus-visible {
+  outline: 2px solid var(--accent-primary, #86a6c8);
+  outline-offset: 3px;
 }
-.reporting-period-track input:focus-visible { outline: 2px solid var(--accent-primary, #86a6c8); outline-offset: 3px; border-radius: 4px; }
