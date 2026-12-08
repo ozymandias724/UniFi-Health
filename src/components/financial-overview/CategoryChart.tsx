@@ -72,12 +72,12 @@ function CategoryChart({
               layout="vertical"
               margin={{ top: 10, right: 30, bottom: 10, left: 10 }}
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <CartesianGrid horizontal={false} />
 
               <XAxis
                 type="number"
                 domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]}
-                tick={{ fontSize: 13, fill: "var(--text-primary)" }}
+                tick={{ fontSize: 13 }}
                 tickFormatter={(value: number) =>
                   compactCurrencyFormatter.format(value)
                 }
@@ -87,11 +87,10 @@ function CategoryChart({
                 type="category"
                 dataKey="name"
                 width={240}
-                tick={{ fontSize: 13, fill: "var(--text-primary)" }}
+                tick={{ fontSize: 13 }}
               />
 
               <Tooltip
-                cursor={{ fill: "var(--bg-subtle)" }}
                 formatter={(value) =>
                   typeof value === "number"
                     ? currencyFormatter.format(value)
