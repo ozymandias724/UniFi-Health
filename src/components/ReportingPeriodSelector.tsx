@@ -15,13 +15,25 @@ const lastIndex = SUPPORTED_YEARS.length - 1;
 function ReportingPeriodSelector({ from, to, onChange }: ReportingPeriodSelectorProps) {
   const committed: Period = [SUPPORTED_YEARS.findIndex((year) => year === from), SUPPORTED_YEARS.findIndex((year) => year === to)];
   const [preview, setPreview] = useState<Period | null>(null);
+  const [previousPeriod, setPreviousPeriod] = useState({ from, to });
+
+  // Keep the preview until navigation supplies a new committed period.
+  // External URL changes (including Back/Forward) also discard the preview.
+  if (previousPeriod.from !== from || previousPeriod.to !== to) {
+    setPreviousPeriod({ from, to });
+    setPreview(null);
+  }
+
   const displayed = preview ?? committed;
 
   function commit(period: number[]) {
-    setPreview(null);
-    if (period[0] !== committed[0] || period[1] !== committed[1]) {
-      onChange(SUPPORTED_YEARS[period[0]], SUPPORTED_YEARS[period[1]]);
+    if (period[0] === committed[0] && period[1] === committed[1]) {
+      setPreview(null);
+      return;
     }
+
+    setPreview([period[0], period[1]]);
+    onChange(SUPPORTED_YEARS[period[0]], SUPPORTED_YEARS[period[1]]);
   }
 
   return (
