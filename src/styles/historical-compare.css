@@ -46,13 +46,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+  align-items: center;
 }
 
 .historical-institution-selection + .historical-institution-selection {
   border-top: 1px solid var(--border-default);
-}
-.historical-institution-actions {
-  align-items: center;
 }
 
 .historical-institution-identity {
@@ -64,4 +62,10 @@
 .historical-institution-color {
   flex: 0 0 4px;
   border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .historical-institution-selection { gap: var(--space-sm); padding: .75rem; }
+  .historical-institution-identity { flex: 1 1 100%; }
+  .historical-institution-actions { width: 100%; }
 }

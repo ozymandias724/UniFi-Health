@@ -76,3 +76,17 @@
   outline: 2px solid var(--accent-primary, #86a6c8);
   outline-offset: 3px;
 }
+
+/* Keep all tick marks but avoid overlapping year labels on narrow screens. */
+@media (max-width: 36rem) {
+  .reporting-period-year:not(:first-child):not(:last-child):not([data-endpoint="true"]) {
+    font-size: 0;
+  }
+  .reporting-period-year {
+    font-size: .75rem;
+  }
+  /* Adjacent selected years remain visible in the heading. */
+  .reporting-period-year[data-endpoint="true"]:not(:first-child):not(:last-child) {
+    font-size: 0;
+  }
+}

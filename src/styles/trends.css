@@ -1,6 +1,4 @@
 .trends > .reporting-period-selector { margin-block: var(--space-lg); }
-.trends .financial-history-preview-header { flex-wrap: wrap; }
-.trends .finance-metric-chart { min-width: 0; }
 .trends :is(select, input[type="search"]) {
   font: inherit; color: var(--text-primary); background: var(--bg-surface);
   border: 1px solid var(--border-default); border-radius: var(--radius-md);
@@ -23,14 +21,18 @@
   .migration-results-actions { grid-column: 1 / -1; }
   .migration-results-actions .btn { flex: 1; }
   .migration-selection-controls label, .migration-results-controls label { width: 100%; justify-content: space-between; }
-  .migration-results-controls input { flex: 1; }
+  .migration-results-controls input { flex: 1 1 10rem; }
+  .migration-selection-controls select { flex: 1 1 10rem; }
+  .migration-results-actions { width: 100%; }
+  .migration-results-actions .btn { white-space: normal; text-align: center; }
 }
 
 /* Segmented display controls share the application's light/dark tokens. */
 .segmented-control {
   display: inline-flex;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
   background: var(--bg-page);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -38,12 +40,13 @@
 }
 
 .segmented-control > button {
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
   font: inherit;
   font-size: 0.875rem;
   line-height: 1.3;
   min-height: 2.25rem;
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
   color: var(--text-secondary);
   background: transparent;
   border: 1px solid transparent;
@@ -60,11 +63,16 @@
   color: var(--text-primary);
   background: var(--bg-subtle);
   border-color: var(--border-default);
-  font-weight: 600;
 }
 
 @media (max-width: 640px) {
   .trends .segmented-control {
     width: 100%;
+  }
+  .segmented-control > button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    min-height: 2.75rem;
   }
 }

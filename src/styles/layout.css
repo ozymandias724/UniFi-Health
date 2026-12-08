@@ -85,3 +85,9 @@
 @media (max-width: 30rem) {
   .explorer-features { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 600px) {
+  .main { padding-block: var(--space-lg); }
+  .explorer-controls .university-search { flex-basis: 100%; }
+  .explorer-controls .year-selector { margin-inline: auto; }
+}

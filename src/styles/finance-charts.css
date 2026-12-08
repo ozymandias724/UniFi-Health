@@ -32,3 +32,8 @@
   .finance-chart-scroll { display: none; }
   .finance-chart-compact { display: grid; gap: var(--space-xs); }
 }
+
+@media (max-width: 600px) {
+  .finance-metric-chart { padding: .75rem; }
+  :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-value { font-size: 11px; }
+}
