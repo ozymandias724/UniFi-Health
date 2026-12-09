@@ -1,0 +1,59 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { Drawer } from "vaul";
+import { useRef, type ReactNode, type ReactElement } from "react";
+import { useCompactDialog } from "../hooks/useMediaQuery";
+import "../styles/responsive-dialog.css";
+
+interface ResponsiveDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  trigger: ReactElement;
+  children: ReactNode;
+}
+
+export default function ResponsiveDialog({ open, onOpenChange, title, trigger, children }: ResponsiveDialogProps) {
+  const compact = useCompactDialog();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const headingClass = "responsive-dialog-heading";
+  const closeButton = <button type="button" className="btn" data-variant="ghost" data-size="sm">Close</button>;
+
+  if (compact) {
+    return (
+      <Drawer.Root open={open} onOpenChange={onOpenChange} handleOnly autoFocus={false}>
+        <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Overlay className="responsive-dialog-overlay" />
+          <Drawer.Content className="responsive-dialog responsive-dialog-drawer" aria-describedby={undefined}>
+            <Drawer.Handle className="responsive-dialog-handle" />
+            <div className={headingClass}>
+              <Drawer.Title>{title}</Drawer.Title>
+              <Drawer.Close asChild>{closeButton}</Drawer.Close>
+            </div>
+            <div className="responsive-dialog-body">{children}</div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
+  }
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="responsive-dialog-overlay" />
+        <Dialog.Content ref={contentRef} className="responsive-dialog responsive-dialog-centered" aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            const input = contentRef.current?.querySelector("input");
+            if (input) { event.preventDefault(); input.focus(); }
+          }}>
+          <div className={headingClass}>
+            <Dialog.Title>{title}</Dialog.Title>
+            <Dialog.Close asChild>{closeButton}</Dialog.Close>
+          </div>
+          <div className="responsive-dialog-body">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

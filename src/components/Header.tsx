@@ -1,13 +1,14 @@
 import { Building2, Map, Columns2, History, TrendingUp, Search } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { useRef } from "react";
-import InstitutionPicker, { type InstitutionPickerHandle } from "./InstitutionPicker";
+import { useState } from "react";
+import ResponsiveDialog from "./ResponsiveDialog";
+import UniversitySearch from "./UniversitySearch";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { DEFAULT_YEAR } from "../config/reportingYears";
 import { navigationLink, profileLink } from "../utils/applicationUrl";
 
 function Header() {
-  const pickerRef = useRef<InstitutionPickerHandle>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
   const directory = useUniversityDirectory(DEFAULT_YEAR);
   const { search } = useLocation();
@@ -32,18 +33,31 @@ function Header() {
             </NavLink>
           ))}
         </nav>
-        <button type="button" className="global-search-trigger"
-          aria-label="Search institutions" aria-haspopup="dialog"
-          onClick={() => pickerRef.current?.open()}>
-          <Search size={20} aria-hidden="true" />
-          <span>Search institutions...</span>
-        </button>
-        <InstitutionPicker
-          ref={pickerRef}
+        <ResponsiveDialog
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
           title="Search institutions"
-          directory={directory}
-          onSelect={({ unitid }) => navigate(profileLink(unitid, DEFAULT_YEAR))}
-        />
+          trigger={(
+            <button type="button" className="global-search-trigger" aria-label="Search institutions">
+              <Search size={20} aria-hidden="true" />
+              <span>Search institutions...</span>
+            </button>
+          )}
+        >
+          {directory.status === "success" ? (
+            <UniversitySearch
+              universities={directory.data}
+              selectedUniversity={null}
+              dismissOnEscape={false}
+              onSelect={({ unitid }) => {
+                setSearchOpen(false);
+                navigate(profileLink(unitid, DEFAULT_YEAR));
+              }}
+            />
+          ) : directory.status === "error" ? (
+            <p role="alert">Unable to load university directory.</p>
+          ) : <p role="status">Loading university directory...</p>}
+        </ResponsiveDialog>
       </div>
     </header>
   );

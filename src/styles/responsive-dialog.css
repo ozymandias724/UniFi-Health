@@ -1,0 +1,54 @@
+/* Portaled overlays sit above the fixed primary navigation. */
+.responsive-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgb(0 0 0 / 45%);
+}
+.responsive-dialog {
+  position: fixed;
+  z-index: 1201;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-elevation-2);
+}
+.responsive-dialog-centered {
+  top: 28dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2rem), 38rem);
+  max-height: calc(72dvh - 1rem);
+  border-radius: var(--radius-lg);
+}
+.responsive-dialog-drawer {
+  inset: auto 0 0;
+  height: min(75dvh, 36rem);
+  max-height: 100dvh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+}
+.responsive-dialog-handle {
+  flex-shrink: 0;
+  margin-inline: auto;
+  background: var(--text-secondary);
+}
+.responsive-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.responsive-dialog-heading h2 { font-size: 1.125rem; }
+.responsive-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.responsive-dialog input.university-search-input + ul {
+  position: static;
+  margin-block-start: var(--space-sm);
+  max-height: none;
+  box-shadow: none;
+}
+.responsive-dialog .university-search-icon { top: 1.5rem; }
