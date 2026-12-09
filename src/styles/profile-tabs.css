@@ -1,0 +1,43 @@
+/* Profile context stays visible while the active financial section changes. */
+.explorer-profile-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-block-end: var(--space-md);
+}
+.explorer-profile-header h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
+.explorer-profile-header p { color: var(--text-secondary); }
+.explorer-profile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.explorer-profile-actions .btn { white-space: normal; }
+.profile-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-default);
+  margin-block-end: var(--space-md);
+}
+.profile-tabs > button {
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-xs);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.profile-tabs > button:hover { background: var(--bg-subtle); }
+.profile-tabs > button[data-state="active"] {
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+}
+.profile-tabs > button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -3px; }
+.profile-tab-content { min-width: 0; }
+@media (max-width: 40rem) {
+  .profile-tabs > button { font-size: .8125rem; }
+  .explorer-profile-actions { width: 100%; }
+  .explorer-profile-actions .btn { flex: 1 1 8rem; }
+}

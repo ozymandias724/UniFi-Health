@@ -10,6 +10,9 @@ import { mapLink } from "../utils/applicationUrl";
  */
 import { Map, Building2, ChartNoAxesColumn } from "lucide-react";
 import { Link } from "react-router";
+import * as Tabs from "@radix-ui/react-tabs";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import "../styles/profile-tabs.css";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useUniversityFinances } from "../hooks/useUniversityFinances";
 import { useVariableMetadata } from "../hooks/useVariableMetadata";
@@ -36,11 +39,17 @@ import ReportingDataStatus from "../components/ReportingDataStatus.tsx";
 import FinancialSnapshotCard from "../components/financial-overview/FinancialSnapshotCard";
 import CompareInstitutionLink from "../components/comparison/CompareInstitutionLink";
 
+const PROFILE_TABS = ["overview", "history", "breakdown", "data"] as const;
+const profileTabParser = parseAsStringLiteral(PROFILE_TABS)
+  .withDefault("overview")
+  .withOptions({ history: "push" });
+
 const EMPTY_UNIVERSITIES: University[] = [];
 const EMPTY_METADATA: Record<string, VariableMetadata> = {};
 
 function Explorer() {
   const { year } = useReportingYear();
+  const [tab, setTab] = useQueryState("tab", profileTabParser);
 
   const { unitid, setUnitid } = useInstitutionId();
   const hasValidUnitid = unitid !== null;
@@ -121,62 +130,63 @@ function Explorer() {
         </section>
       )}
 
-      {selectedUniversity && (
-        <section aria-label="Financial profile">
-          <FinancialSnapshotCard
-            name={selectedUniversity.inst_name}
-            headingLevel={1}
-            location={`${selectedUniversity.city}, ${selectedUniversity.state_abbr}`}
-            year={year}
-            actions={
-              <>
-                <Link
-                  className="btn"
-                  data-variant="secondary"
-                  to={mapLink(selectedUniversity.unitid, year)}
-                >
+      {hasValidUnitid && (
+        <section className="explorer-profile" aria-label="Financial profile">
+          {selectedUniversity && (
+            <header className="explorer-profile-header">
+              <div>
+                <h1>{selectedUniversity.inst_name}</h1>
+                <p>{selectedUniversity.city}, {selectedUniversity.state_abbr}</p>
+              </div>
+              <div className="explorer-profile-actions">
+                <Link className="btn" data-variant="secondary"
+                  to={mapLink(selectedUniversity.unitid, year)}>
                   <Map size={16} aria-hidden="true" /> View on Map
                 </Link>
-                <CompareInstitutionLink
-                  unitid={selectedUniversity.unitid}
-                  year={year}
-                />
-              </>
-            }
-          >
-            {finances && <FinancialOverview finances={finances} />}
-          </FinancialSnapshotCard>
+                <CompareInstitutionLink unitid={selectedUniversity.unitid} year={year} />
+              </div>
+            </header>
+          )}
+          <Tabs.Root value={tab} activationMode="manual" onValueChange={(value) => {
+            const next = PROFILE_TABS.find((item) => item === value);
+            if (next) void setTab(next);
+          }}>
+            <Tabs.List className="profile-tabs" aria-label="Financial profile sections">
+              <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
+              <Tabs.Trigger value="history">History</Tabs.Trigger>
+              <Tabs.Trigger value="breakdown">Breakdown</Tabs.Trigger>
+              <Tabs.Trigger value="data">Financial Data</Tabs.Trigger>
+            </Tabs.List>
+            <Tabs.Content className="profile-tab-content" value="overview">
+              {selectedUniversity && finances && (
+                <FinancialSnapshotCard name="Financial Snapshot" year={year}>
+                  <FinancialOverview finances={finances} />
+                </FinancialSnapshotCard>
+              )}
+            </Tabs.Content>
+            <Tabs.Content className="profile-tab-content" value="history">
+              <FinancialHistory unitid={unitid} />
+            </Tabs.Content>
+            <Tabs.Content className="profile-tab-content" value="breakdown">
+              {finances && (
+                <section className="financial-breakdown-group">
+                  <h2>Revenue and Expenditure Breakdown</h2>
+                  <div className="financial-overview-charts">
+                    <div className="container">
+                      <CategoryChart title="Revenue" finances={finances}
+                        variables={variables} categories={revenueCategories} />
+                      <CategoryChart title="Expenditures" finances={finances}
+                        variables={variables} categories={expenseCategories} />
+                    </div>
+                  </div>
+                </section>
+              )}
+            </Tabs.Content>
+            <Tabs.Content className="profile-tab-content" value="data">
+              {finances && <UniversityFinances finances={finances} variables={variables} />}
+            </Tabs.Content>
+          </Tabs.Root>
         </section>
-      )}
-
-      {/* Published history does not depend on the detailed finance API. Keep
-          it mounted across profile-year changes, even if that directory lacks the institution. */}
-      {hasValidUnitid && <FinancialHistory unitid={unitid} />}
-
-      {finances && (
-        <section className="financial-breakdown-group">
-          <h2>Revenue and Expenditure Breakdown</h2>
-          <div className="financial-overview-charts">
-            <div className="container">
-              <CategoryChart
-                title="Revenue"
-                finances={finances}
-                variables={variables}
-                categories={revenueCategories}
-              />
-              <CategoryChart
-                title="Expenditures"
-                finances={finances}
-                variables={variables}
-                categories={expenseCategories}
-              />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {finances && (
-        <UniversityFinances finances={finances} variables={variables} />
       )}
     </main>
   );
