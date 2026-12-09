@@ -4,6 +4,7 @@ import FinancialPerformanceHistory from "./FinancialPerformanceHistory";
 import type { buildFinancialHistory } from "../../utils/buildFinancialHistory";
 
 interface IndividualHistoryProps {
+  section: "performance" | "position" | "scale";
   rows: ReturnType<typeof buildFinancialHistory>;
   startYear: number;
   endYear: number;
@@ -14,6 +15,7 @@ interface IndividualHistoryProps {
 }
 
 function IndividualHistory({
+  section,
   rows,
   startYear,
   endYear,
@@ -22,54 +24,39 @@ function IndividualHistory({
   missingYears,
   institutionName,
 }: IndividualHistoryProps) {
+  const sections = [
+    { id: "performance", title: "Financial Performance", content: <FinancialPerformanceHistory rows={rows} /> },
+    { id: "position", title: "Financial Position", content: <FinancialPositionHistory rows={rows} /> },
+    { id: "scale", title: "Institutional Scale", content: <InstitutionalScaleHistory rows={rows} /> },
+  ].filter(({ id }) => id === section);
+
   return (
     <>
-      <section
-        className="financial-history"
-        aria-labelledby="historical-performance-heading"
-      >
-        <header>
-          <h2 id="historical-performance-heading">Financial Performance</h2>
-          <p>
-            Reporting years {startYear}–{endYear}.
-          </p>
-        </header>
-        {loadingYears.length > 0 ? (
-          <p role="status">Loading financial history…</p>
-        ) : (
-          <>
-            {failedYears.length > 0 && (
-              <p role="status">
-                Unable to load reporting years: {failedYears.join(", ")}.
-              </p>
+      {sections.map(({ id, title, content }, index) => {
+        if (index > 0 && loadingYears.length > 0) return null;
+        const headingId = `historical-${id}-heading`;
+        return (
+          <section key={id} className="financial-history" aria-labelledby={headingId}>
+            <header>
+              <h2 id={headingId}>{title}</h2>
+              {index === 0 && <p>Reporting years {startYear}–{endYear}.</p>}
+            </header>
+            {loadingYears.length > 0 ? (
+              <p role="status">Loading financial history…</p>
+            ) : (
+              <>
+                {index === 0 && failedYears.length > 0 && (
+                  <p role="status">Unable to load reporting years: {failedYears.join(", ")}.</p>
+                )}
+                {index === 0 && missingYears.length > 0 && (
+                  <p>{institutionName}: No published financial summary for {missingYears.join(", ")}.</p>
+                )}
+                {content}
+              </>
             )}
-            {missingYears.length > 0 && (
-              <p>
-                {institutionName}: No published financial summary for {missingYears.join(", ")}.
-              </p>
-            )}
-            <FinancialPerformanceHistory rows={rows} />
-          </>
-        )}
-      </section>
-      {loadingYears.length === 0 && (
-        <>
-          <section
-            className="financial-history"
-            aria-labelledby="historical-position-heading"
-          >
-            <h2 id="historical-position-heading">Financial Position</h2>
-            <FinancialPositionHistory rows={rows} />
           </section>
-          <section
-            className="financial-history"
-            aria-labelledby="historical-scale-heading"
-          >
-            <h2 id="historical-scale-heading">Institutional Scale</h2>
-            <InstitutionalScaleHistory rows={rows} />
-          </section>
-        </>
-      )}
+        );
+      })}
     </>
   );
 }

@@ -15,6 +15,7 @@ import type { buildFinancialHistory } from "../../utils/buildFinancialHistory";
 import { compactCurrencyFormatter, currencyFormatter, integerFormatter, percentageFormatter } from "../../utils/formatters";
 
 interface ComparativeHistoryProps {
+  section: "performance" | "position" | "scale";
   years: number[];
   histories: ReadonlyMap<number, ReturnType<typeof buildFinancialHistory>>;
   institutions: { id: number; name: string; color: string }[];
@@ -62,10 +63,10 @@ const sections: { id: string; title: string; metrics: Metric[] }[] = [
   },
 ];
 
-function ComparativeHistory({ years, histories, institutions, loadingYears, failedYears, missingYearsByInstitution }: ComparativeHistoryProps) {
+function ComparativeHistory({ section, years, histories, institutions, loadingYears, failedYears, missingYearsByInstitution }: ComparativeHistoryProps) {
   return (
     <>
-      {sections.map(({ id: sectionId, title: sectionTitle, metrics }, index) => {
+      {sections.filter(({ id }) => id === section).map(({ id: sectionId, title: sectionTitle, metrics }, index) => {
         if (index > 0 && loadingYears.length > 0) return null;
         const headingId = `historical-${sectionId}-heading`;
         return (

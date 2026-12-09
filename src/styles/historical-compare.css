@@ -14,7 +14,7 @@
 @media (min-width: 48rem) {
   .historical-selection { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
 }
-.historical-selection + .comparison-section-nav { margin-block: var(--space-md); }
+.historical-tabs { margin-block-start: var(--space-md); }
 .historical-selection-trigger {
   display: flex;
   align-items: center;
