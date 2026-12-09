@@ -7,9 +7,11 @@
   gap: var(--space-md);
   margin-block-end: var(--space-md);
 }
+.explorer-profile-header > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.explorer-profile-header .year-selector { margin: 0; }
 .explorer-profile-header h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
 .explorer-profile-header p { color: var(--text-secondary); }
-.explorer-profile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.explorer-profile-actions { width: 100%; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .explorer-profile-actions .btn { white-space: normal; }
 .profile-tabs {
   display: grid;
@@ -38,6 +40,7 @@
 .profile-tab-content { min-width: 0; }
 @media (max-width: 40rem) {
   .profile-tabs > button { font-size: .8125rem; }
-  .explorer-profile-actions { width: 100%; }
+  .explorer-profile-header > div:first-child { flex-basis: 100%; }
+  .explorer-profile-header .year-selector { width: 100%; }
   .explorer-profile-actions .btn { flex: 1 1 8rem; }
 }

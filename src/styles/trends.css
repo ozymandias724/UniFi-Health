@@ -1,4 +1,7 @@
-.trends > .reporting-period-selector { margin-block: var(--space-lg); }
+.trends > .reporting-period-trigger {
+  margin-block: var(--space-lg);
+  max-width: 24rem;
+}
 .trends :is(select, input[type="search"]) {
   font: inherit; color: var(--text-primary); background: var(--bg-surface);
   border: 1px solid var(--border-default); border-radius: var(--radius-md);

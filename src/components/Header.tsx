@@ -1,14 +1,12 @@
 import { Building2, Map, Columns2, History, TrendingUp, Search } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { useState } from "react";
 import ResponsiveDialog from "./ResponsiveDialog";
 import UniversitySearch from "./UniversitySearch";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { DEFAULT_YEAR } from "../config/reportingYears";
 import { navigationLink, profileLink } from "../utils/applicationUrl";
 
-function Header() {
-  const [searchOpen, setSearchOpen] = useState(false);
+function Header({ searchOpen, setSearchOpen }: { searchOpen: boolean; setSearchOpen: (open: boolean) => void }) {
   const navigate = useNavigate();
   const directory = useUniversityDirectory(DEFAULT_YEAR);
   const { search } = useLocation();

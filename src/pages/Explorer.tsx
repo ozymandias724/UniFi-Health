@@ -8,7 +8,7 @@ import { mapLink } from "../utils/applicationUrl";
  * The URL owns institution and reporting year selection; this page derives the selected
  * institution and loads its financial data.
  */
-import { Map, Building2, ChartNoAxesColumn } from "lucide-react";
+import { Map, Search } from "lucide-react";
 import { Link } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -20,7 +20,6 @@ import { useVariableMetadata } from "../hooks/useVariableMetadata";
 import type { University } from "../types/university.ts";
 import type { VariableMetadata } from "../types/metadata.ts";
 
-import UniversitySearch from "../components/UniversitySearch";
 import UniversityFinances from "../components/university-finances/UniversityFinances";
 import FinancialHistory from "../components/financial-history/FinancialHistory";
 import CategoryChart from "../components/financial-overview/CategoryChart";
@@ -47,11 +46,11 @@ const profileTabParser = parseAsStringLiteral(PROFILE_TABS)
 const EMPTY_UNIVERSITIES: University[] = [];
 const EMPTY_METADATA: Record<string, VariableMetadata> = {};
 
-function Explorer() {
+function Explorer({ onSearch }: { onSearch: () => void }) {
   const { year } = useReportingYear();
   const [tab, setTab] = useQueryState("tab", profileTabParser);
 
-  const { unitid, setUnitid } = useInstitutionId();
+  const { unitid } = useInstitutionId();
   const hasValidUnitid = unitid !== null;
 
   const directory = useUniversityDirectory(year);
@@ -71,34 +70,32 @@ function Explorer() {
   const variables =
     metadata.status === "success" ? metadata.data : EMPTY_METADATA;
 
-  function handleUniversitySelect(university: University | null) {
-    setUnitid(university?.unitid ?? null);
+  if (!hasValidUnitid) {
+    return (
+      <main className="main explorer explorer-landing">
+        <section className="explorer-intro">
+          <h1>How financially healthy is your university?</h1>
+          <p>
+            Explore a decade of financial data from thousands of colleges and
+            universities across the United States.
+          </p>
+          <button type="button" className="explorer-search-trigger" onClick={onSearch} aria-haspopup="dialog">
+            <span className="explorer-search-icon"><Search size={36} aria-hidden="true" /></span>
+            <span>Find an institution</span>
+          </button>
+        </section>
+      </main>
+    );
   }
 
   return (
     <main className="main explorer">
-      <section className="explorer-toolbar">
-        {!hasValidUnitid && (
-          <div className="explorer-intro">
-            <h1>Explore the financial landscape of higher education.</h1>
-            <p>
-              Discover, visualize and compare financial data from thousands of
-              U.S. universities.
-            </p>
-          </div>
-        )}
-        {hasValidUnitid && !selectedUniversity && (
+      {!selectedUniversity && (
+        <section className="explorer-toolbar">
           <h1 className="visually-hidden">University financial profile</h1>
-        )}
-        <div className="explorer-controls">
-          <UniversitySearch
-            universities={universities}
-            selectedUniversity={selectedUniversity}
-            onSelect={handleUniversitySelect}
-          />
           <YearSelector />
-        </div>
-      </section>
+        </section>
+      )}
 
       <ReportingDataStatus
         year={year}
@@ -108,28 +105,6 @@ function Explorer() {
         selectedUniversity={selectedUniversity}
       />
 
-      {!hasValidUnitid && directory.status === "success" && (
-        <section className="explorer-welcome" aria-label="About UniFi Health">
-          <div className="explorer-features">
-            <div>
-              <Building2 aria-hidden="true" />
-              <h2>Explore</h2>
-              <p>Discover institutional financial profiles.</p>
-            </div>
-            <div>
-              <Map aria-hidden="true" />
-              <h2>Map</h2>
-              <p>Explore financial patterns geographically.</p>
-            </div>
-            <div>
-              <ChartNoAxesColumn aria-hidden="true" />
-              <h2>Compare</h2>
-              <p>Examine institutions and historical trends.</p>
-            </div>
-          </div>
-        </section>
-      )}
-
       {hasValidUnitid && (
         <section className="explorer-profile" aria-label="Financial profile">
           {selectedUniversity && (
@@ -138,6 +113,7 @@ function Explorer() {
                 <h1>{selectedUniversity.inst_name}</h1>
                 <p>{selectedUniversity.city}, {selectedUniversity.state_abbr}</p>
               </div>
+              <YearSelector />
               <div className="explorer-profile-actions">
                 <Link className="btn" data-variant="secondary"
                   to={mapLink(selectedUniversity.unitid, year)}>

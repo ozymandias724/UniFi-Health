@@ -4,7 +4,7 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { reportingPeriodQueryParsers } from "../hooks/reportingPeriodQueryParsers";
 import SectorTrends from "../components/trends/SectorTrends";
 import GradeMigration, { outcomes, type MigrationSelection } from "../components/trends/GradeMigration";
-import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
+import ReportingPeriodDialog from "../components/ReportingPeriodDialog";
 import "../styles/trends.css";
 import { SUPPORTED_YEARS } from "../config/reportingYears";
 import { useAnnualData } from "../hooks/useAnnualData";
@@ -67,7 +67,7 @@ function Trends() {
         <h1>Higher Education Trends</h1>
         <p>Explore how the financial landscape of higher education has changed over time.</p>
       </header>
-      <ReportingPeriodSelector from={startYear} to={endYear} onChange={(from, to) => {
+      <ReportingPeriodDialog from={startYear} to={endYear} onChange={(from, to) => {
         void setQuery({ from, to, migration: null, outcome: null });
       }} />
       <SectorTrends rows={rows} />
