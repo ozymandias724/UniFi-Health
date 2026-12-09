@@ -90,3 +90,26 @@
     font-size: 0;
   }
 }
+
+.reporting-period-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.reporting-period-trigger:hover { background: var(--bg-subtle); }
+.reporting-period-trigger > span { display: grid; gap: var(--space-xs); }
+.reporting-period-trigger > span > span { color: var(--text-secondary); font-size: .875rem; }
+.reporting-period-trigger > svg { flex-shrink: 0; }
+.responsive-dialog .reporting-period-selector { border: 0; padding: var(--space-xs); background: transparent; }
+@media (max-width: 47.999rem) {
+  .reporting-period-trigger > span { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+}

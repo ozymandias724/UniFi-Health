@@ -8,16 +8,35 @@
   scroll-margin-top: 8rem;
 }
 .historical-selection {
+  display: grid;
+  gap: var(--space-sm);
+}
+@media (min-width: 48rem) {
+  .historical-selection { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+}
+.historical-selection + .comparison-section-nav { margin-block: var(--space-md); }
+.historical-selection-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
 }
-.historical-compare .historical-institution-slot {
-  width: calc(100% - 2 * var(--space-md));
-  min-height: 7rem;
-  margin: var(--space-md);
-  padding: var(--space-md);
-}
+.historical-selection-trigger:hover { background: var(--bg-subtle); }
+.historical-selection-trigger > svg { flex-shrink: 0; }
+.historical-selection-summary { display: grid; gap: var(--space-xs); min-width: 0; }
+.historical-summary-name { display: flex; align-items: center; gap: var(--space-sm); overflow-wrap: anywhere; }
+.historical-summary-dot { width: .625rem; height: .625rem; border-radius: 50%; flex-shrink: 0; }
+.historical-picker-content { display: grid; gap: var(--space-sm); }
+.historical-picker-list:not(:empty) { border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.historical-picker-list h3 { font-size: 1rem; }
 .historical-institution-selection {
   display: flex;
   flex-wrap: wrap;
@@ -25,12 +44,6 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-md);
-}
-.historical-selection .reporting-period-selector {
-  border: 0;
-  border-top: 1px solid var(--border-default);
-  border-radius: 0;
-  background: transparent;
 }
 .historical-institution-selection p,
 .historical-picker-note,
@@ -68,4 +81,9 @@
   .historical-institution-selection { gap: var(--space-sm); padding: .75rem; }
   .historical-institution-identity { flex: 1 1 100%; }
   .historical-institution-actions { width: 100%; }
+}
+
+@media (min-width: 48rem) {
+  .historical-selection-summary { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+  .historical-selection-summary > strong { flex-basis: 100%; }
 }
