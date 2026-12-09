@@ -42,10 +42,10 @@ The four pages are loaded on demand. React Router manages navigation, and URL pa
 
 | View | Example URL |
 | --- | --- |
-| Explorer | `/?unitid=166027&year=2023` |
-| Map View | `/map-view?unitid=166027&year=2023` |
+| Explorer | `/?unitids=166027&year=2023` |
+| Map View | `/map-view?unitids=166027&year=2023` |
 | Institutional Compare | `/compare?year=2023&unitids=166027,166683` |
-| Historical Compare | `/history?unitid=166027&from=2014&to=2023` |
+| Historical Compare | `/history?unitids=166027&from=2014&to=2023` |
 
 Explorer retrieves detailed financial records on demand and uses published annual summaries for its historical preview. Map View uses annual directories and summaries. Institutional Compare resolves selections for a common year; Historical Compare uses the latest configured directory for institution search and annual summaries for the selected range. Its profile link points to the latest available year in that range.
 

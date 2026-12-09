@@ -7,7 +7,7 @@ import "../styles/year-selector.css";
 function YearSelector() {
   const { year, setYear } = useReportingYear();
 
-  const currentIndex = SUPPORTED_YEARS.indexOf(year);
+  const currentIndex = SUPPORTED_YEARS.findIndex((supportedYear) => supportedYear === year);
 
   const previousYear = SUPPORTED_YEARS[currentIndex - 1];
   const nextYear = SUPPORTED_YEARS[currentIndex + 1];

@@ -1,8 +1,9 @@
+import { parseSupportedYear } from "../utils/applicationUrl";
 import { createParser, useQueryState } from "nuqs";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 export const reportingYearParser = createParser({
-  parse: (value) => SUPPORTED_YEARS.find((year) => year === Number(value)) ?? null,
+  parse: parseSupportedYear,
   serialize: (year) => String(year),
 }).withDefault(DEFAULT_YEAR).withOptions({ history: "push", clearOnDefault: false });
 

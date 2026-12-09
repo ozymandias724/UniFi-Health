@@ -1,8 +1,8 @@
+import { parseSupportedYear } from "../utils/applicationUrl";
 import { createParser } from "nuqs";
-import { SUPPORTED_YEARS } from "../config/reportingYears";
 
 export const periodYearParser = createParser({
-  parse: (value): number | null => SUPPORTED_YEARS.find((year) => year === Number(value)) ?? null,
+  parse: parseSupportedYear,
   serialize: (value: number) => String(value),
 });
 

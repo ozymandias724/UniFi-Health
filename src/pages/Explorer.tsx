@@ -2,7 +2,7 @@ import { mapLink } from "../utils/applicationUrl";
 /*
  * Financial Explorer page.
  * - Loads the local university directory and field metadata.
- * - Accepts a unitid query parameter, including links from the map.
+ * - Accepts a unitids query parameter, including links from the map.
  * - Fetches the selected institution's finance record for the reporting year from the API.
  *
  * The URL owns institution and reporting year selection; this page derives the selected

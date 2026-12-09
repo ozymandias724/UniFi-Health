@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseComparisonUnitids, parseHistoricalUnitids } from "../src/utils/comparisonParams.ts";
+import { parseComparisonUnitids } from "../src/utils/comparisonParams.ts";
 import { MAX_COMPARISON_SELECTIONS } from "../src/config/comparison.ts";
 
 test("parses institution IDs in selection order", () => {
@@ -29,15 +29,4 @@ test("preserves IDs through URL parameter encoding", () => {
   const ids = [166027, 166683];
   const params = new URLSearchParams({ unitids: ids.join(","), year: "2023" });
   assert.deepEqual(parseComparisonUnitids(new URLSearchParams(params.toString()).get("unitids")), ids);
-});
-
-test("historical comparison supports legacy single-institution links", () => {
-  assert.deepEqual(parseHistoricalUnitids(new URLSearchParams("unitid=166027")), [166027]);
-  assert.deepEqual(parseHistoricalUnitids(new URLSearchParams("unitid=1,2")), []);
-});
-
-test("historical comparison prefers the ordered multi-institution parameter", () => {
-  assert.deepEqual(parseHistoricalUnitids(new URLSearchParams("unitid=9&unitids=2,1,2,3,4,5")), [2, 1, 3, 4]);
-  assert.deepEqual(parseHistoricalUnitids(new URLSearchParams("unitid=9&unitids=")), []);
-  assert.deepEqual(parseHistoricalUnitids(new URLSearchParams()), []);
 });

@@ -20,7 +20,7 @@ import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
   const [query, setQuery] = useQueryStates(historicalQueryParsers, { history: "push" });
-  const unitids = useMemo(() => query.unitids ?? (query.unitid === null ? [] : [query.unitid]), [query.unitids, query.unitid]);
+  const { unitids } = query;
   const [previousColors, setPreviousColors] = useState(() =>
     assignHistoricalInstitutionColors(unitids),
   );
@@ -59,7 +59,7 @@ function HistoricalCompare() {
   }
 
   function updateSelection(ids: number[]) {
-    void setQuery({ unitid: null, unitids: ids.length ? ids : null });
+    void setQuery({ unitids: ids.length ? ids : null });
   }
 
   return (

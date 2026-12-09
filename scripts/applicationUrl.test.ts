@@ -1,28 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseReportingPeriod, parseReportingYear, parseInstitutionId, updateUrlParams, profileLink, historyLink, compareLink, navigationLink } from "../src/utils/applicationUrl.ts";
-import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../src/config/reportingYears.ts";
-const params = (s = "") => new URLSearchParams(s);
+import { resolveReportingPeriod, parseSupportedYear, profileLink, mapLink, historyLink, compareLink, navigationLink } from "../src/utils/applicationUrl.ts";
+import { parseComparisonUnitids } from "../src/utils/comparisonParams.ts";
+import { SUPPORTED_YEARS } from "../src/config/reportingYears.ts";
 const full = { startYear: Math.min(...SUPPORTED_YEARS), endYear: Math.max(...SUPPORTED_YEARS) };
 test("reporting period defaults and invalid ranges", () => {
-  for (const s of ["", "from=2023&to=2022", "from=2022&to=2022", "from=bad&to=bad"]) assert.deepEqual(parseReportingPeriod(params(s)), full);
-  assert.deepEqual(parseReportingPeriod(params("from=2020&to=2022")), { startYear: 2020, endYear: 2022 });
+  for (const [from, to] of [[null, null], [2023, 2022], [2022, 2022], [9999, 9999]]) assert.deepEqual(resolveReportingPeriod(from, to), full);
+  assert.deepEqual(resolveReportingPeriod(2020, 2022), { startYear: 2020, endYear: 2022 });
 });
-test("year and institution parsing", () => {
-  assert.equal(parseReportingYear(params("year=bad")), DEFAULT_YEAR);
-  assert.equal(parseReportingYear(params("year=2022")), 2022);
-  assert.equal(parseInstitutionId(params("unitid=123")), 123);
-  assert.equal(parseInstitutionId(params("unitid=-1")), null);
+test("year parsing", () => {
+  for (const value of [null, "bad", "9999"]) assert.equal(parseSupportedYear(value), null);
+  assert.equal(parseSupportedYear("2022"), 2022);
 });
-test("updates preserve unrelated parameters without mutation", () => {
-  const previous = params("year=2023&unitid=123&extra=1");
-  assert.equal(updateUrlParams(previous, { unitid: null, unitids: "123,456" }).toString(), "year=2023&extra=1&unitids=123%2C456");
-  assert.equal(previous.get("unitid"), "123");
-});
-test("links retain existing route contracts", () => {
-  assert.equal(profileLink(123, 2023), "/?unitid=123&year=2023");
-  assert.equal(historyLink(123), "/history?unitid=123");
-  assert.equal(historyLink(123, 2020, 2023), "/history?unitid=123&from=2020&to=2023");
+test("links retain route contracts", () => {
+  assert.equal(profileLink(123, 2023), "/?unitids=123&year=2023");
+  assert.equal(mapLink(123, 2023), "/map-view?unitids=123&year=2023");
   assert.equal(compareLink(123, 2023), "/compare?year=2023&unitids=123");
-  assert.equal(navigationLink("/compare", params("unitid=123&year=2023&from=2020")), "/compare?year=2023");
+  assert.equal(navigationLink("/compare", new URLSearchParams("unitids=123&year=2023&from=2020")), "/compare?year=2023");
+});
+test("header navigation uses the first valid institution for single-institution pages", () => {
+  const params = new URLSearchParams("unitids=bad,123,456&year=2023");
+  assert.equal(navigationLink("/", params), "/?unitids=123&year=2023");
+  assert.equal(navigationLink("/map-view", params), "/map-view?unitids=123&year=2023");
+  assert.equal(navigationLink("/", new URLSearchParams("unitids=bad")), "/");
+});
+test("history links use the shared multi-institution parameter", () => {
+  assert.equal(historyLink(123), "/history?unitids=123");
+  assert.equal(historyLink(123, 2020, 2023), "/history?unitids=123&from=2020&to=2023");
+  const params = new URLSearchParams(historyLink(123).split("?")[1]);
+  assert.deepEqual(parseComparisonUnitids(params.get("unitids")), [123]);
+  assert.equal(params.has("unitid"), false);
 });

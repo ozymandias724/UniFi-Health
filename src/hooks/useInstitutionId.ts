@@ -1,16 +1,13 @@
-import { createParser, useQueryState } from "nuqs";
-import { parseInstitutionIdValue, URL_PARAMS } from "../utils/applicationUrl";
-
-const institutionIdParser = createParser({
-  parse: parseInstitutionIdValue,
-  serialize: (unitid: number) => String(unitid),
-}).withOptions({ history: "push" });
+import { useQueryState } from "nuqs";
+import { URL_PARAMS } from "../utils/applicationUrl";
+import { comparisonUnitidsParser } from "./comparisonQueryParsers";
 
 export function useInstitutionId() {
-  const [unitid, setInstitutionId] = useQueryState(URL_PARAMS.unitid, institutionIdParser);
+  const [unitids, setUnitids] = useQueryState(URL_PARAMS.unitids, comparisonUnitidsParser);
+  const unitid = unitids[0] ?? null;
 
   function setUnitid(unitid: number | null) {
-    void setInstitutionId(unitid);
+    void setUnitids(unitid === null ? null : [unitid]);
   }
 
   return { unitid, setUnitid };

@@ -12,7 +12,7 @@ function ExpandableYearSelector() {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pointerRef = useRef<number | null>(null);
-  const currentIndex = SUPPORTED_YEARS.indexOf(year);
+  const currentIndex = SUPPORTED_YEARS.findIndex((supportedYear) => supportedYear === year);
   const displayedYear = preview ?? year;
 
   function commit(value: number) {
