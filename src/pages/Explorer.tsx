@@ -1,4 +1,4 @@
-import { parseInstitutionId, updateUrlParams, mapLink } from "../utils/applicationUrl";
+import { mapLink } from "../utils/applicationUrl";
 /*
  * Financial Explorer page.
  * - Loads the local university directory and field metadata.
@@ -9,7 +9,7 @@ import { parseInstitutionId, updateUrlParams, mapLink } from "../utils/applicati
  * institution and loads its financial data.
  */
 import { Map, Building2, ChartNoAxesColumn } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useUniversityFinances } from "../hooks/useUniversityFinances";
 import { useVariableMetadata } from "../hooks/useVariableMetadata";
@@ -27,6 +27,7 @@ import {
 } from "../components/financial-overview/financeCategories";
 import FinancialOverview from "../components/financial-overview/FinancialOverview";
 
+import { useInstitutionId } from "../hooks/useInstitutionId";
 import { useReportingYear } from "../hooks/useReportingYear";
 import YearSelector from "../components/YearSelector";
 
@@ -41,8 +42,7 @@ const EMPTY_METADATA: Record<string, VariableMetadata> = {};
 function Explorer() {
   const { year } = useReportingYear();
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const unitid = parseInstitutionId(searchParams);
+  const { unitid, setUnitid } = useInstitutionId();
   const hasValidUnitid = unitid !== null;
 
   const directory = useUniversityDirectory(year);
@@ -63,7 +63,7 @@ function Explorer() {
     metadata.status === "success" ? metadata.data : EMPTY_METADATA;
 
   function handleUniversitySelect(university: University | null) {
-    setSearchParams(previous => updateUrlParams(previous, { unitid: university?.unitid ?? null }));
+    setUnitid(university?.unitid ?? null);
   }
 
   return (

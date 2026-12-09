@@ -1,9 +1,8 @@
-import { URL_PARAMS, updateUrlParams } from "../utils/applicationUrl";
+import { useQueryStates } from "nuqs";
+import { comparisonUnitidsParser } from "../hooks/comparisonQueryParsers";
 import { useMemo, useRef } from "react";
 import { Plus } from "lucide-react";
-import { useSearchParams } from "react-router";
-import { parseComparisonUnitids } from "../utils/comparisonParams";
-import { useReportingYear } from "../hooks/useReportingYear";
+import { reportingYearParser } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import InstitutionPicker, { type InstitutionPickerHandle } from "../components/InstitutionPicker";
@@ -22,11 +21,11 @@ import PerStudentFinanceChart from "../components/charts/PerStudentFinanceChart"
 import ComparisonCard from "../components/comparison/ComparisonCard";
 
 function Compare() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [{ year, unitids }, setComparison] = useQueryStates({
+    year: reportingYearParser,
+    unitids: comparisonUnitidsParser,
+  }, { history: "push" });
   const pickerRef = useRef<InstitutionPickerHandle>(null);
-  const { year } = useReportingYear();
-  const unitidsParam = searchParams.get(URL_PARAMS.unitids);
-  const unitids = useMemo(() => parseComparisonUnitids(unitidsParam), [unitidsParam]);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
   const directory = useUniversityDirectory(year);
   const availableDirectory = useMemo(() => directory.status === "success"
@@ -34,7 +33,7 @@ function Compare() {
     : directory, [directory, unitids]);
 
   function updateSelection(nextUnitids: number[]) {
-    setSearchParams(previous => updateUrlParams(previous, { year, unitids: nextUnitids.length ? nextUnitids.join(",") : null }));
+    void setComparison({ year, unitids: nextUnitids.length ? nextUnitids : null });
   }
 
   const results = useComparisonUniversities(selections);

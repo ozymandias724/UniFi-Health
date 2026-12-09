@@ -1,6 +1,7 @@
-import { parseReportingPeriod, updateUrlParams, URL_PARAMS } from "../utils/applicationUrl";
+import { resolveReportingPeriod } from "../utils/applicationUrl";
 import { useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
+import { reportingPeriodQueryParsers } from "../hooks/reportingPeriodQueryParsers";
 import SectorTrends from "../components/trends/SectorTrends";
 import GradeMigration, { outcomes, type MigrationSelection } from "../components/trends/GradeMigration";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
@@ -11,9 +12,15 @@ import { fetchFinanceSummaries } from "../services/universityData";
 import { buildGradeMigration } from "../utils/buildGradeMigration";
 import { buildSectorSummary } from "../utils/buildSectorSummary";
 
+const trendsQueryParsers = {
+  ...reportingPeriodQueryParsers,
+  migration: parseAsString,
+  outcome: parseAsStringLiteral(outcomes),
+};
+
 function Trends() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { startYear, endYear } = parseReportingPeriod(searchParams);
+  const [query, setQuery] = useQueryStates(trendsQueryParsers, { history: "push" });
+  const { startYear, endYear } = resolveReportingPeriod(query.from, query.to);
   const years = useMemo(() => SUPPORTED_YEARS.filter((year) => year >= startYear && year <= endYear), [startYear, endYear]);
   const results = useAnnualData(years, "finance-summaries", fetchFinanceSummaries);
   const rows = useMemo(() => years.map((year) => {
@@ -43,16 +50,16 @@ function Trends() {
       migration,
     };
   }), [results, years]);
-  const migrationParam = searchParams.get(URL_PARAMS.migration);
-  const outcomeParam = outcomes.find(outcome => outcome === searchParams.get(URL_PARAMS.outcome));
+  const migrationParam = query.migration;
+  const outcomeParam = query.outcome;
   const selectedRow = migrationRows.find(row => `${row.previousYear}-${row.currentYear}` === migrationParam);
   const selection = selectedRow && outcomeParam ? { period: selectedRow.period, outcome: outcomeParam } : null;
   const setSelection = (nextSelection: MigrationSelection | null) => {
     const row = migrationRows.find(row => row.period === nextSelection?.period);
-    setSearchParams(previous => updateUrlParams(previous, {
+    void setQuery({
       migration: row && nextSelection ? `${row.previousYear}-${row.currentYear}` : null,
       outcome: row && nextSelection ? nextSelection.outcome : null,
-    }));
+    });
   };
   return (
     <main className="main trends">
@@ -61,7 +68,7 @@ function Trends() {
         <p>Explore how the financial landscape of higher education has changed over time.</p>
       </header>
       <ReportingPeriodSelector from={startYear} to={endYear} onChange={(from, to) => {
-        setSearchParams(previous => updateUrlParams(previous, { from, to, migration: null, outcome: null }));
+        void setQuery({ from, to, migration: null, outcome: null });
       }} />
       <SectorTrends rows={rows} />
       <GradeMigration migrationRows={migrationRows} selection={selection} selectedRow={selectedRow} setSelection={setSelection} />

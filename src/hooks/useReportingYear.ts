@@ -1,18 +1,19 @@
-import { parseReportingYear, updateUrlParams } from "../utils/applicationUrl";
-import { useSearchParams } from "react-router";
-import { SUPPORTED_YEARS } from "../config/reportingYears";
+import { createParser, useQueryState } from "nuqs";
+import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
+
+export const reportingYearParser = createParser({
+  parse: (value) => SUPPORTED_YEARS.find((year) => year === Number(value)) ?? null,
+  serialize: (year) => String(year),
+}).withDefault(DEFAULT_YEAR).withOptions({ history: "push", clearOnDefault: false });
 
 export function useReportingYear() {
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const year = parseReportingYear(searchParams);
+  const [year, setReportingYear] = useQueryState("year", reportingYearParser);
 
   function setYear(year: number) {
-    if (!SUPPORTED_YEARS.some((supportedYear) => supportedYear === year)) {
-      return;
+    const supportedYear = SUPPORTED_YEARS.find((value) => value === year);
+    if (supportedYear !== undefined) {
+      void setReportingYear(supportedYear);
     }
-
-    setSearchParams(previous => updateUrlParams(previous, { year }));
   }
 
   return { year, setYear };

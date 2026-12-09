@@ -22,15 +22,26 @@ export function parseReportingYear(params: URLSearchParams) {
 }
 
 export function parseReportingPeriod(params: URLSearchParams) {
+  return resolveReportingPeriod(
+    SUPPORTED_YEARS.find(year => year === Number(params.get(URL_PARAMS.from))) ?? null,
+    SUPPORTED_YEARS.find(year => year === Number(params.get(URL_PARAMS.to))) ?? null,
+  );
+}
+
+export function resolveReportingPeriod(start: number | null, end: number | null) {
   const first = Math.min(...SUPPORTED_YEARS);
   const last = Math.max(...SUPPORTED_YEARS);
-  const from = SUPPORTED_YEARS.find(year => year === Number(params.get(URL_PARAMS.from))) ?? first;
-  const to = SUPPORTED_YEARS.find(year => year === Number(params.get(URL_PARAMS.to))) ?? last;
+  const from = SUPPORTED_YEARS.find(year => year === start) ?? first;
+  const to = SUPPORTED_YEARS.find(year => year === end) ?? last;
   return from < to ? { startYear: from, endYear: to } : { startYear: first, endYear: last };
 }
 
 export function parseInstitutionId(params: URLSearchParams): number | null {
-  const id = Number(params.get(URL_PARAMS.unitid));
+  return parseInstitutionIdValue(params.get(URL_PARAMS.unitid));
+}
+
+export function parseInstitutionIdValue(value: string | null): number | null {
+  const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 

@@ -4,6 +4,7 @@
  * deployment base when the app is hosted under a subpath.
  */
 import { BrowserRouter, Routes, Route } from "react-router";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { lazy, Suspense } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -18,19 +19,21 @@ const Trends = lazy(() => import("./pages/Trends"));
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Header />
+      <NuqsAdapter>
+        <Header />
 
-      <Suspense fallback={<div>Loading...</div>}>
-        <Routes>
-          <Route path="/" element={<Explorer />} />
-          <Route path="/map-view" element={<MapView />} />
-          <Route path="/compare" element={<Compare />} />
-          <Route path="/history" element={<HistoricalCompare />} />
-          <Route path="/trends" element={<Trends />} />
-        </Routes>
-      </Suspense>
+        <Suspense fallback={<div>Loading...</div>}>
+          <Routes>
+            <Route path="/" element={<Explorer />} />
+            <Route path="/map-view" element={<MapView />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/history" element={<HistoricalCompare />} />
+            <Route path="/trends" element={<Trends />} />
+          </Routes>
+        </Suspense>
 
-      <Footer />
+        <Footer />
+      </NuqsAdapter>
     </BrowserRouter>
   );
 }

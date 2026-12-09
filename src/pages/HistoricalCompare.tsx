@@ -1,4 +1,4 @@
-import { parseReportingPeriod, updateUrlParams, profileLink } from "../utils/applicationUrl";
+import { profileLink, resolveReportingPeriod } from "../utils/applicationUrl";
 import ComparativeHistory from "../components/financial-history/ComparativeHistory";
 import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useRef, useState } from "react";
@@ -9,16 +9,18 @@ import InstitutionPicker, {
 } from "../components/InstitutionPicker";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
+import { useQueryStates } from "nuqs";
+import { historicalQueryParsers } from "../hooks/historicalQueryParsers";
 import ReportingPeriodSelector from "../components/ReportingPeriodSelector";
 import { useInstitutionFinancialHistories } from "../hooks/useFinancialHistory";
-import { parseHistoricalUnitids } from "../utils/comparisonParams";
+
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 function HistoricalCompare() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const unitids = useMemo(() => parseHistoricalUnitids(searchParams), [searchParams]);
+  const [query, setQuery] = useQueryStates(historicalQueryParsers, { history: "push" });
+  const unitids = useMemo(() => query.unitids ?? (query.unitid === null ? [] : [query.unitid]), [query.unitids, query.unitid]);
   const [previousColors, setPreviousColors] = useState(() =>
     assignHistoricalInstitutionColors(unitids),
   );
@@ -28,7 +30,7 @@ function HistoricalCompare() {
   }
   const unitid = unitids[0] ?? null;
 
-  const { startYear, endYear } = parseReportingPeriod(searchParams);
+  const { startYear, endYear } = resolveReportingPeriod(query.from, query.to);
 
   const years = useMemo(
     () =>
@@ -57,7 +59,7 @@ function HistoricalCompare() {
   }
 
   function updateSelection(ids: number[]) {
-    setSearchParams(previous => updateUrlParams(previous, { unitid: null, unitids: ids.length ? ids.join(",") : null }));
+    void setQuery({ unitid: null, unitids: ids.length ? ids : null });
   }
 
   return (
@@ -160,7 +162,7 @@ function HistoricalCompare() {
           from={startYear}
           to={endYear}
           onChange={(from, to) => {
-            setSearchParams(previous => updateUrlParams(previous, { from, to }));
+            void setQuery({ from, to });
           }}
         />
       </section>

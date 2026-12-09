@@ -1,4 +1,3 @@
-import { parseInstitutionId, updateUrlParams } from "../utils/applicationUrl";
 /*
  * University map page. The directory supplies locations, while the local
  * finance summaries supply marker and cluster colors. Search selection moves
@@ -8,7 +7,6 @@ import { parseInstitutionId, updateUrlParams } from "../utils/applicationUrl";
 
 // react stuff
 import { useMemo } from "react";
-import { useSearchParams } from "react-router";
 // my components
 import type { University } from "../types/university.ts";
 import type { UniversityFinanceSummary } from "../types/finance";
@@ -16,6 +14,7 @@ import UniversitySearch from "../components/UniversitySearch";
 import MapNavigator from "../components/map/MapNavigator";
 
 import UniversityMarkers from "../components/map/UniversityMarkers";
+import { useInstitutionId } from "../hooks/useInstitutionId";
 import { useReportingYear } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { useFinanceSummaries } from "../hooks/useFinanceSummaries";
@@ -46,8 +45,7 @@ function MapView() {
   const finances = isReady ? summaries.data : EMPTY_FINANCES;
 
   // The URL is the source of truth for institution selection.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const unitid = parseInstitutionId(searchParams);
+  const { unitid, setUnitid } = useInstitutionId();
 
   // Resolve the selected institution from the current directory.
   const selectedUniversity =
@@ -56,7 +54,7 @@ function MapView() {
         null)
       : null;
   function handleUniversitySelect(university: University | null) {
-    setSearchParams(previous => updateUrlParams(previous, { unitid: university?.unitid ?? null }));
+    setUnitid(university?.unitid ?? null);
   }
 
   const financesByUnitid = useMemo(
