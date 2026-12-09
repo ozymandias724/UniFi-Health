@@ -6,7 +6,9 @@
  */
 
 // react stuff
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import ResponsiveDialog from "../components/ResponsiveDialog";
 // my components
 import type { University } from "../types/university.ts";
 import type { UniversityFinanceSummary } from "../types/finance";
@@ -31,6 +33,7 @@ const EMPTY_FINANCES: UniversityFinanceSummary[] = [];
 
 function MapView() {
   const { year } = useReportingYear();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const directory = useUniversityDirectory(year);
   const summaries = useFinanceSummaries(year);
@@ -63,25 +66,48 @@ function MapView() {
   );
 
   return (
-    <main className="main">
+    <main className="main map-page">
       <section className="map-view">
         <div className="container">
-          <h1>University Map</h1>
-          <p role="status">
-            {isLoading
-              ? `Loading data for ${year}...`
-              : hasError
-                ? `Unable to load data for ${year}. Please try again.`
-                : `Loaded ${universities.length} universities and ${finances.length} financial summaries for ${year}.`}
-          </p>
+          <div className="map-toolbar">
+            <h1>University Map</h1>
+            <div className="map-toolbar-controls">
+              <ResponsiveDialog
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+                title="Find on map"
+                autoFocus
+                trigger={(
+                  <button type="button" className="btn" data-variant="secondary">
+                    <Search size={18} aria-hidden="true" />
+                    Find on map
+                  </button>
+                )}
+              >
+                {isReady ? (
+                  <UniversitySearch
+                    key={year}
+                    universities={universities}
+                    selectedUniversity={null}
+                    dismissOnEscape={false}
+                    onSelect={(university) => {
+                      setSearchOpen(false);
+                      handleUniversitySelect(university);
+                    }}
+                  />
+                ) : hasError ? (
+                  <p role="alert">Unable to load data for {year}. Please try again.</p>
+                ) : <p role="status">Loading data for {year}...</p>}
+              </ResponsiveDialog>
+              <YearSelector />
+            </div>
+          </div>
 
-          <YearSelector />
-
-          <UniversitySearch
-            universities={universities}
-            selectedUniversity={selectedUniversity}
-            onSelect={handleUniversitySelect}
-          />
+          {(isLoading || hasError) && (
+            <p role="status">
+              {isLoading ? `Loading data for ${year}...` : `Unable to load data for ${year}. Please try again.`}
+            </p>
+          )}
 
           <MapContainer
             center={[39.8283, -98.5795]}
@@ -103,6 +129,11 @@ function MapView() {
               onSelect={handleUniversitySelect}
             />
           </MapContainer>
+          {isReady && (
+            <p className="map-dataset-status" role="status">
+              {universities.length.toLocaleString()} universities · {finances.length.toLocaleString()} financial summaries · {year}
+            </p>
+          )}
         </div>
       </section>
     </main>

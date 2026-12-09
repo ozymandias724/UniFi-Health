@@ -41,21 +41,10 @@
   text-align: center;
 }
 
-.intro p,
-.map-view > .container > p {
+.intro p {
   margin-block-start: var(--space-sm);
   color: var(--text-secondary);
 }
-
-.map-view > .container > h1,
-.map-view > .container > p {
-  text-align: center;
-}
-
-.map-view .university-search {
-  margin-block-start: var(--space-xl);
-}
-
 
 /* Compact Explorer controls; other pages retain their existing introductions. */
 .main.explorer { padding-block: var(--space-md); }

@@ -9,18 +9,49 @@
   width: 100%;
 }
 
-/* Keep search results above Leaflet's map layers. */
-.map-view .university-search-control {
-  z-index: 1000;
+.main.map-page {
+  padding-block: var(--space-md);
 }
 
-.map-view .university-map {
-  margin-top: var(--space-xl);
+.map-view > .container {
+  display: grid;
+  gap: var(--space-md);
 }
+
+.map-toolbar,
+.map-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.map-toolbar h1 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.map-toolbar .year-selector {
+  margin: 0;
+  gap: var(--space-sm);
+}
+
+.map-view > .container > .map-dataset-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .map-toolbar-controls {
+    width: 100%;
+  }
+}
+
 .university-map {
   isolation: isolate;
   width: 100%;
-  height: clamp(24rem, 65vh, 37.5rem);
+  height: clamp(24rem, 65dvh, 37.5rem);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   overflow: hidden;
