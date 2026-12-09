@@ -9,7 +9,7 @@ import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import ResponsiveDialog from "../components/ResponsiveDialog";
 import UniversitySearch from "../components/UniversitySearch";
-import ExpandableYearSelector from "../components/ExpandableYearSelector";
+import YearSelector from "../components/YearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
 import { buildFinanceChartRow } from "../utils/buildFinanceChartRow";
@@ -60,7 +60,7 @@ function Compare() {
     <main className="main comparison-view">
       <section className="page-header" aria-label="Comparison controls">
         <h1>Compare Universities</h1>
-        <ExpandableYearSelector />
+        <YearSelector />
       </section>
 
       <Tabs.Root className="comparison-tabs" value={unitids.length >= 2 ? tab : "overview"}

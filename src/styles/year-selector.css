@@ -12,24 +12,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-.year-selector button {
+/* The year label is intentionally larger than ordinary button text. */
+.year-selector .year-selector__year {
+  font-size: 1.5rem;
+  font-weight: 600;
+  gap: var(--space-xs);
+  padding-inline: var(--space-sm);
+}
+
+.year-selector-options {
   display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid currentColor;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  transition: background-color 150ms ease;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
 }
 
-.year-selector button:hover:not(:disabled) {
-  background-color: rgba(128, 128, 128, 0.15);
-}
-
-.year-selector button:disabled {
-  opacity: 0.25;
-  cursor: default;
+.year-selector-options .btn {
+  min-height: 2.75rem;
+  font-variant-numeric: tabular-nums;
 }

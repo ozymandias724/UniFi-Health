@@ -14,7 +14,7 @@ function ComparisonCard({ selection, university, finances, onRemove }: Compariso
       location={institution ? `${institution.city}, ${institution.state_abbr}` : undefined}
       year={selection.year}
       headerAction={
-        <button type="button" className="btn comparison-remove" data-variant="ghost" onClick={onRemove}
+        <button type="button" className="btn" data-size="icon" data-variant="ghost" onClick={onRemove}
           aria-label={`Remove ${institution?.inst_name ?? `institution ${selection.unitid}`} from comparison`}>
           <X size={18} aria-hidden="true" />
         </button>

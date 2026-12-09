@@ -1,23 +1,19 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import "../styles/profile-tabs.css";
-import { profileLink, resolveReportingPeriod } from "../utils/applicationUrl";
+import { resolveReportingPeriod } from "../utils/applicationUrl";
 import ComparativeHistory from "../components/financial-history/ComparativeHistory";
 import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useState } from "react";
 import { assignHistoricalInstitutionColors } from "../utils/historicalInstitutionColors";
-import { Building2, ChevronDown, X } from "lucide-react";
-import ResponsiveDialog from "../components/ResponsiveDialog";
-import UniversitySearch from "../components/UniversitySearch";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import "../styles/historical-compare.css";
-import { Link } from "react-router";
 import { useQueryStates } from "nuqs";
 import { historicalQueryParsers } from "../hooks/historicalQueryParsers";
+import InstitutionSelection from "../components/InstitutionSelection";
 import ReportingPeriodDialog from "../components/ReportingPeriodDialog";
 import { useInstitutionFinancialHistories } from "../hooks/useFinancialHistory";
 
-import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
 const HISTORY_TABS = ["performance", "position", "scale"] as const;
@@ -49,18 +45,14 @@ function HistoricalCompare() {
   const rows = unitid === null ? [] : histories.get(unitid) ?? [];
 
 
-  const [pickerOpen, setPickerOpen] = useState(false);
   const directory = useUniversityDirectory(DEFAULT_YEAR);
-
-  const availableDirectory =
-    directory.status === "success"
-      ? {
-          ...directory,
-          data: directory.data.filter(
-            ({ unitid }) => !unitids.includes(unitid),
-          ),
-        }
-      : directory;
+  const profileYears = new Map<number, number>();
+  if (loadingYears.length === 0) {
+    for (const id of unitids) {
+      const year = [...(histories.get(id) ?? [])].reverse().find((row) => row.available)?.year;
+      if (year !== undefined) profileYears.set(id, year);
+    }
+  }
 
   function updateSelection(ids: number[]) {
     void setQuery({ unitids: ids.length ? ids : null });
@@ -76,112 +68,14 @@ function HistoricalCompare() {
         id="historical-overview"
         aria-label="Historical comparison selection"
       >
-        <ResponsiveDialog
-          open={pickerOpen}
-          onOpenChange={setPickerOpen}
-          title="Select institutions"
-          trigger={(
-            <button type="button" className="historical-selection-trigger">
-              <span className="historical-selection-summary">
-                <strong>{unitids.length === 0 ? "Select institutions" : `${unitids.length} ${unitids.length === 1 ? "institution" : "institutions"} selected`}</strong>
-                {unitids.map((id) => (
-                  <span className="historical-summary-name" key={id}>
-                    <span className="historical-summary-dot" style={{ backgroundColor: institutionColors.get(id) }} aria-hidden="true" />
-                    {directory.status === "success" ? directory.data.find((institution) => institution.unitid === id)?.inst_name ?? `Institution ${id}` : `Institution ${id}`}
-                  </span>
-                ))}
-              </span>
-              <ChevronDown size={20} aria-hidden="true" />
-            </button>
-          )}
-        >
-          <div className="historical-picker-content">
-            {unitids.length < MAX_COMPARISON_SELECTIONS && (
-              availableDirectory.status === "success" ? (
-                <UniversitySearch
-                  universities={availableDirectory.data}
-                  selectedUniversity={null}
-                  dismissOnEscape={false}
-                  onSelect={({ unitid: id }) => {
-                    if (!unitids.includes(id) && unitids.length < MAX_COMPARISON_SELECTIONS) {
-                      updateSelection([...unitids, id]);
-                    }
-                  }}
-                />
-              ) : availableDirectory.status === "error" ? (
-                <p role="alert">Unable to load university directory.</p>
-              ) : <p role="status">Loading university directory...</p>
-            )}
-            <p className="historical-picker-note" role="status">
-              {unitids.length} of {MAX_COMPARISON_SELECTIONS} institutions selected. Search uses the {DEFAULT_YEAR} directory.
-            </p>
-            <div className="historical-picker-list">
-            {unitids.map((id) => {
-              const selected =
-                directory.status === "success"
-                  ? directory.data.find((university) => university.unitid === id)
-                  : undefined;
-              const profileYear = loadingYears.length === 0
-                ? [...(histories.get(id) ?? [])].reverse().find((row) => row.available)?.year
-                : undefined;
-              return (
-                <div className="historical-institution-selection" key={id}>
-                  <div className="historical-institution-identity">
-                    <span
-                      className="historical-institution-color"
-                      style={{ backgroundColor: institutionColors.get(id) }}
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h3>{selected?.inst_name ?? `Institution ${id}`}</h3>
-                      {selected && (
-                        <p>
-                          {selected.city}, {selected.state_abbr}
-                        </p>
-                      )}
-                      {!selected && directory.status === "success" && (
-                        <p>Not listed in the latest directory.</p>
-                      )}
-                      {directory.status === "loading" && (
-                        <p role="status">Loading institution details...</p>
-                      )}
-                      {directory.status === "error" && (
-                        <p role="alert">Unable to load university directory.</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="historical-institution-actions">
-                    {profileYear !== undefined && (
-                      <Link
-                        className="btn"
-                        data-variant="secondary"
-                        to={profileLink(id, profileYear)}
-                        onClick={() => setPickerOpen(false)}
-                      >
-                        <Building2 size={16} aria-hidden="true" /> View{" "}
-                        {profileYear} Profile
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      className="btn comparison-remove"
-                      data-variant="ghost"
-                      aria-label={`Remove ${selected?.inst_name ?? `institution ${id}`} from comparison`}
-                      onClick={() =>
-                        updateSelection(
-                          unitids.filter((selectedId) => selectedId !== id),
-                        )
-                      }
-                    >
-                      <X size={18} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-            </div>
-          </div>
-        </ResponsiveDialog>
+        <InstitutionSelection
+          unitids={unitids}
+          directory={directory}
+          directoryYear={DEFAULT_YEAR}
+          institutionColors={institutionColors}
+          profileYears={profileYears}
+          onChange={updateSelection}
+        />
         <ReportingPeriodDialog
           from={startYear}
           to={endYear}

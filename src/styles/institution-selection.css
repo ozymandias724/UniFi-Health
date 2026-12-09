@@ -1,0 +1,68 @@
+.institution-selection-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.institution-selection-trigger:hover { background: var(--bg-subtle); }
+.institution-selection-trigger > svg { flex-shrink: 0; }
+.institution-selection-summary { display: grid; gap: var(--space-xs); min-width: 0; }
+.institution-summary-name { display: flex; align-items: center; gap: var(--space-sm); overflow-wrap: anywhere; }
+.institution-summary-dot { width: .625rem; height: .625rem; border-radius: 50%; flex-shrink: 0; }
+.institution-picker-content { display: grid; gap: var(--space-sm); }
+.institution-picker-list:not(:empty) { border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.institution-picker-list h3 { font-size: 1rem; }
+.institution-selection-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+.institution-selection-selection p,
+.institution-picker-note {
+  color: var(--text-secondary);
+  font-size: .875rem;
+}
+
+.institution-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.institution-selection-selection + .institution-selection-selection {
+  border-top: 1px solid var(--border-default);
+}
+
+.institution-selection-identity {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.institution-selection-color {
+  flex: 0 0 4px;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .institution-selection-selection { gap: var(--space-sm); padding: .75rem; }
+  .institution-selection-identity { flex: 1 1 100%; }
+  .institution-selection-actions { width: 100%; }
+}
+
+@media (min-width: 48rem) {
+  .institution-selection-summary { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+  .institution-selection-summary > strong { flex-basis: 100%; }
+}

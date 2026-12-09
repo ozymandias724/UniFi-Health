@@ -12,75 +12,8 @@
   .historical-selection { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
 }
 .historical-tabs { margin-block-start: var(--space-md); }
-.historical-selection-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  width: 100%;
-  padding: var(--space-md);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-.historical-selection-trigger:hover { background: var(--bg-subtle); }
-.historical-selection-trigger > svg { flex-shrink: 0; }
-.historical-selection-summary { display: grid; gap: var(--space-xs); min-width: 0; }
-.historical-summary-name { display: flex; align-items: center; gap: var(--space-sm); overflow-wrap: anywhere; }
-.historical-summary-dot { width: .625rem; height: .625rem; border-radius: 50%; flex-shrink: 0; }
-.historical-picker-content { display: grid; gap: var(--space-sm); }
-.historical-picker-list:not(:empty) { border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
-.historical-picker-list h3 { font-size: 1rem; }
-.historical-institution-selection {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-md);
-}
-.historical-institution-selection p,
-.historical-picker-note,
 .historical-empty-note {
   color: var(--text-secondary);
   font-size: .875rem;
-}
-.historical-empty-note {
   margin-block-start: var(--space-md);
-}
-
-.historical-institution-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  align-items: center;
-}
-
-.historical-institution-selection + .historical-institution-selection {
-  border-top: 1px solid var(--border-default);
-}
-
-.historical-institution-identity {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-.historical-institution-color {
-  flex: 0 0 4px;
-  border-radius: 4px;
-}
-
-@media (max-width: 600px) {
-  .historical-institution-selection { gap: var(--space-sm); padding: .75rem; }
-  .historical-institution-identity { flex: 1 1 100%; }
-  .historical-institution-actions { width: 100%; }
-}
-
-@media (min-width: 48rem) {
-  .historical-selection-summary { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
-  .historical-selection-summary > strong { flex-basis: 100%; }
 }

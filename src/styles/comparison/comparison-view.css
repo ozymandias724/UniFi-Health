@@ -51,8 +51,6 @@
     .comparison-results .comparison-empty-slot { grid-row: auto; }
   }
 }
-.comparison-results .comparison-remove { padding: var(--space-xs); min-width: 2.5rem; min-height: 2.5rem; }
-.comparison-results .comparison-remove:hover { background: var(--bg-subtle); }
 .comparison-results .revenue-coverage-grade span { order: 1; }
 
 /* Empty comparison slots trigger the shared responsive dialog. */

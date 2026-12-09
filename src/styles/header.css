@@ -79,23 +79,13 @@
 }
 
 /* A single button opens the shared picker at every viewport width. */
-.global-search-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
+.btn.global-search-trigger {
   min-height: 2.75rem;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: .875rem;
-  white-space: nowrap;
-  cursor: pointer;
 }
-.global-search-trigger:hover { background: var(--bg-subtle); color: var(--text-primary); }
-.global-search-trigger svg { flex-shrink: 0; }
+.btn.global-search-trigger:hover { color: var(--text-primary); }
 @media (width < 56rem) {
-  .global-search-trigger { width: 2.75rem; padding: 0; justify-content: center; }
+  .btn.global-search-trigger { width: 2.75rem; padding: 0; }
   .global-search-trigger span { display: none; }
 }

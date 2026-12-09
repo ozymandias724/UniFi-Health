@@ -37,7 +37,7 @@ function Header({ searchOpen, setSearchOpen }: { searchOpen: boolean; setSearchO
           title="Search institutions"
           autoFocus
           trigger={(
-            <button type="button" className="global-search-trigger" aria-label="Search institutions">
+            <button type="button" className="btn global-search-trigger" data-variant="secondary" aria-label="Search institutions">
               <Search size={20} aria-hidden="true" />
               <span>Search institutions...</span>
             </button>
