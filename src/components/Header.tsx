@@ -37,6 +37,7 @@ function Header() {
           open={searchOpen}
           onOpenChange={setSearchOpen}
           title="Search institutions"
+          autoFocus
           trigger={(
             <button type="button" className="global-search-trigger" aria-label="Search institutions">
               <Search size={20} aria-hidden="true" />

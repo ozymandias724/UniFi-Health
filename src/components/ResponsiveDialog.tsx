@@ -10,9 +10,10 @@ interface ResponsiveDialogProps {
   title: string;
   trigger: ReactElement;
   children: ReactNode;
+  autoFocus?: boolean;
 }
 
-export default function ResponsiveDialog({ open, onOpenChange, title, trigger, children }: ResponsiveDialogProps) {
+export default function ResponsiveDialog({ open, onOpenChange, title, trigger, children, autoFocus = false }: ResponsiveDialogProps) {
   const compact = useCompactDialog();
   const contentRef = useRef<HTMLDivElement>(null);
   const headingClass = "responsive-dialog-heading";
@@ -20,11 +21,15 @@ export default function ResponsiveDialog({ open, onOpenChange, title, trigger, c
 
   if (compact) {
     return (
-      <Drawer.Root open={open} onOpenChange={onOpenChange} handleOnly autoFocus={false}>
+      <Drawer.Root open={open} onOpenChange={onOpenChange} handleOnly autoFocus={autoFocus}>
         <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
         <Drawer.Portal>
           <Drawer.Overlay className="responsive-dialog-overlay" />
-          <Drawer.Content className="responsive-dialog responsive-dialog-drawer" aria-describedby={undefined}>
+          <Drawer.Content ref={contentRef} onOpenAutoFocus={(event) => {
+            if (!autoFocus) return;
+            const input = contentRef.current?.querySelector("input");
+            if (input) { event.preventDefault(); input.focus(); }
+          }} className="responsive-dialog responsive-dialog-drawer" aria-describedby={undefined}>
             <Drawer.Handle className="responsive-dialog-handle" />
             <div className={headingClass}>
               <Drawer.Title>{title}</Drawer.Title>

@@ -1,11 +1,12 @@
 import { useQueryStates } from "nuqs";
 import { comparisonUnitidsParser } from "../hooks/comparisonQueryParsers";
-import { useMemo, useRef } from "react";
+import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { reportingYearParser } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
-import InstitutionPicker, { type InstitutionPickerHandle } from "../components/InstitutionPicker";
+import ResponsiveDialog from "../components/ResponsiveDialog";
+import UniversitySearch from "../components/UniversitySearch";
 import ExpandableYearSelector from "../components/ExpandableYearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
@@ -25,7 +26,7 @@ function Compare() {
     year: reportingYearParser,
     unitids: comparisonUnitidsParser,
   }, { history: "push" });
-  const pickerRef = useRef<InstitutionPickerHandle>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
   const directory = useUniversityDirectory(year);
   const availableDirectory = useMemo(() => directory.status === "success"
@@ -75,25 +76,38 @@ function Compare() {
           />
         ))}
         {unitids.length < MAX_COMPARISON_SELECTIONS && (
-          <button type="button" className="comparison-empty-slot" onClick={() => pickerRef.current?.open()}>
-            <Plus size={32} aria-hidden="true" />
-            <strong>Add institution</strong>
-            <span>Search for a university</span>
-          </button>
+          <ResponsiveDialog
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            title="Add institution"
+            autoFocus
+            trigger={(
+              <button type="button" className="comparison-empty-slot">
+                <Plus size={32} aria-hidden="true" />
+                <strong>Add institution</strong>
+                <span>Search for a university</span>
+              </button>
+            )}
+          >
+            {availableDirectory.status === "success" ? (
+              <UniversitySearch
+                key={year}
+                universities={availableDirectory.data}
+                selectedUniversity={null}
+                dismissOnEscape={false}
+                onSelect={({ unitid }) => {
+                  setPickerOpen(false);
+                  if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
+                    updateSelection([...unitids, unitid]);
+                  }
+                }}
+              />
+            ) : availableDirectory.status === "error" ? (
+              <p role="alert">Unable to load university directory.</p>
+            ) : <p role="status">Loading university directory...</p>}
+          </ResponsiveDialog>
         )}
       </section>
-
-      <InstitutionPicker
-        ref={pickerRef}
-        title="Add institution"
-        directory={availableDirectory}
-        searchKey={year}
-        onSelect={({ unitid }) => {
-          if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
-            updateSelection([...unitids, unitid]);
-          }
-        }}
-      />
 
       {rows.length >= 2 && (
         <>
