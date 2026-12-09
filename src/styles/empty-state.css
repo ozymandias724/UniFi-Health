@@ -1,0 +1,25 @@
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+}
+.empty-state h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  text-wrap: balance;
+}
+.empty-state p {
+  max-width: 36rem;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}

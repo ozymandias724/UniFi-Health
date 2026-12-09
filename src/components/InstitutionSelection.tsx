@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, ChevronDown, X } from "lucide-react";
+import { Building2, ChevronDown, Plus, X } from "lucide-react";
 import { Link } from "react-router";
 import { profileLink } from "../utils/applicationUrl";
 import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
@@ -13,7 +13,7 @@ interface InstitutionSelectionProps {
   unitids: number[];
   directory: DataResult<University[]>;
   directoryYear: number;
-  institutionColors: ReadonlyMap<number, string>;
+  institutionColors?: ReadonlyMap<number, string>;
   profileYears: ReadonlyMap<number, number>;
   onChange: (ids: number[]) => void;
 }
@@ -30,17 +30,19 @@ export default function InstitutionSelection({ unitids, directory, directoryYear
       onOpenChange={setPickerOpen}
       title="Select institutions"
       trigger={(
-        <button type="button" className="institution-selection-trigger">
+        <button type="button" className={unitids.length === 0 ? "btn" : "institution-selection-trigger"} data-size={unitids.length === 0 ? "lg" : undefined}>
+          {unitids.length === 0 ? (<> <Plus size={20} aria-hidden="true" /> Select institutions </>) : (<>
           <span className="institution-selection-summary">
-            <strong>{unitids.length === 0 ? "Select institutions" : `${unitids.length} ${unitids.length === 1 ? "institution" : "institutions"} selected`}</strong>
+            <strong>{`${unitids.length} ${unitids.length === 1 ? "institution" : "institutions"} selected`}</strong>
             {unitids.map((id) => (
               <span className="institution-summary-name" key={id}>
-                <span className="institution-summary-dot" style={{ backgroundColor: institutionColors.get(id) }} aria-hidden="true" />
+                {institutionColors?.has(id) && <span className="institution-summary-dot" style={{ backgroundColor: institutionColors.get(id) }} aria-hidden="true" />}
                 {directory.status === "success" ? directory.data.find((institution) => institution.unitid === id)?.inst_name ?? `Institution ${id}` : `Institution ${id}`}
               </span>
             ))}
           </span>
           <ChevronDown size={20} aria-hidden="true" />
+          </>)}
         </button>
       )}
     >
@@ -48,6 +50,7 @@ export default function InstitutionSelection({ unitids, directory, directoryYear
         {unitids.length < MAX_COMPARISON_SELECTIONS && (
           availableDirectory.status === "success" ? (
             <UniversitySearch
+              key={directoryYear}
               universities={availableDirectory.data}
               selectedUniversity={null}
               dismissOnEscape={false}
@@ -74,11 +77,11 @@ export default function InstitutionSelection({ unitids, directory, directoryYear
           return (
             <div className="institution-selection-selection" key={id}>
               <div className="institution-selection-identity">
-                <span
+                {institutionColors?.has(id) && <span
                   className="institution-selection-color"
                   style={{ backgroundColor: institutionColors.get(id) }}
                   aria-hidden="true"
-                />
+                />}
                 <div>
                   <h3>{selected?.inst_name ?? `Institution ${id}`}</h3>
                   {selected && (
@@ -87,7 +90,7 @@ export default function InstitutionSelection({ unitids, directory, directoryYear
                     </p>
                   )}
                   {!selected && directory.status === "success" && (
-                    <p>Not listed in the latest directory.</p>
+                    <p>Not listed in the {directoryYear} directory.</p>
                   )}
                   {directory.status === "loading" && (
                     <p role="status">Loading institution details...</p>

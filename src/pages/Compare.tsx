@@ -1,14 +1,13 @@
+import { Columns2 } from "lucide-react";
+import EmptyState from "../components/EmptyState";
 import { parseAsStringLiteral, useQueryStates } from "nuqs";
 import * as Tabs from "@radix-ui/react-tabs";
 import "../styles/profile-tabs.css";
 import { comparisonUnitidsParser } from "../hooks/comparisonQueryParsers";
-import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { useMemo } from "react";
 import { reportingYearParser } from "../hooks/useReportingYear";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
-import { MAX_COMPARISON_SELECTIONS } from "../config/comparison";
-import ResponsiveDialog from "../components/ResponsiveDialog";
-import UniversitySearch from "../components/UniversitySearch";
+import InstitutionSelection from "../components/InstitutionSelection";
 import YearSelector from "../components/YearSelector";
 import { useComparisonUniversities } from "../hooks/useComparisonUniversities";
 
@@ -32,12 +31,16 @@ function Compare() {
     unitids: comparisonUnitidsParser,
     tab: comparisonTabParser,
   }, { history: "push" });
-  const [pickerOpen, setPickerOpen] = useState(false);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
   const directory = useUniversityDirectory(year);
-  const availableDirectory = useMemo(() => directory.status === "success"
-    ? { ...directory, data: directory.data.filter(({ unitid }) => !unitids.includes(unitid)) }
-    : directory, [directory, unitids]);
+  const profileYears = new Map<number, number>();
+  if (directory.status === "success") {
+    for (const id of unitids) {
+      if (directory.data.some((institution) => institution.unitid === id)) {
+        profileYears.set(id, year);
+      }
+    }
+  }
 
   function updateSelection(nextUnitids: number[]) {
     void setComparison({ year, unitids: nextUnitids.length ? nextUnitids : null,
@@ -58,11 +61,31 @@ function Compare() {
 
   return (
     <main className="main comparison-view">
-      <section className="page-header" aria-label="Comparison controls">
+      <header className="page-header">
         <h1>Compare Universities</h1>
-        <YearSelector />
+      </header>
+      <section className={unitids.length === 0 ? "comparison-selection comparison-selection-empty" : "comparison-selection"} aria-label="Comparison selection">
+        {unitids.length === 0 && (
+          <EmptyState
+            icon={<Columns2 size={36} />}
+            title="How do universities compare?"
+            description="Explore the financial differences between up to four institutions within the same reporting year."
+          />
+        )}
+        <InstitutionSelection
+          unitids={unitids}
+          directory={directory}
+          directoryYear={year}
+          profileYears={profileYears}
+          onChange={updateSelection}
+        />
+        {unitids.length > 0 && (
+          <div className="comparison-year-control">
+            <YearSelector />
+          </div>
+        )}
       </section>
-
+      {unitids.length > 0 && (
       <Tabs.Root className="comparison-tabs" value={unitids.length >= 2 ? tab : "overview"}
         activationMode="manual" onValueChange={(value) => {
           const next = COMPARISON_TABS.find((item) => item === value);
@@ -81,42 +104,9 @@ function Compare() {
             {results.map((result) => (
               <ComparisonCard
                 key={result.selection.unitid}
-                onRemove={() => updateSelection(unitids.filter((id) => id !== result.selection.unitid))}
                 {...result}
               />
             ))}
-            {unitids.length < MAX_COMPARISON_SELECTIONS && (
-              <ResponsiveDialog
-                open={pickerOpen}
-                onOpenChange={setPickerOpen}
-                title="Add institution"
-                autoFocus
-                trigger={(
-                  <button type="button" className="comparison-empty-slot">
-                    <Plus size={32} aria-hidden="true" />
-                    <strong>Add institution</strong>
-                    <span>Search for a university</span>
-                  </button>
-                )}
-              >
-                {availableDirectory.status === "success" ? (
-                  <UniversitySearch
-                    key={year}
-                    universities={availableDirectory.data}
-                    selectedUniversity={null}
-                    dismissOnEscape={false}
-                    onSelect={({ unitid }) => {
-                      setPickerOpen(false);
-                      if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
-                        updateSelection([...unitids, unitid]);
-                      }
-                    }}
-                  />
-                ) : availableDirectory.status === "error" ? (
-                  <p role="alert">Unable to load university directory.</p>
-                ) : <p role="status">Loading university directory...</p>}
-              </ResponsiveDialog>
-            )}
           </section>
 
         </Tabs.Content>
@@ -170,6 +160,7 @@ function Compare() {
           ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
         </Tabs.Content>
       </Tabs.Root>
+      )}
     </main>
   );
 }

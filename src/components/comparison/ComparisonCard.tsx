@@ -1,11 +1,10 @@
-import { X } from "lucide-react";
 import ViewProfileButton from "../financial-overview/ViewProfileButton";
 import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
 import FinancialSnapshotCard from "../financial-overview/FinancialSnapshotCard";
 import type { ComparisonResult } from "../../types/comparison";
 import RevenueCoverageDonut from "../financial-overview/RevenueCoverageDonut";
 
-function ComparisonCard({ selection, university, finances, onRemove }: ComparisonResult & { onRemove: () => void }) {
+function ComparisonCard({ selection, university, finances }: ComparisonResult) {
   const institution = university.status === "success" ? university.data : null;
 
   return (
@@ -13,12 +12,6 @@ function ComparisonCard({ selection, university, finances, onRemove }: Compariso
       name={institution?.inst_name ?? `Institution ${selection.unitid}`}
       location={institution ? `${institution.city}, ${institution.state_abbr}` : undefined}
       year={selection.year}
-      headerAction={
-        <button type="button" className="btn" data-size="icon" data-variant="ghost" onClick={onRemove}
-          aria-label={`Remove ${institution?.inst_name ?? `institution ${selection.unitid}`} from comparison`}>
-          <X size={18} aria-hidden="true" />
-        </button>
-      }
       actions={institution && <ViewProfileButton {...selection} />}
     >
       {university.status === "loading" || university.status === "idle" ? (

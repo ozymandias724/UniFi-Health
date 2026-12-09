@@ -66,3 +66,27 @@
   .institution-selection-summary { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
   .institution-selection-summary > strong { flex-basis: 100%; }
 }
+
+/* Shared comparison page controls. */
+.page-header + .comparison-selection { margin-block-start: var(--space-md); }
+.comparison-selection { display: grid; gap: var(--space-sm); }
+@media (min-width: 48rem) {
+  .comparison-selection { grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr); }
+}
+.comparison-year-control {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-sm);
+}
+.comparison-year-control .year-selector { margin: 0; gap: var(--space-sm); }
+
+/* Keep the picker mounted as the page transitions between empty and populated states. */
+.comparison-selection.comparison-selection-empty {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-lg);
+  padding-block: clamp(var(--space-xl), 8vw, 6rem);
+}

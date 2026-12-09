@@ -1,3 +1,5 @@
+import { History } from "lucide-react";
+import EmptyState from "../components/EmptyState";
 import * as Tabs from "@radix-ui/react-tabs";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import "../styles/profile-tabs.css";
@@ -64,10 +66,17 @@ function HistoricalCompare() {
         <h1>Historical Compare</h1>
       </header>
       <section
-        className="historical-selection"
+        className={unitids.length === 0 ? "comparison-selection comparison-selection-empty" : "comparison-selection"}
         id="historical-overview"
         aria-label="Historical comparison selection"
       >
+        {unitids.length === 0 && (
+          <EmptyState
+            icon={<History size={36} />}
+            title="How have universities changed?"
+            description="Explore a decade of financial performance for one or more institutions."
+          />
+        )}
         <InstitutionSelection
           unitids={unitids}
           directory={directory}
@@ -76,19 +85,15 @@ function HistoricalCompare() {
           profileYears={profileYears}
           onChange={updateSelection}
         />
-        <ReportingPeriodDialog
+        {unitids.length > 0 && <ReportingPeriodDialog
           from={startYear}
           to={endYear}
           onChange={(from, to) => {
             void setQuery({ from, to });
           }}
-        />
+        />}
       </section>
-      {unitid === null ? (
-        <p className="historical-empty-note">
-          Select an institution to explore its financial history.
-        </p>
-      ) : (
+      {unitid !== null && (
         <Tabs.Root className="historical-tabs" value={tab} activationMode="manual"
           onValueChange={(value) => {
             const next = HISTORY_TABS.find((item) => item === value);
