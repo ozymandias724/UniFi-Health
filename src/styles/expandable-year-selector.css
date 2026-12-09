@@ -26,5 +26,5 @@
 .expandable-year-endpoints { color: var(--text-secondary); font-size: .875rem; }
 @media (max-width: 600px) {
   .expandable-year-selector { position: static; }
-  .comparison-toolbar:has(.expandable-year-selector) { position: relative; }
+  .page-header:has(.expandable-year-selector) { position: relative; }
 }

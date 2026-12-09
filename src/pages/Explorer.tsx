@@ -108,7 +108,7 @@ function Explorer({ onSearch }: { onSearch: () => void }) {
       {hasValidUnitid && (
         <section className="explorer-profile" aria-label="Financial profile">
           {selectedUniversity && (
-            <header className="explorer-profile-header">
+            <header className="page-header explorer-profile-header">
               <div>
                 <h1>{selectedUniversity.inst_name}</h1>
                 <p>{selectedUniversity.city}, {selectedUniversity.state_abbr}</p>
@@ -127,23 +127,23 @@ function Explorer({ onSearch }: { onSearch: () => void }) {
             const next = PROFILE_TABS.find((item) => item === value);
             if (next) void setTab(next);
           }}>
-            <Tabs.List className="profile-tabs" aria-label="Financial profile sections">
+            <Tabs.List className="content-tabs" aria-label="Financial profile sections">
               <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
               <Tabs.Trigger value="history">History</Tabs.Trigger>
               <Tabs.Trigger value="breakdown">Breakdown</Tabs.Trigger>
               <Tabs.Trigger value="data">Financial Data</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content className="profile-tab-content" value="overview">
+            <Tabs.Content className="content-tab-panel" value="overview">
               {selectedUniversity && finances && (
                 <FinancialSnapshotCard name="Financial Snapshot" year={year}>
                   <FinancialOverview finances={finances} />
                 </FinancialSnapshotCard>
               )}
             </Tabs.Content>
-            <Tabs.Content className="profile-tab-content" value="history">
+            <Tabs.Content className="content-tab-panel" value="history">
               <FinancialHistory unitid={unitid} />
             </Tabs.Content>
-            <Tabs.Content className="profile-tab-content" value="breakdown">
+            <Tabs.Content className="content-tab-panel" value="breakdown">
               {finances && (
                 <section className="financial-breakdown-group">
                   <h2>Revenue and Expenditure Breakdown</h2>
@@ -158,7 +158,7 @@ function Explorer({ onSearch }: { onSearch: () => void }) {
                 </section>
               )}
             </Tabs.Content>
-            <Tabs.Content className="profile-tab-content" value="data">
+            <Tabs.Content className="content-tab-panel" value="data">
               {finances && <UniversityFinances finances={finances} variables={variables} />}
             </Tabs.Content>
           </Tabs.Root>

@@ -68,7 +68,7 @@ function HistoricalCompare() {
 
   return (
     <main className="main historical-compare">
-      <header className="comparison-toolbar">
+      <header className="page-header">
         <h1>Historical Compare</h1>
       </header>
       <section
@@ -200,13 +200,13 @@ function HistoricalCompare() {
             const next = HISTORY_TABS.find((item) => item === value);
             if (next) void setTab(next);
           }}>
-          <Tabs.List className="profile-tabs" aria-label="Historical comparison sections">
+          <Tabs.List className="content-tabs" aria-label="Historical comparison sections">
             <Tabs.Trigger value="performance">Performance</Tabs.Trigger>
             <Tabs.Trigger value="position">Position</Tabs.Trigger>
             <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
           </Tabs.List>
           {HISTORY_TABS.map((section) => (
-            <Tabs.Content key={section} value={section} className="profile-tab-content">
+            <Tabs.Content key={section} value={section} className="content-tab-panel">
               {tab === section && (unitids.length === 1 ? (
                   <IndividualHistory
                     section={section}

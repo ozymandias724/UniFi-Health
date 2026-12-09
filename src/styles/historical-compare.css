@@ -1,7 +1,4 @@
-.main.historical-compare {
-  padding-block: var(--space-md);
-}
-.historical-compare .comparison-toolbar + .historical-selection {
+.historical-compare .page-header + .historical-selection {
   margin-block-start: var(--space-md);
 }
 .historical-compare [id] {

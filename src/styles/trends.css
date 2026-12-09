@@ -1,5 +1,5 @@
 .trends > .reporting-period-trigger {
-  margin-block: var(--space-lg);
+  margin-block: var(--space-md);
   max-width: 24rem;
 }
 .trends :is(select, input[type="search"]) {

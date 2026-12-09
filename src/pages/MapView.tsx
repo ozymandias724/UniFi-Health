@@ -69,9 +69,9 @@ function MapView() {
     <main className="main map-page">
       <section className="map-view">
         <div className="container">
-          <div className="map-toolbar">
+          <div className="page-header">
             <h1>University Map</h1>
-            <div className="map-toolbar-controls">
+            <div className="page-actions">
               <ResponsiveDialog
                 open={searchOpen}
                 onOpenChange={setSearchOpen}

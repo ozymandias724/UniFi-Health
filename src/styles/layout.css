@@ -26,9 +26,9 @@
 
 .main {
   flex: 1;
-  width: min(calc(100% - max(var(--shell-gutter), env(safe-area-inset-left, 0px)) - max(var(--shell-gutter), env(safe-area-inset-right, 0px))), var(--shell-width));
+  width: min(calc(100% - max(var(--shell-gutter), env(safe-area-inset-left, 0px)) - max(var(--shell-gutter), env(safe-area-inset-right, 0px))), var(--page-width, var(--shell-width)));
   margin-inline: auto;
-  padding-block: clamp(var(--space-xl), 5vw, var(--space-2xl));
+  padding-block: clamp(var(--space-lg), 3vw, var(--space-xl)) var(--space-xl);
 }
 
 /* Direct sibling sections get consistent vertical rhythm, not nested sections. */
@@ -36,22 +36,29 @@
   margin-block-start: clamp(var(--space-xl), 4vw, var(--space-2xl));
 }
 
-/* Page introductions are centered without changing reusable component markup. */
-.intro {
-  text-align: center;
+/* Shared page anatomy; page-specific arrangements remain local. */
+.main.comparison-view { --page-width: 90rem; }
+.page-header,
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.page-header h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); min-width: 0; }
+.page-header .year-selector { margin: 0; gap: var(--space-sm); }
+.page-header-intro { display: grid; }
+.page-header-intro p { color: var(--text-secondary); }
+@media (max-width: 600px) {
+  .page-actions { width: 100%; }
 }
 
-.intro p {
-  margin-block-start: var(--space-sm);
-  color: var(--text-secondary);
-}
-
-/* Compact Explorer controls; other pages retain their existing introductions. */
-.main.explorer { padding-block: var(--space-md); }
-.explorer-toolbar { display: grid; gap: var(--space-sm); }
+/* Explorer-specific layout. */
+.explorer-toolbar { display: grid; gap: var(--space-md); }
 
 .main.explorer > section + section { margin-block-start: var(--space-lg); }
-.main.explorer > .explorer-toolbar + section { margin-block-start: var(--space-md); }
+.main.explorer > .explorer-toolbar + section { margin-block-start: var(--space-lg); }
 .explorer .financial-snapshot-footer { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 
 /* Center the landing introduction in the available application shell. */
@@ -64,10 +71,6 @@
 .explorer-intro h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); text-wrap: balance; }
 .explorer-intro p { max-width: 36rem; margin: var(--space-md) auto 0; color: var(--text-secondary); text-wrap: pretty; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-@media (max-width: 600px) {
-  .main { padding-block: var(--space-lg); }
-}
 
 .explorer-search-trigger {
   display: inline-flex;

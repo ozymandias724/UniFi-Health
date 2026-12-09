@@ -1,4 +1,6 @@
-import { useQueryStates } from "nuqs";
+import { parseAsStringLiteral, useQueryStates } from "nuqs";
+import * as Tabs from "@radix-ui/react-tabs";
+import "../styles/profile-tabs.css";
 import { comparisonUnitidsParser } from "../hooks/comparisonQueryParsers";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
@@ -21,10 +23,14 @@ import PerStudentFinanceChart from "../components/charts/PerStudentFinanceChart"
 
 import ComparisonCard from "../components/comparison/ComparisonCard";
 
+const COMPARISON_TABS = ["overview", "performance", "position", "scale"] as const;
+const comparisonTabParser = parseAsStringLiteral(COMPARISON_TABS).withDefault("overview");
+
 function Compare() {
-  const [{ year, unitids }, setComparison] = useQueryStates({
+  const [{ year, unitids, tab }, setComparison] = useQueryStates({
     year: reportingYearParser,
     unitids: comparisonUnitidsParser,
+    tab: comparisonTabParser,
   }, { history: "push" });
   const [pickerOpen, setPickerOpen] = useState(false);
   const selections = useMemo(() => unitids.map((unitid) => ({ unitid, year })), [unitids, year]);
@@ -34,7 +40,9 @@ function Compare() {
     : directory, [directory, unitids]);
 
   function updateSelection(nextUnitids: number[]) {
-    void setComparison({ year, unitids: nextUnitids.length ? nextUnitids : null });
+    void setComparison({ year, unitids: nextUnitids.length ? nextUnitids : null,
+      ...(nextUnitids.length < 2 ? { tab: null } : {}),
+    });
   }
 
   const results = useComparisonUniversities(selections);
@@ -50,67 +58,70 @@ function Compare() {
 
   return (
     <main className="main comparison-view">
-      <section className="comparison-toolbar" aria-label="Comparison controls">
+      <section className="page-header" aria-label="Comparison controls">
         <h1>Compare Universities</h1>
         <ExpandableYearSelector />
       </section>
 
-      {rows.length >= 2 && (
-        <nav
-          className="comparison-section-nav"
-          aria-label="Comparison sections"
-        >
-          <a href="#comparison-overview">Overview</a>
-          <a href="#performance-heading">Performance</a>
-          <a href="#position-heading">Position</a>
-          <a href="#scale-heading">Scale</a>
-        </nav>
-      )}
-
-      <section className="comparison-results" id="comparison-overview">
-        {results.map((result) => (
-          <ComparisonCard
-            key={result.selection.unitid}
-            onRemove={() => updateSelection(unitids.filter((id) => id !== result.selection.unitid))}
-            {...result}
-          />
-        ))}
-        {unitids.length < MAX_COMPARISON_SELECTIONS && (
-          <ResponsiveDialog
-            open={pickerOpen}
-            onOpenChange={setPickerOpen}
-            title="Add institution"
-            autoFocus
-            trigger={(
-              <button type="button" className="comparison-empty-slot">
-                <Plus size={32} aria-hidden="true" />
-                <strong>Add institution</strong>
-                <span>Search for a university</span>
-              </button>
-            )}
-          >
-            {availableDirectory.status === "success" ? (
-              <UniversitySearch
-                key={year}
-                universities={availableDirectory.data}
-                selectedUniversity={null}
-                dismissOnEscape={false}
-                onSelect={({ unitid }) => {
-                  setPickerOpen(false);
-                  if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
-                    updateSelection([...unitids, unitid]);
-                  }
-                }}
-              />
-            ) : availableDirectory.status === "error" ? (
-              <p role="alert">Unable to load university directory.</p>
-            ) : <p role="status">Loading university directory...</p>}
-          </ResponsiveDialog>
+      <Tabs.Root className="comparison-tabs" value={unitids.length >= 2 ? tab : "overview"}
+        activationMode="manual" onValueChange={(value) => {
+          const next = COMPARISON_TABS.find((item) => item === value);
+          if (next) void setComparison({ tab: next });
+        }}>
+        {unitids.length >= 2 && (
+          <Tabs.List className="content-tabs" aria-label="Comparison sections">
+            <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
+            <Tabs.Trigger value="performance">Performance</Tabs.Trigger>
+            <Tabs.Trigger value="position">Position</Tabs.Trigger>
+            <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
+          </Tabs.List>
         )}
-      </section>
+        <Tabs.Content value="overview" className="content-tab-panel">
+          <section className="comparison-results">
+            {results.map((result) => (
+              <ComparisonCard
+                key={result.selection.unitid}
+                onRemove={() => updateSelection(unitids.filter((id) => id !== result.selection.unitid))}
+                {...result}
+              />
+            ))}
+            {unitids.length < MAX_COMPARISON_SELECTIONS && (
+              <ResponsiveDialog
+                open={pickerOpen}
+                onOpenChange={setPickerOpen}
+                title="Add institution"
+                autoFocus
+                trigger={(
+                  <button type="button" className="comparison-empty-slot">
+                    <Plus size={32} aria-hidden="true" />
+                    <strong>Add institution</strong>
+                    <span>Search for a university</span>
+                  </button>
+                )}
+              >
+                {availableDirectory.status === "success" ? (
+                  <UniversitySearch
+                    key={year}
+                    universities={availableDirectory.data}
+                    selectedUniversity={null}
+                    dismissOnEscape={false}
+                    onSelect={({ unitid }) => {
+                      setPickerOpen(false);
+                      if (!unitids.includes(unitid) && unitids.length < MAX_COMPARISON_SELECTIONS) {
+                        updateSelection([...unitids, unitid]);
+                      }
+                    }}
+                  />
+                ) : availableDirectory.status === "error" ? (
+                  <p role="alert">Unable to load university directory.</p>
+                ) : <p role="status">Loading university directory...</p>}
+              </ResponsiveDialog>
+            )}
+          </section>
 
-      {rows.length >= 2 && (
-        <>
+        </Tabs.Content>
+        <Tabs.Content value="performance" className="content-tab-panel">
+          {rows.length >= 2 ? (
           <section
             className="comparison-chart-group"
             aria-labelledby="performance-heading"
@@ -127,6 +138,10 @@ function Compare() {
               revenue as a percentage of expenses.
             </p>
           </section>
+          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
+        </Tabs.Content>
+        <Tabs.Content value="position" className="content-tab-panel">
+          {rows.length >= 2 ? (
           <section
             className="comparison-chart-group"
             aria-labelledby="position-heading"
@@ -138,6 +153,10 @@ function Compare() {
               <NetAssetsChart rows={rows} />
             </div>
           </section>
+          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
+        </Tabs.Content>
+        <Tabs.Content value="scale" className="content-tab-panel">
+          {rows.length >= 2 ? (
           <section
             className="comparison-chart-group"
             aria-labelledby="scale-heading"
@@ -148,8 +167,9 @@ function Compare() {
               <PerStudentFinanceChart rows={rows} />
             </div>
           </section>
-        </>
-      )}
+          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
+        </Tabs.Content>
+      </Tabs.Root>
     </main>
   );
 }
