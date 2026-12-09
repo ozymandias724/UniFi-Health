@@ -1,3 +1,4 @@
+import { adaptiveChartDomain } from "../../utils/adaptiveChartDomain";
 import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -21,7 +22,7 @@ function InstitutionalScaleHistory({ rows }: { rows: ReturnType<typeof buildFina
             <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
-              <YAxis fontSize={13} width={68} tickFormatter={integerTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
+              <YAxis fontSize={13} width={68} tickFormatter={integerTick} domain={(range) => adaptiveChartDomain(range)} />
               <Tooltip formatter={integerTooltip} />
               <Line type="linear" dataKey="fte" name="FTE enrollment" stroke="var(--chart-primary)" strokeWidth={2} connectNulls={false} isAnimationActive={false} />
             </LineChart>
@@ -36,7 +37,7 @@ function InstitutionalScaleHistory({ rows }: { rows: ReturnType<typeof buildFina
             <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
-              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
+              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={(range) => adaptiveChartDomain(range)} />
               <Tooltip formatter={moneyTooltip} />
               <Legend />
               <Line type="linear" dataKey="revenuePerFte" name="Revenue per FTE" stroke="var(--chart-primary)" strokeWidth={2} connectNulls={false} isAnimationActive={false} />

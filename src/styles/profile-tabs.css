@@ -39,3 +39,8 @@
   .explorer-profile-header .year-selector { width: 100%; }
   .explorer-profile-actions .btn { flex: 1 1 8rem; }
 }
+
+/* Separate complete overview groups without changing individual chart grids. */
+.explorer-profile .content-tab-panel > * + *,
+.comparison-tabs .content-tab-panel > * + *,
+.historical-tabs .content-tab-panel > * + * { margin-block-start: var(--space-xl); }

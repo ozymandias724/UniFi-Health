@@ -4,7 +4,7 @@ import FinancialPerformanceHistory from "./FinancialPerformanceHistory";
 import type { buildFinancialHistory } from "../../utils/buildFinancialHistory";
 
 interface IndividualHistoryProps {
-  section: "performance" | "position" | "scale";
+  section: "overview" | "performance" | "position" | "scale";
   rows: ReturnType<typeof buildFinancialHistory>;
   startYear: number;
   endYear: number;
@@ -28,7 +28,7 @@ function IndividualHistory({
     { id: "performance", title: "Financial Performance", content: <FinancialPerformanceHistory rows={rows} /> },
     { id: "position", title: "Financial Position", content: <FinancialPositionHistory rows={rows} /> },
     { id: "scale", title: "Institutional Scale", content: <InstitutionalScaleHistory rows={rows} /> },
-  ].filter(({ id }) => id === section);
+  ].filter(({ id }) => section === "overview" || id === section);
 
   return (
     <>

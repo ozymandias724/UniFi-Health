@@ -1,22 +1,27 @@
 /* Shared chart presentation, independent of page. */
 .finance-metric-chart {
   min-width: 0; display: flex; flex-direction: column; gap: var(--space-sm);
-  padding: var(--space-md); border: 1px solid var(--border-default);
+  padding: clamp(var(--space-md), 2vw, var(--space-lg)); border: 1px solid var(--border-default);
   border-radius: var(--radius-lg); background: var(--bg-panel);
 }
-.finance-metric-chart h3 { font-size: 1.15rem; }
-.finance-metric-chart p { font-size: .875rem; color: var(--text-secondary); }
+.finance-metric-chart h3 { font-size: 1.15rem; line-height: 1.3; }
+.finance-metric-chart p { font-size: .875rem; line-height: 1.5; color: var(--text-secondary); }
 .finance-chart-scroll { overflow-x: auto; min-width: 0; }
 .finance-chart-plot { min-width: 0; }
 /* Shared Cartesian chart presentation. */
-:is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick text { fill: var(--text-primary); font-size: 13px; }
-:is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .65; stroke-dasharray: 3 3; }
+:is(.finance-metric-chart, .category-chart) :is(.recharts-cartesian-axis-tick-value, .recharts-cartesian-axis-tick text) { fill: var(--text-primary); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+:is(.finance-metric-chart, .category-chart) .recharts-cartesian-grid line { stroke: var(--border-default); stroke-opacity: .5; stroke-dasharray: 3 3; }
 :is(.finance-metric-chart, .category-chart) .recharts-legend-item-text {
-  font-size: .8125rem;
+  font-size: .875rem;
   color: var(--text-primary) !important;
 }
 :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-line,
 :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick-line { stroke: var(--border-default); }
+
+/* Keep wrapped legends readable without changing series colors. */
+:is(.finance-metric-chart, .category-chart) .recharts-legend-item {
+  line-height: 1.65;
+}
 
 /* Bar tooltip cursors are filled shapes; leave line-chart cursors alone. */
 :is(.finance-metric-chart, .category-chart) :is(rect, .recharts-rectangle).recharts-tooltip-cursor {
@@ -35,8 +40,17 @@
   background-color: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
   color: var(--text-primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md) !important;
+  font-size: .875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   box-shadow: var(--shadow-elevation-1);
+}
+
+.recharts-default-tooltip .recharts-tooltip-label {
+  font-weight: 600;
+  margin-bottom: var(--space-xs) !important;
 }
 
 .recharts-default-tooltip .recharts-tooltip-item {
@@ -62,5 +76,5 @@
 
 @media (max-width: 600px) {
   .finance-metric-chart { padding: .75rem; }
-  :is(.finance-metric-chart, .category-chart) .recharts-cartesian-axis-tick text { font-size: 11px; }
+  :is(.finance-metric-chart, .category-chart) :is(.recharts-cartesian-axis-tick-value, .recharts-cartesian-axis-tick text) { font-size: .75rem; }
 }

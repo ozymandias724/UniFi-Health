@@ -1,3 +1,4 @@
+import { adaptiveChartDomain } from "../../utils/adaptiveChartDomain";
 import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   Bar,
@@ -54,10 +55,7 @@ function FinancialPerformanceHistory({
                   fontSize={13}
                   width={68}
                   tickFormatter={moneyTick}
-                  domain={[
-                    (min: number) => Math.min(0, min),
-                    (max: number) => Math.max(0, max),
-                  ]}
+                  domain={(range) => adaptiveChartDomain(range)}
                 />
                 <Tooltip formatter={moneyTooltip} />
                 <Legend />
@@ -141,7 +139,7 @@ function FinancialPerformanceHistory({
                     fontSize={13}
                     width={52}
                     tickFormatter={percentTick}
-                    domain={[0, (max: number) => Math.max(100, max)]}
+                    domain={(range) => adaptiveChartDomain(range, 100)}
                   />
                   <Tooltip
                     formatter={percentTooltip}

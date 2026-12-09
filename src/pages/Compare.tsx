@@ -99,66 +99,73 @@ function Compare() {
             <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
           </Tabs.List>
         )}
-        <Tabs.Content value="overview" className="content-tab-panel">
-          <section className="comparison-results">
-            {results.map((result) => (
-              <ComparisonCard
-                key={result.selection.unitid}
-                {...result}
-              />
-            ))}
-          </section>
-
-        </Tabs.Content>
-        <Tabs.Content value="performance" className="content-tab-panel">
-          {rows.length >= 2 ? (
-          <section
-            className="comparison-chart-group"
-            aria-labelledby="performance-heading"
-          >
-            <h2 id="performance-heading">Financial Performance</h2>
-            <div className="comparison-chart-grid">
-              <RevenueExpenseChart rows={rows} />
-              <RevenueCoverageChart rows={rows} />
-            </div>
-            <p className="comparison-note">
-              These compare reported totals, not net income or overall
-              institutional financial health. Expense-to-revenue ratios show
-              expenses as a percentage of revenue; revenue coverage shows
-              revenue as a percentage of expenses.
-            </p>
-          </section>
-          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
-        </Tabs.Content>
-        <Tabs.Content value="position" className="content-tab-panel">
-          {rows.length >= 2 ? (
-          <section
-            className="comparison-chart-group"
-            aria-labelledby="position-heading"
-          >
-            <h2 id="position-heading">Financial Position</h2>
-            <div className="comparison-chart-grid">
-              <AssetsLiabilitiesChart rows={rows} />
-              <LiabilitiesAssetsRatioChart rows={rows} />
-              <NetAssetsChart rows={rows} />
-            </div>
-          </section>
-          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
-        </Tabs.Content>
-        <Tabs.Content value="scale" className="content-tab-panel">
-          {rows.length >= 2 ? (
-          <section
-            className="comparison-chart-group"
-            aria-labelledby="scale-heading"
-          >
-            <h2 id="scale-heading">Institutional Scale</h2>
-            <div className="comparison-chart-grid">
-              <EnrollmentChart rows={rows} />
-              <PerStudentFinanceChart rows={rows} />
-            </div>
-          </section>
-          ) : <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>}
-        </Tabs.Content>
+        {COMPARISON_TABS.map((section) => (
+          <Tabs.Content key={section} value={section} className="content-tab-panel">
+            {(unitids.length < 2 ? "overview" : tab) === section && (
+              <>
+                {section === "overview" && (
+                  <section className="comparison-results">
+                    {results.map((result) => (
+                      <ComparisonCard
+                        key={result.selection.unitid}
+                        {...result}
+                      />
+                    ))}
+                  </section>
+                )}
+                {rows.length >= 2 ? (
+                  <>
+                    {(section === "overview" || section === "performance") && (
+                      <section
+                        className="comparison-chart-group"
+                        aria-labelledby="performance-heading"
+                      >
+                        <h2 id="performance-heading">Financial Performance</h2>
+                        <div className="comparison-chart-grid">
+                          <RevenueExpenseChart rows={rows} />
+                          <RevenueCoverageChart rows={rows} />
+                        </div>
+                        <p className="comparison-note">
+                          These compare reported totals, not net income or overall
+                          institutional financial health. Expense-to-revenue ratios show
+                          expenses as a percentage of revenue; revenue coverage shows
+                          revenue as a percentage of expenses.
+                        </p>
+                      </section>
+                    )}
+                    {(section === "overview" || section === "position") && (
+                      <section
+                        className="comparison-chart-group"
+                        aria-labelledby="position-heading"
+                      >
+                        <h2 id="position-heading">Financial Position</h2>
+                        <div className="comparison-chart-grid">
+                          <AssetsLiabilitiesChart rows={rows} />
+                          <LiabilitiesAssetsRatioChart rows={rows} />
+                          <NetAssetsChart rows={rows} />
+                        </div>
+                      </section>
+                    )}
+                    {(section === "overview" || section === "scale") && (
+                      <section
+                        className="comparison-chart-group"
+                        aria-labelledby="scale-heading"
+                      >
+                        <h2 id="scale-heading">Institutional Scale</h2>
+                        <div className="comparison-chart-grid">
+                          <EnrollmentChart rows={rows} />
+                          <PerStudentFinanceChart rows={rows} />
+                        </div>
+                      </section>
+                    )}
+                  </>
+                ) : unitids.length >= 2 && (
+                  <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>
+                )}
+              </>
+            )}
+          </Tabs.Content>
+        ))}
       </Tabs.Root>
       )}
     </main>

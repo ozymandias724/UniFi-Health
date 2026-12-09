@@ -48,7 +48,7 @@
   place-items: center;
   pointer-events: none;
 }
-.revenue-coverage-center strong { font-size: 1.5rem; }
+.revenue-coverage-center strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .revenue-coverage-figure figcaption { font-size: .8rem; color: var(--text-secondary); text-align: center; }
 .revenue-coverage-figures { grid-area: figures; text-align: center; display: grid; gap: var(--space-sm); margin: 0; min-width: 0; border-inline: 1px solid var(--border-default); padding-inline: var(--space-md); }
 .revenue-coverage-figures dt { color: var(--text-secondary); font-size: .8rem; }

@@ -1,3 +1,4 @@
+import { adaptiveChartDomain } from "../../utils/adaptiveChartDomain";
 import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -20,7 +21,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
             <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
-              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
+              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={(range) => adaptiveChartDomain(range)} />
               <Tooltip formatter={moneyTooltip} />
               <Legend />
               <Line type="linear" dataKey="assets" name="Assets" stroke="var(--chart-primary)" strokeWidth={2} connectNulls={false} isAnimationActive={false} />
@@ -37,7 +38,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
             <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
-              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} />
+              <YAxis fontSize={13} width={68} tickFormatter={moneyTick} domain={(range) => adaptiveChartDomain(range, 0)} />
               <Tooltip formatter={moneyTooltip} />
               <ReferenceLine y={0} stroke="var(--text-secondary)" />
               <Line type="linear" dataKey="netAssets" name="Net assets" stroke="var(--chart-primary)" strokeWidth={2} connectNulls={false} isAnimationActive={false} />
@@ -53,7 +54,7 @@ function FinancialPositionHistory({ rows }: { rows: ReturnType<typeof buildFinan
             <LineChart data={rows} margin={STANDARD_CHART_MARGIN}>
               <CartesianGrid />
               <XAxis dataKey="year" fontSize={13} />
-              <YAxis fontSize={13} width={52} tickFormatter={percentTick} domain={[0, (max: number) => Math.max(100, max)]} />
+              <YAxis fontSize={13} width={52} tickFormatter={percentTick} domain={(range) => adaptiveChartDomain(range, 100)} />
               <Tooltip formatter={percentTooltip} />
               <ReferenceLine y={100} stroke="var(--text-secondary)" strokeDasharray="4 4" />
               <Line type="linear" dataKey="liabilitiesAssetsRatio" name="Liabilities / assets" stroke="var(--chart-primary)" strokeWidth={2} connectNulls={false} isAnimationActive={false} />

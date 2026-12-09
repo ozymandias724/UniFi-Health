@@ -18,9 +18,9 @@ import { useInstitutionFinancialHistories } from "../hooks/useFinancialHistory";
 
 import { DEFAULT_YEAR, SUPPORTED_YEARS } from "../config/reportingYears";
 
-const HISTORY_TABS = ["performance", "position", "scale"] as const;
+const HISTORY_TABS = ["overview", "performance", "position", "scale"] as const;
 const historyTabParser = parseAsStringLiteral(HISTORY_TABS)
-  .withDefault("performance")
+  .withDefault("overview")
   .withOptions({ history: "push" });
 
 function HistoricalCompare() {
@@ -100,6 +100,7 @@ function HistoricalCompare() {
             if (next) void setTab(next);
           }}>
           <Tabs.List className="content-tabs" aria-label="Historical comparison sections">
+            <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
             <Tabs.Trigger value="performance">Performance</Tabs.Trigger>
             <Tabs.Trigger value="position">Position</Tabs.Trigger>
             <Tabs.Trigger value="scale">Scale</Tabs.Trigger>

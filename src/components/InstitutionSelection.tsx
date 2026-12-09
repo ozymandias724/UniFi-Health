@@ -36,7 +36,7 @@ export default function InstitutionSelection({ unitids, directory, directoryYear
             <strong>{`${unitids.length} ${unitids.length === 1 ? "institution" : "institutions"} selected`}</strong>
             {unitids.map((id) => (
               <span className="institution-summary-name" key={id}>
-                {institutionColors?.has(id) && <span className="institution-summary-dot" style={{ backgroundColor: institutionColors.get(id) }} aria-hidden="true" />}
+                <span className="institution-summary-dot" style={{ backgroundColor: institutionColors?.get(id) }} aria-hidden="true" />
                 {directory.status === "success" ? directory.data.find((institution) => institution.unitid === id)?.inst_name ?? `Institution ${id}` : `Institution ${id}`}
               </span>
             ))}

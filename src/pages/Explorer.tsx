@@ -133,34 +133,38 @@ function Explorer({ onSearch }: { onSearch: () => void }) {
               <Tabs.Trigger value="breakdown">Breakdown</Tabs.Trigger>
               <Tabs.Trigger value="data">Financial Data</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content className="content-tab-panel" value="overview">
-              {selectedUniversity && finances && (
-                <FinancialSnapshotCard name="Financial Snapshot" year={year}>
-                  <FinancialOverview finances={finances} />
-                </FinancialSnapshotCard>
-              )}
-            </Tabs.Content>
-            <Tabs.Content className="content-tab-panel" value="history">
-              <FinancialHistory unitid={unitid} />
-            </Tabs.Content>
-            <Tabs.Content className="content-tab-panel" value="breakdown">
-              {finances && (
-                <section className="financial-breakdown-group">
-                  <h2>Revenue and Expenditure Breakdown</h2>
-                  <div className="financial-overview-charts">
-                    <div className="container">
-                      <CategoryChart title="Revenue" finances={finances}
-                        variables={variables} categories={revenueCategories} />
-                      <CategoryChart title="Expenditures" finances={finances}
-                        variables={variables} categories={expenseCategories} />
-                    </div>
-                  </div>
-                </section>
-              )}
-            </Tabs.Content>
-            <Tabs.Content className="content-tab-panel" value="data">
-              {finances && <UniversityFinances finances={finances} variables={variables} />}
-            </Tabs.Content>
+            {PROFILE_TABS.map((section) => (
+              <Tabs.Content key={section} className="content-tab-panel" value={section}>
+                {tab === section && (
+                  <>
+                    {section === "overview" && selectedUniversity && finances && (
+                      <FinancialSnapshotCard name="Financial Snapshot" year={year}>
+                        <FinancialOverview finances={finances} />
+                      </FinancialSnapshotCard>
+                    )}
+                    {(section === "overview" || section === "history") && (
+                      <FinancialHistory unitid={unitid} />
+                    )}
+                    {(section === "overview" || section === "breakdown") && finances && (
+                      <section className="financial-breakdown-group">
+                        <h2>Revenue and Expenditure Breakdown</h2>
+                        <div className="financial-overview-charts">
+                          <div className="container">
+                            <CategoryChart title="Revenue" finances={finances}
+                              variables={variables} categories={revenueCategories} />
+                            <CategoryChart title="Expenditures" finances={finances}
+                              variables={variables} categories={expenseCategories} />
+                          </div>
+                        </div>
+                      </section>
+                    )}
+                    {(section === "overview" || section === "data") && finances && (
+                      <UniversityFinances finances={finances} variables={variables} />
+                    )}
+                  </>
+                )}
+              </Tabs.Content>
+            ))}
           </Tabs.Root>
         </section>
       )}

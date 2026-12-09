@@ -1,3 +1,4 @@
+import { adaptiveChartDomain } from "../../utils/adaptiveChartDomain";
 import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import {
   CartesianGrid,
@@ -15,7 +16,7 @@ import type { buildFinancialHistory } from "../../utils/buildFinancialHistory";
 import { compactCurrencyFormatter, currencyFormatter, integerFormatter, percentageFormatter } from "../../utils/formatters";
 
 interface ComparativeHistoryProps {
-  section: "performance" | "position" | "scale";
+  section: "overview" | "performance" | "position" | "scale";
   years: number[];
   histories: ReadonlyMap<number, ReturnType<typeof buildFinancialHistory>>;
   institutions: { id: number; name: string; color: string }[];
@@ -66,7 +67,7 @@ const sections: { id: string; title: string; metrics: Metric[] }[] = [
 function ComparativeHistory({ section, years, histories, institutions, loadingYears, failedYears, missingYearsByInstitution }: ComparativeHistoryProps) {
   return (
     <>
-      {sections.filter(({ id }) => id === section).map(({ id: sectionId, title: sectionTitle, metrics }, index) => {
+      {sections.filter(({ id }) => section === "overview" || id === section).map(({ id: sectionId, title: sectionTitle, metrics }, index) => {
         if (index > 0 && loadingYears.length > 0) return null;
         const headingId = `historical-${sectionId}-heading`;
         return (
@@ -99,7 +100,7 @@ function ComparativeHistory({ section, years, histories, institutions, loadingYe
                             <LineChart data={data} margin={STANDARD_CHART_MARGIN}>
                               <CartesianGrid />
                               <XAxis dataKey="year" fontSize={13} />
-                              <YAxis fontSize={13} width={68} tickFormatter={tickFormatter} domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(isRatio ? 100 : 0, max)]} />
+                              <YAxis fontSize={13} width={68} tickFormatter={tickFormatter} domain={(range) => adaptiveChartDomain(range, isRatio ? 100 : key === "balance" || key === "netAssets" ? 0 : undefined)} />
                               <Tooltip formatter={(value: unknown) => typeof value === "number" ? (isRatio || isEnrollment ? tickFormatter(value) : currencyFormatter.format(value)) : "N/A"} />
                               <Legend itemSorter={(item) => institutions.findIndex(({ id }) => String(id) === String(item.dataKey))} />
                               {(key === "balance" || key === "netAssets") && <ReferenceLine y={0} stroke="var(--text-secondary)" />}

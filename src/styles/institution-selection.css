@@ -16,8 +16,8 @@
 .institution-selection-trigger > svg { flex-shrink: 0; }
 .institution-selection-summary { display: grid; gap: var(--space-xs); min-width: 0; }
 .institution-summary-name { display: flex; align-items: center; gap: var(--space-sm); overflow-wrap: anywhere; }
-.institution-summary-dot { width: .625rem; height: .625rem; border-radius: 50%; flex-shrink: 0; }
-.institution-picker-content { display: grid; gap: var(--space-sm); }
+.institution-summary-dot { width: .625rem; height: .625rem; border-radius: 50%; flex-shrink: 0; background-color: var(--text-secondary); }
+.institution-picker-content { display: grid; gap: var(--space-md); }
 .institution-picker-list:not(:empty) { border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 .institution-picker-list h3 { font-size: 1rem; }
 .institution-selection-selection {
@@ -39,6 +39,7 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
   align-items: center;
+  margin-inline-start: auto;
 }
 
 .institution-selection-selection + .institution-selection-selection {
@@ -50,6 +51,8 @@
   align-items: stretch;
   gap: var(--space-sm);
   min-width: 0;
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
 }
 .institution-selection-color {
   flex: 0 0 4px;
@@ -59,7 +62,7 @@
 @media (max-width: 600px) {
   .institution-selection-selection { gap: var(--space-sm); padding: .75rem; }
   .institution-selection-identity { flex: 1 1 100%; }
-  .institution-selection-actions { width: 100%; }
+  .institution-selection-actions { width: 100%; justify-content: space-between; }
 }
 
 @media (min-width: 48rem) {

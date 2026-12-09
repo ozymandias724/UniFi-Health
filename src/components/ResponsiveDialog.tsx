@@ -1,4 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import { Drawer } from "vaul";
 import { useRef, type ReactNode, type ReactElement } from "react";
 import { useCompactDialog } from "../hooks/useMediaQuery";
@@ -17,7 +18,7 @@ export default function ResponsiveDialog({ open, onOpenChange, title, trigger, c
   const compact = useCompactDialog();
   const contentRef = useRef<HTMLDivElement>(null);
   const headingClass = "responsive-dialog-heading";
-  const closeButton = <button type="button" className="btn" data-variant="ghost" data-size="sm">Close</button>;
+  const closeButton = <button type="button" className="btn" data-variant="ghost" data-size="icon" aria-label="Close dialog"><X size={20} aria-hidden="true" /></button>;
 
   if (compact) {
     return (
