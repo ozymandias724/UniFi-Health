@@ -144,7 +144,7 @@
 .comparison-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .comparison-picker-heading h2 { font-size: 1.125rem; }
 /* Results participate in dialog layout rather than being clipped by it. */
-.comparison-picker input#university-search-input + ul {
+.comparison-picker input.university-search-input + ul {
   position: static;
   margin-block-start: var(--space-sm);
   max-height: min(18rem, 40dvh);

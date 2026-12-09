@@ -95,8 +95,6 @@
   }
 
   /* Blur only panel-like surfaces; search results and tooltips stay opaque. */
-  .site-header,
-  .site-footer,
   .financial-snapshot-card,
   .financial-overview-charts {
     backdrop-filter: blur(12px);

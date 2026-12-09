@@ -11,27 +11,19 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-primary">
-          <div className="footer-identity">
-            <p className="footer-brand">UniFi Health</p>
-            <p>An open-source higher education financial explorer.</p>
-          </div>
-          <a
-            className="footer-repository"
-            href="https://github.com/ozymandias724/UniFi-Health"
-          >
-            <Code size={20} aria-hidden="true" />
-            GitHub
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
-        </div>
-        <div className="footer-secondary">
-          <p>
-            Data sourced from IPEDS via the{" "}
-            <a href="https://educationdata.urban.org/">Urban Institute</a>.
-          </p>
-          <p>{reportingYears} reporting years</p>
-        </div>
+        <p className="footer-source">
+          IPEDS data via the{" "}
+          <a href="https://educationdata.urban.org/">Urban Institute</a>
+          {" · "}{reportingYears}
+        </p>
+        <a
+          className="footer-repository"
+          href="https://github.com/ozymandias724/UniFi-Health"
+        >
+          <Code size={16} aria-hidden="true" />
+          GitHub
+          <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </div>
     </footer>
   );

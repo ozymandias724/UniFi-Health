@@ -1,10 +1,8 @@
-/*
- * Shared header and navigation dialog. The dialog occupies the mobile
- * viewport and becomes a right-hand drawer at the desktop breakpoint.
- */
+/* One navigation element adapts to available viewport width. */
 .site-header {
   background-color: var(--bg-panel);
   border-bottom: 1px solid var(--border-default);
+  padding-block: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-sm);
 }
 
 .site-header > .container {
@@ -18,141 +16,86 @@
   color: var(--text-primary);
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-/* The open and close buttons share an accessible, touch-sized target. */
-.nav-icon-button {
-  display: inline-flex;
+.primary-navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.primary-navigation a {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: var(--space-sm);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.nav-icon-button:hover {
-  background-color: var(--bg-subtle);
-}
-
-.nav-icon-button svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-
-/*
- * Start with an opaque fallback, then add a little transparency where
- * color-mix is supported. The backdrop dims the page behind the dialog.
- */
-.site-nav-dialog {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: var(--space-lg);
-  border: 0;
-  background-color: var(--bg-surface);
-  background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);
-  color: var(--text-primary);
-  backdrop-filter: blur(12px);
-  overflow-y: auto;
-}
-
-.site-nav-dialog::backdrop {
-  background-color: rgb(0 0 0 / 55%);
-}
-
-/* Only lay out the dialog when open; otherwise it must remain hidden. */
-.site-nav-dialog[open] {
-  display: grid;
-  place-items: center;
-}
-
-.site-nav-close {
-  position: absolute;
-  top: var(--space-lg);
-  right: var(--space-lg);
-}
-
-.site-nav-dialog nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
-  padding-block: 4rem;
-}
-
-.site-nav-dialog nav a {
+  gap: var(--space-xs);
+  min-height: 2.75rem;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  color: var(--text-secondary);
+  font-size: .875rem;
   font-weight: 600;
   text-decoration: none;
-  text-align: center;
 }
 
-.site-nav-dialog nav a:hover {
-  background-color: var(--bg-subtle);
+.primary-navigation a svg { display: none; }
+.primary-navigation a:hover { background-color: var(--bg-subtle); }
+.primary-navigation a[aria-current="page"] {
   color: var(--accent-primary);
+  background-color: var(--bg-subtle);
 }
 
-.header-actions {
-  display: flex;
+@media (width < 56rem) {
+  #root {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .primary-navigation {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-xs) env(safe-area-inset-right, 0px) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .primary-navigation a {
+    flex-direction: column;
+    margin-inline: 2px;
+    padding: var(--space-xs) 0;
+    font-size: .6875rem;
+    min-width: 0;
+    min-height: 3rem;
+    gap: 2px;
+  }
+
+  .primary-navigation a svg { display: block; flex-shrink: 0; }
+  .primary-navigation a:focus-visible { outline-offset: -2px; }
+}
+
+/* A single button opens the shared picker at every viewport width. */
+.global-search-trigger {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: .875rem;
+  white-space: nowrap;
+  cursor: pointer;
 }
-
-/* Wider screens use a slide-in drawer instead of covering the whole page. */
-@media (min-width: 768px) {
-  .site-nav-dialog {
-    inset: 0 0 0 auto;
-    width: min(24rem, 100%);
-    border-left: 1px solid var(--border-default);
-    box-shadow: var(--shadow-elevation-2);
-  }
-
-  .site-nav-dialog[open] {
-    animation: site-nav-enter 220ms ease-out;
-  }
-}
-
-@keyframes site-nav-enter {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-/* The drawer is still usable without its entrance animation. */
-@media (prefers-reduced-motion: reduce) {
-  .site-nav-dialog[open] {
-    animation: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .site-header {
-    padding-inline: var(--space-md);
-  }
-
-  .site-header > .container {
-    gap: var(--space-sm);
-  }
-
-  .header-actions {
-    flex-shrink: 0;
-  }
+.global-search-trigger:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.global-search-trigger svg { flex-shrink: 0; }
+@media (width < 56rem) {
+  .global-search-trigger { width: 2.75rem; padding: 0; justify-content: center; }
+  .global-search-trigger span { display: none; }
 }

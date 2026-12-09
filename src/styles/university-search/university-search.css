@@ -7,7 +7,7 @@
   margin-inline: auto;
 }
 
-input#university-search-input {
+input.university-search-input {
   width: 100%;
   padding: 0.875rem 1.125rem 0.875rem 2.75rem;
   border: 1px solid var(--border-default);
@@ -17,12 +17,12 @@ input#university-search-input {
   box-shadow: var(--shadow-elevation-1);
 }
 
-input#university-search-input::placeholder {
+input.university-search-input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
 }
 
-input#university-search-input:focus {
+input.university-search-input:focus {
   border-color: var(--accent-primary);
 }
 
@@ -30,7 +30,7 @@ input#university-search-input:focus {
  * Position results relative to the control so they overlay content rather
  * than changing the page layout. Map-specific stacking is in mapview.css.
  */
-input#university-search-input + ul {
+input.university-search-input + ul {
   position: absolute;
   z-index: 1;
   inset-block-start: calc(100% + var(--space-sm));
@@ -46,15 +46,15 @@ input#university-search-input + ul {
   box-shadow: var(--shadow-elevation-2);
 }
 
-input#university-search-input + ul:empty {
+input.university-search-input + ul:empty {
   display: none;
 }
 
-input#university-search-input + ul li + li {
+input.university-search-input + ul li + li {
   border-top: 1px solid var(--bg-subtle);
 }
 
-input#university-search-input + ul button {
+input.university-search-input + ul button {
   display: block;
   width: 100%;
   padding: 0.75rem 1.125rem;
@@ -66,12 +66,12 @@ input#university-search-input + ul button {
   cursor: pointer;
 }
 
-input#university-search-input + ul button:hover,
-input#university-search-input + ul button:focus-visible {
+input.university-search-input + ul button:hover,
+input.university-search-input + ul button:focus-visible {
   background-color: var(--bg-subtle);
 }
 
-input#university-search-input + ul button:focus-visible {
+input.university-search-input + ul button:focus-visible {
   outline-offset: -2px;
 }
 

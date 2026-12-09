@@ -136,7 +136,7 @@ function UniversitySearch({
         <input
           ref={inputRef}
           autoFocus={autoFocus}
-          id="university-search-input"
+          className="university-search-input"
           type="search"
           autoComplete="off"
           autoCorrect="off"

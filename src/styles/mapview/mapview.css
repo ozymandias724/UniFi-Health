@@ -17,8 +17,8 @@
 .map-view .university-map {
   margin-top: var(--space-xl);
 }
-
 .university-map {
+  isolation: isolate;
   width: 100%;
   height: clamp(24rem, 65vh, 37.5rem);
   border: 1px solid var(--border-default);
@@ -49,11 +49,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    var(--marker-color) 0%,
-    transparent 75%
-  );
+  background: radial-gradient(circle, var(--marker-color) 0%, transparent 75%);
 }
 
 .university-marker::after {
@@ -102,11 +98,7 @@
   height: 100px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    var(--cluster-color) 0%,
-    transparent 75%
-  );
+  background: radial-gradient(circle, var(--cluster-color) 0%, transparent 75%);
   opacity: 0.5;
   pointer-events: none;
 }

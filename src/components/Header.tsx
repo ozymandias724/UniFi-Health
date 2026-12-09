@@ -1,129 +1,50 @@
-import { navigationLink } from "../utils/applicationUrl";
-import { Menu, X } from "lucide-react";
-/*
- * Shared header and responsive navigation. A native modal dialog provides the
- * menu on every screen size; CSS makes it full-screen on mobile and a drawer
- * on desktop. Navigation, Escape, the close button, and backdrop clicks close
- * it. While open, page scrolling is locked and restored on cleanup.
- */
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Building2, Map, Columns2, History, TrendingUp, Search } from "lucide-react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { useRef } from "react";
+import InstitutionPicker, { type InstitutionPickerHandle } from "./InstitutionPicker";
+import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
+import { DEFAULT_YEAR } from "../config/reportingYears";
+import { navigationLink, profileLink } from "../utils/applicationUrl";
 
 function Header() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-  const explorerLink = navigationLink("/", searchParams);
-  const mapLink = navigationLink("/map-view", searchParams);
-
-  // Also close the menu when browser history changes the current route.
-  useEffect(() => {
-    dialogRef.current?.close();
-  }, [location]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const root = document.documentElement;
-    const body = document.body;
-    const previousRootOverflow = root.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
-    root.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-
-    return () => {
-      root.style.overflow = previousRootOverflow;
-      body.style.overflow = previousBodyOverflow;
-    };
-  }, [isOpen]);
-
-  function openMenu() {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-    dialog.showModal();
-    setIsOpen(true);
-  }
-
-  function closeMenu() {
-    dialogRef.current?.close();
-  }
+  const pickerRef = useRef<InstitutionPickerHandle>(null);
+  const navigate = useNavigate();
+  const directory = useUniversityDirectory(DEFAULT_YEAR);
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const destinations = [
+    { label: "Explore", to: navigationLink("/", params), Icon: Building2 },
+    { label: "Map", to: navigationLink("/map-view", params), Icon: Map },
+    { label: "Compare", to: navigationLink("/compare", params), Icon: Columns2 },
+    { label: "History", to: "/history", Icon: History },
+    { label: "Trends", to: "/trends", Icon: TrendingUp },
+  ];
 
   return (
     <header className="site-header">
       <div className="container">
-        <Link className="site-brand" to="/">
-          UniFi Health
-        </Link>
-        <div className="header-actions">
-          <button
-            className="nav-icon-button"
-            type="button"
-            aria-label="Open navigation menu"
-            aria-haspopup="dialog"
-            aria-controls="site-navigation"
-            aria-expanded={isOpen}
-            onClick={openMenu}
-          >
-            <Menu aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      <dialog
-        ref={dialogRef}
-        id="site-navigation"
-        className="site-nav-dialog"
-        aria-label="Navigation menu"
-        onClose={() => setIsOpen(dialogRef.current?.open ?? false)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            closeMenu();
-          }
-        }}
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
-          const bounds = event.currentTarget.getBoundingClientRect();
-          if (
-            event.clientX < bounds.left ||
-            event.clientX > bounds.right ||
-            event.clientY < bounds.top ||
-            event.clientY > bounds.bottom
-          ) {
-            closeMenu();
-          }
-        }}
-      >
-        <button
-          className="nav-icon-button site-nav-close"
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={closeMenu}
-          autoFocus
-        >
-          <X aria-hidden="true" />
-        </button>
-
-        <nav aria-label="Main navigation">
-          <Link to={explorerLink} onClick={closeMenu}>
-            Financial Explorer
-          </Link>
-          <Link to={mapLink} onClick={closeMenu}>
-            Map View
-          </Link>
-          <Link to={navigationLink("/compare", searchParams)} onClick={closeMenu}>
-            Compare Universities
-          </Link>
-          <Link to="/history" onClick={closeMenu}>
-            Historical Compare
-          </Link>
-          <Link to="/trends" onClick={closeMenu}>
-            Higher Education Trends
-          </Link>
+        <Link className="site-brand" to="/">UniFi Health</Link>
+        <nav className="primary-navigation" aria-label="Main navigation">
+          {destinations.map(({ label, to, Icon }) => (
+            <NavLink key={label} to={to} end>
+              <Icon size={22} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
-      </dialog>
+        <button type="button" className="global-search-trigger"
+          aria-label="Search institutions" aria-haspopup="dialog"
+          onClick={() => pickerRef.current?.open()}>
+          <Search size={20} aria-hidden="true" />
+          <span>Search institutions...</span>
+        </button>
+        <InstitutionPicker
+          ref={pickerRef}
+          title="Search institutions"
+          directory={directory}
+          onSelect={({ unitid }) => navigate(profileLink(unitid, DEFAULT_YEAR))}
+        />
+      </div>
     </header>
   );
 }
