@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { Drawer } from "vaul";
 import { useRef, type ReactNode, type ReactElement } from "react";
-import { useCompactDialog } from "../hooks/useMediaQuery";
+import { useCompactDialog } from "../hooks/useCompactDialog";
 import "../styles/responsive-dialog.css";
 
 interface ResponsiveDialogProps {
@@ -11,6 +11,7 @@ interface ResponsiveDialogProps {
   title: string;
   trigger: ReactElement;
   children: ReactNode;
+  // Opt in to opening the mobile keyboard; desktop retains its existing input focus.
   autoFocus?: boolean;
 }
 

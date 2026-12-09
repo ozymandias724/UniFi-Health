@@ -58,7 +58,6 @@
 .explorer-toolbar { display: grid; gap: var(--space-md); }
 
 .main.explorer > section + section { margin-block-start: var(--space-lg); }
-.main.explorer > .explorer-toolbar + section { margin-block-start: var(--space-lg); }
 .explorer .financial-snapshot-footer { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 
 /* Center the landing introduction in the available application shell. */

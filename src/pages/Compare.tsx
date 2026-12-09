@@ -2,7 +2,7 @@ import { Columns2 } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { parseAsStringLiteral, useQueryStates } from "nuqs";
 import * as Tabs from "@radix-ui/react-tabs";
-import "../styles/profile-tabs.css";
+import "../styles/content-tabs.css";
 import { comparisonUnitidsParser } from "../hooks/comparisonQueryParsers";
 import { useMemo } from "react";
 import { reportingYearParser } from "../hooks/useReportingYear";
@@ -59,6 +59,66 @@ function Compare() {
       : [],
   );
 
+  // Define chart groups once; Overview composes the same groups as the focused tabs.
+  const performance = (
+    <section
+      className="comparison-chart-group"
+      aria-labelledby="performance-heading"
+    >
+      <h2 id="performance-heading">Financial Performance</h2>
+      <div className="comparison-chart-grid">
+        <RevenueExpenseChart rows={rows} />
+        <RevenueCoverageChart rows={rows} />
+      </div>
+      <p className="comparison-note">
+        These compare reported totals, not net income or overall
+        institutional financial health. Expense-to-revenue ratios show
+        expenses as a percentage of revenue; revenue coverage shows
+        revenue as a percentage of expenses.
+      </p>
+    </section>
+  );
+  const position = (
+    <section
+      className="comparison-chart-group"
+      aria-labelledby="position-heading"
+    >
+      <h2 id="position-heading">Financial Position</h2>
+      <div className="comparison-chart-grid">
+        <AssetsLiabilitiesChart rows={rows} />
+        <LiabilitiesAssetsRatioChart rows={rows} />
+        <NetAssetsChart rows={rows} />
+      </div>
+    </section>
+  );
+  const scale = (
+    <section
+      className="comparison-chart-group"
+      aria-labelledby="scale-heading"
+    >
+      <h2 id="scale-heading">Institutional Scale</h2>
+      <div className="comparison-chart-grid">
+        <EnrollmentChart rows={rows} />
+        <PerStudentFinanceChart rows={rows} />
+      </div>
+    </section>
+  );
+  const snapshots = (
+    <section className="comparison-results">
+      {results.map((result) => (
+        <ComparisonCard
+          key={result.selection.unitid}
+          {...result}
+        />
+      ))}
+    </section>
+  );
+  const unavailable = unitids.length >= 2 && (
+    <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>
+  );
+  const canCompare = rows.length >= 2;
+  const activeTab = unitids.length >= 2 ? tab : "overview";
+
   return (
     <main className="main comparison-view">
       <header className="page-header">
@@ -86,87 +146,35 @@ function Compare() {
         )}
       </section>
       {unitids.length > 0 && (
-      <Tabs.Root className="comparison-tabs" value={unitids.length >= 2 ? tab : "overview"}
-        activationMode="manual" onValueChange={(value) => {
-          const next = COMPARISON_TABS.find((item) => item === value);
-          if (next) void setComparison({ tab: next });
-        }}>
-        {unitids.length >= 2 && (
-          <Tabs.List className="content-tabs" aria-label="Comparison sections">
-            <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
-            <Tabs.Trigger value="performance">Performance</Tabs.Trigger>
-            <Tabs.Trigger value="position">Position</Tabs.Trigger>
-            <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
-          </Tabs.List>
-        )}
-        {COMPARISON_TABS.map((section) => (
-          <Tabs.Content key={section} value={section} className="content-tab-panel">
-            {(unitids.length < 2 ? "overview" : tab) === section && (
-              <>
-                {section === "overview" && (
-                  <section className="comparison-results">
-                    {results.map((result) => (
-                      <ComparisonCard
-                        key={result.selection.unitid}
-                        {...result}
-                      />
-                    ))}
-                  </section>
-                )}
-                {rows.length >= 2 ? (
-                  <>
-                    {(section === "overview" || section === "performance") && (
-                      <section
-                        className="comparison-chart-group"
-                        aria-labelledby="performance-heading"
-                      >
-                        <h2 id="performance-heading">Financial Performance</h2>
-                        <div className="comparison-chart-grid">
-                          <RevenueExpenseChart rows={rows} />
-                          <RevenueCoverageChart rows={rows} />
-                        </div>
-                        <p className="comparison-note">
-                          These compare reported totals, not net income or overall
-                          institutional financial health. Expense-to-revenue ratios show
-                          expenses as a percentage of revenue; revenue coverage shows
-                          revenue as a percentage of expenses.
-                        </p>
-                      </section>
-                    )}
-                    {(section === "overview" || section === "position") && (
-                      <section
-                        className="comparison-chart-group"
-                        aria-labelledby="position-heading"
-                      >
-                        <h2 id="position-heading">Financial Position</h2>
-                        <div className="comparison-chart-grid">
-                          <AssetsLiabilitiesChart rows={rows} />
-                          <LiabilitiesAssetsRatioChart rows={rows} />
-                          <NetAssetsChart rows={rows} />
-                        </div>
-                      </section>
-                    )}
-                    {(section === "overview" || section === "scale") && (
-                      <section
-                        className="comparison-chart-group"
-                        aria-labelledby="scale-heading"
-                      >
-                        <h2 id="scale-heading">Institutional Scale</h2>
-                        <div className="comparison-chart-grid">
-                          <EnrollmentChart rows={rows} />
-                          <PerStudentFinanceChart rows={rows} />
-                        </div>
-                      </section>
-                    )}
-                  </>
-                ) : unitids.length >= 2 && (
-                  <p className="comparison-note">At least two institutions with available financial data are needed for this comparison.</p>
-                )}
-              </>
-            )}
+        <Tabs.Root className="comparison-tabs" value={activeTab}
+          activationMode="manual" onValueChange={(value) => {
+            const next = COMPARISON_TABS.find((item) => item === value);
+            if (next) void setComparison({ tab: next });
+          }}>
+          {unitids.length >= 2 && (
+            <Tabs.List className="content-tabs" aria-label="Comparison sections">
+              <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
+              <Tabs.Trigger value="performance">Performance</Tabs.Trigger>
+              <Tabs.Trigger value="position">Position</Tabs.Trigger>
+              <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
+            </Tabs.List>
+          )}
+          <Tabs.Content value="overview" className="content-tab-panel">
+            {activeTab === "overview" && <>
+              {snapshots}
+              {canCompare ? <>{performance}{position}{scale}</> : unavailable}
+            </>}
           </Tabs.Content>
-        ))}
-      </Tabs.Root>
+          <Tabs.Content value="performance" className="content-tab-panel">
+            {activeTab === "performance" && (canCompare ? performance : unavailable)}
+          </Tabs.Content>
+          <Tabs.Content value="position" className="content-tab-panel">
+            {activeTab === "position" && (canCompare ? position : unavailable)}
+          </Tabs.Content>
+          <Tabs.Content value="scale" className="content-tab-panel">
+            {activeTab === "scale" && (canCompare ? scale : unavailable)}
+          </Tabs.Content>
+        </Tabs.Root>
       )}
     </main>
   );

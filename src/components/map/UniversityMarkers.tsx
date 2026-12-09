@@ -17,9 +17,9 @@ import type { UniversityFinanceSummary } from "../../types/finance";
 
 import UniversityPopup from "./UniversityPopups";
 import { getFinancialTotals } from "../../utils/getFinancialTotals.ts";
-import { getRevenueCoverageRating } from "../../utils/getFinanceColor";
+import { getRevenueCoverageRating } from "../../utils/revenueCoverageRating";
 import { getClusterFinance } from "../../utils/getClusterFinance.ts";
-import { getRevenueExpenseRatio } from "../../utils/getRevenueExpenseRatio";
+import { getRevenueCoverageRatio } from "../../utils/getRevenueCoverageRatio";
 import { MAP_FOCUS_ZOOM } from "../../config/map";
 
 interface UniversityMarkersProps {
@@ -76,7 +76,7 @@ function UniversityMarkers({
       const finance = financesByUnitid.get(marker.universityId);
 
       const { revenue, expenses } = getFinancialTotals(finance);
-      return getRevenueExpenseRatio(revenue, expenses);
+      return getRevenueCoverageRatio(revenue, expenses);
     });
 
     const { color } = getClusterFinance(ratios);

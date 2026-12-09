@@ -32,7 +32,6 @@
 @media (max-width: 850px) {
   .comparison-chart-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.comparison-tabs { margin-block-start: var(--space-md); }
 
 /* Shared grid rows align card headers, bodies and footers without truncating names. */
 @supports (grid-template-rows: subgrid) {

@@ -10,9 +10,9 @@
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import { compactCurrencyFormatter, currencyFormatter, percentageFormatter } from "../../utils/formatters";
-import { getRevenueCoverageRating } from "../../utils/getFinanceColor";
+import { getRevenueCoverageRating } from "../../utils/revenueCoverageRating";
 import { getRevenueBalance } from "../../utils/financialCalculations";
-import { getRevenueCoverage } from "../../utils/getRevenueCoverage.ts";
+import { getRevenueCoverageBreakdown } from "../../utils/getRevenueCoverageBreakdown.ts";
 
 interface RevenueCoverageDonutProps {
   revenue: number | null;
@@ -23,7 +23,7 @@ function RevenueCoverageDonut({
   revenue: reportedRevenue,
   expenses: reportedExpenses,
 }: RevenueCoverageDonutProps) {
-  const coverage = getRevenueCoverage(reportedRevenue, reportedExpenses);
+  const coverage = getRevenueCoverageBreakdown(reportedRevenue, reportedExpenses);
   if (!coverage) {
     return (
       <div className="revenue-coverage">

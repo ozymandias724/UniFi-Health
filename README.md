@@ -2,14 +2,15 @@
 
 UniFi Health is an interactive application for exploring historical financial information reported by U.S. universities. It combines institutional search, comparative financial visualizations, and geographic exploration to make public higher education data more accessible.
 
-[Live application](https://kylemarcy.com/financial-explorer-beta/)
+[Live application](https://kylemarcy.com/unifi-health/)
 
 ## Features
 
 - **Financial Explorer:** fuzzy institutional search, detailed financial profiles, and a recent-history preview of up to four reporting years.
 - **Map View:** geographic exploration with financial color coding and marker clustering.
 - **Institutional Compare:** compare up to four institutions in the same reporting year using seven comparative charts.
-- **Historical Compare:** explore one institution over a selectable reporting period using eight charts covering performance, position, and scale.
+- **Historical Compare:** explore one to four institutions over a selectable reporting period, covering performance, position, and scale.
+- **Trends:** explore sector-wide financial summaries and year-to-year revenue coverage grade migration.
 - Shareable URLs, responsive layouts, and automatic light and dark themes.
 
 Supported reporting years: **2014–2023**, with 2023 as the default.
@@ -38,7 +39,7 @@ The application requires the published datasets under `public/data/`. If unavail
 
 ### Views and navigation
 
-The four pages are loaded on demand. React Router manages navigation, and URL parameters represent the selected institution, year, comparison selections, and historical range. Examples below are relative to the deployment base.
+The five pages are loaded on demand. React Router manages navigation, and nuqs manages URL-backed institution selections, reporting years, historical ranges, analytical tabs, and Trends filters. Examples below are relative to the deployment base.
 
 | View | Example URL |
 | --- | --- |
@@ -46,10 +47,11 @@ The four pages are loaded on demand. React Router manages navigation, and URL pa
 | Map View | `/map-view?unitids=166027&year=2023` |
 | Institutional Compare | `/compare?year=2023&unitids=166027,166683` |
 | Historical Compare | `/history?unitids=166027&from=2014&to=2023` |
+| Trends | `/trends?from=2014&to=2023` |
 
 Explorer retrieves detailed financial records on demand and uses published annual summaries for its historical preview. Map View uses annual directories and summaries. Institutional Compare resolves selections for a common year; Historical Compare uses the latest configured directory for institution search and annual summaries for the selected range. Its profile link points to the latest available year in that range.
 
-Comparison selections are URL-driven, not stored in a persistent cart. Shared institution pickers use a native dialog and Fuse.js search; pages retain ownership of selection and navigation rules.
+Comparison selections are URL-driven, not stored in a persistent cart. Shared institution selection uses Fuse.js search and ResponsiveDialog (Radix Dialog on desktop, Vaul drawer on compact screens). Pages retain ownership of selection and navigation rules. Global search opens an Explorer profile; contextual search adds institutions to a comparison. The Overview tab displays all analytical groups; focused tabs show individual groups. Tabs are URL-backed and Overview is the default.
 
 ### Data access and state
 
@@ -130,7 +132,7 @@ npm run generate:variables
 2. Validate, publish, and audit the annual datasets.
 3. Add the year to `SUPPORTED_YEARS` in `src/config/reportingYears.ts`, maintaining chronological order.
 4. Update `DEFAULT_YEAR` if appropriate.
-5. Verify Explorer, Map View, and institutional and historical comparisons, then run the automated tests.
+5. Verify Explorer, Map View, institutional and historical comparisons, and Trends, then run the automated tests.
 
 ### Pipeline Reliability
 
@@ -153,7 +155,7 @@ src/
 ├── components/     # Shared UI, financial charts, and map components
 ├── config/         # Reporting years, financial fields, and query settings
 ├── hooks/          # Data access and domain-specific hooks
-├── pages/          # Four application views
+├── pages/          # Five application views
 ├── services/       # Local and remote data access
 ├── styles/         # Shared and component-specific CSS
 ├── types/          # Domain types and asynchronous result contracts
@@ -172,6 +174,7 @@ The Node.js test runner covers data validation and publication, HTTP requests, a
 ```sh
 npm test
 npm run lint
+npm run typecheck
 npm run build
 ```
 
@@ -179,13 +182,18 @@ Manual regression checks complement these tests: verify institution search on de
 
 ## Development Roadmap
 
-- Evaluate accessible interaction primitives for the reporting range slider and institution search, one component at a time.
-- Refine visual consistency and responsive layouts.
-- Profile performance, revisit Map View, and expand browser regression coverage before release.
+- Validate responsive layouts and dialog behavior on real mobile devices.
+- Improve search keyboard navigation and combobox accessibility.
+- Profile map and chart rendering before introducing optimizations.
+- Add focused browser regression coverage for critical user journeys.
+
+## Maintainability conventions
+
+Keep related logic together and prefer explicit composition over configuration-driven UI. Extract shared behavior when it has a meaningful responsibility, not simply to shorten files. Keep financial calculations independent of React and preserve URL contracts. `getRevenueCoverageRatio` computes revenue divided by expenses as a percentage; `getRevenueCoverageBreakdown` describes expense share and donut geometry; `revenueCoverageRating` owns grade thresholds and colors.
 
 ## Styling
 
-The application uses plain CSS organized into shared and component-specific stylesheets. Semantic design tokens are defined in `src/styles/global.css`, with automatic light and dark themes based on system preferences. Lato and Open Sans are self-hosted through Fontsource.
+The application uses plain CSS organized into shared and component-specific stylesheets. Shared baseline styles are loaded through `src/index.css`; newer controls and page-specific styles are imported by their owners. Shared analytical tab styles live in `content-tabs.css`, separate from Explorer profile layout. Preserve cascade order when relocating existing styles. Semantic design tokens are defined in `src/styles/global.css`, with automatic light and dark themes based on system preferences. Lato and Open Sans are self-hosted through Fontsource.
 
 ## Deployment
 
@@ -197,7 +205,7 @@ npm run build
 
 The production build is generated in `dist/`, including the published JSON datasets.
 
-The current deployment base is `/financial-explorer-beta/`, configured in `vite.config.ts`. To build for another deployment path:
+The current deployment base is `/unifi-health/`, configured in `vite.config.ts`. To build for another deployment path:
 
 ```sh
 npm run build -- --base=/another-path/

@@ -1,7 +1,7 @@
 import { getNetAssets, getLiabilitiesAssetsRatio, getAmountPerFte, getRevenueBalance } from "./financialCalculations.ts";
 import { SUPPORTED_YEARS } from "../config/reportingYears.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
-import { getRevenueCoverage } from "./getRevenueCoverage.ts";
+import { getRevenueCoverageBreakdown } from "./getRevenueCoverageBreakdown.ts";
 import { normalizeReportedValue } from "./normalizeReportedValue.ts";
 
 const HISTORICAL_PREVIEW_YEARS = 4;
@@ -39,7 +39,7 @@ export function buildFinancialHistory(
     .map((year) => {
       const record = records[year];
       const { revenue, expenses } = getFinancialTotals(record);
-      const coverage = getRevenueCoverage(revenue, expenses);
+      const coverage = getRevenueCoverageBreakdown(revenue, expenses);
       const assets = normalizeReportedValue(record?.assets);
       const liabilities = normalizeReportedValue(record?.liabilities);
       const reportedFte = normalizeReportedValue(record?.rep_fte);

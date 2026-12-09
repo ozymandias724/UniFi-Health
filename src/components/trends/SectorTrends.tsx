@@ -3,7 +3,7 @@ import { useState } from "react";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { buildSectorSummary } from "../../utils/buildSectorSummary";
-import { getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES as grades } from "../../utils/getFinanceColor";
+import { getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES as grades } from "../../utils/revenueCoverageRating";
 import { integerFormatter, percentageFormatter } from "../../utils/formatters";
 
 type SectorRow = {

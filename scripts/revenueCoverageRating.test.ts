@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getRevenueCoverageRating, getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES } from "../src/utils/getFinanceColor.ts";
+import { getRevenueCoverageRating, getRevenueCoverageGradeColor, REVENUE_COVERAGE_ALL_GRADES } from "../src/utils/revenueCoverageRating.ts";
 
 test("preserves exact map classification boundaries", () => {
   for (const [revenue, grade] of [[120, "A"], [119.99, "B"], [105, "B"], [104.99, "C"], [95, "C"], [94.99, "D"], [80, "D"], [79.99, "F"]] as const) {

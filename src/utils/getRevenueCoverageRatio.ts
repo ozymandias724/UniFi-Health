@@ -1,4 +1,4 @@
-export function getRevenueExpenseRatio(
+export function getRevenueCoverageRatio(
   revenue: number | null,
   expenses: number | null,
 ): number | null {

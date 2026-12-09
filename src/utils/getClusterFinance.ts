@@ -1,4 +1,4 @@
-import { getRevenueCoverageGradeColor } from "./getFinanceColor.ts";
+import { getRevenueCoverageGradeColor } from "./revenueCoverageRating.ts";
 
 export function getClusterFinance(
   ratios: readonly (number | null)[],

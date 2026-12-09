@@ -1,31 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getRevenueExpenseRatio } from "../src/utils/getRevenueExpenseRatio.ts";
-import { getRevenueCoverageRating } from "../src/utils/getFinanceColor.ts";
+import { getRevenueCoverageRatio } from "../src/utils/getRevenueCoverageRatio.ts";
+import { getRevenueCoverageRating } from "../src/utils/revenueCoverageRating.ts";
 
 test("calculates revenue as a percentage of expenses", () => {
-  assert.equal(getRevenueExpenseRatio(120, 100), 120);
-  assert.equal(getRevenueExpenseRatio(100, 100), 100);
-  assert.equal(getRevenueExpenseRatio(80, 100), 80);
-  assert.equal(getRevenueExpenseRatio(0, 100), 0);
+  assert.equal(getRevenueCoverageRatio(120, 100), 120);
+  assert.equal(getRevenueCoverageRatio(100, 100), 100);
+  assert.equal(getRevenueCoverageRatio(80, 100), 80);
+  assert.equal(getRevenueCoverageRatio(0, 100), 0);
 });
 
 test("rejects missing or invalid financial totals", () => {
-  assert.equal(getRevenueExpenseRatio(null, 100), null);
-  assert.equal(getRevenueExpenseRatio(100, null), null);
-  assert.equal(getRevenueExpenseRatio(100, 0), null);
-  assert.equal(getRevenueExpenseRatio(100, -1), null);
-  assert.equal(getRevenueExpenseRatio(-1, 100), null);
-  assert.equal(getRevenueExpenseRatio(NaN, 100), null);
-  assert.equal(getRevenueExpenseRatio(100, NaN), null);
-  assert.equal(getRevenueExpenseRatio(Infinity, 100), null);
-  assert.equal(getRevenueExpenseRatio(100, Infinity), null);
+  assert.equal(getRevenueCoverageRatio(null, 100), null);
+  assert.equal(getRevenueCoverageRatio(100, null), null);
+  assert.equal(getRevenueCoverageRatio(100, 0), null);
+  assert.equal(getRevenueCoverageRatio(100, -1), null);
+  assert.equal(getRevenueCoverageRatio(-1, 100), null);
+  assert.equal(getRevenueCoverageRatio(NaN, 100), null);
+  assert.equal(getRevenueCoverageRatio(100, NaN), null);
+  assert.equal(getRevenueCoverageRatio(Infinity, 100), null);
+  assert.equal(getRevenueCoverageRatio(100, Infinity), null);
 });
 
 test("rejects non-finite calculated ratios", () => {
   assert.equal(
-    getRevenueExpenseRatio(Number.MAX_VALUE, Number.MIN_VALUE),
+    getRevenueCoverageRatio(Number.MAX_VALUE, Number.MIN_VALUE),
     null,
   );
 });

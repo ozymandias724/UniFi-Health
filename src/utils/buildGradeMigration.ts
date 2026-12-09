@@ -1,6 +1,6 @@
 import type { UniversityFinanceSummary } from "../types/finance.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
-import { getRevenueCoverageRating, REVENUE_COVERAGE_GRADES as grades, type RevenueCoverageGrade as Grade } from "./getFinanceColor.ts";
+import { getRevenueCoverageRating, REVENUE_COVERAGE_GRADES as grades, type RevenueCoverageGrade as Grade } from "./revenueCoverageRating.ts";
 
 type MigrationRecord = Pick<UniversityFinanceSummary,
   "unitid" | "rev_total_current" | "exp_total_current">;

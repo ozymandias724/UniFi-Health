@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
 import type { buildGradeMigration } from "../utils/buildGradeMigration";
-import { getRevenueCoverageGradeColor } from "../utils/getFinanceColor";
+import { getRevenueCoverageGradeColor } from "../utils/revenueCoverageRating";
 import { integerFormatter, percentageFormatter } from "../utils/formatters";
 
 type Change = ReturnType<typeof buildGradeMigration>["changes"][number];

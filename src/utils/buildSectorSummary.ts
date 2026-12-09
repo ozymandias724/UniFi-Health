@@ -1,7 +1,7 @@
 import type { UniversityFinanceSummary } from "../types/finance.ts";
 import { getFinancialTotals } from "./getFinancialTotals.ts";
-import { getRevenueCoverageRating } from "./getFinanceColor.ts";
-import { getRevenueCoverage } from "./getRevenueCoverage.ts";
+import { getRevenueCoverageRating } from "./revenueCoverageRating.ts";
+import { getRevenueCoverageBreakdown } from "./getRevenueCoverageBreakdown.ts";
 
 type SectorFinanceRecord = Pick<UniversityFinanceSummary,
   "rev_total_current" | "exp_total_current">;
@@ -17,7 +17,7 @@ export function buildSectorSummary(finances: readonly SectorFinanceRecord[]) {
     const { grade } = getRevenueCoverageRating(revenue, expenses);
     gradeDistribution[grade]++;
 
-    const coverage = getRevenueCoverage(revenue, expenses);
+    const coverage = getRevenueCoverageBreakdown(revenue, expenses);
     if (coverage !== null) {
       ratios.push(coverage.expenseShare * 100);
       if (coverage.exceededRevenue) deficitCount++;

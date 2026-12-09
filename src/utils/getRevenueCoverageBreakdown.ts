@@ -1,4 +1,4 @@
-export function getRevenueCoverage(
+export function getRevenueCoverageBreakdown(
   revenue: number | null,
   expenses: number | null,
 ) {

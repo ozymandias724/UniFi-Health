@@ -1,16 +1,14 @@
 import { History } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import * as Tabs from "@radix-ui/react-tabs";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import "../styles/profile-tabs.css";
+import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
+import "../styles/content-tabs.css";
 import { resolveReportingPeriod } from "../utils/applicationUrl";
 import ComparativeHistory from "../components/financial-history/ComparativeHistory";
 import IndividualHistory from "../components/financial-history/IndividualHistory";
 import { useMemo, useState } from "react";
 import { assignHistoricalInstitutionColors } from "../utils/historicalInstitutionColors";
 import { useUniversityDirectory } from "../hooks/useUniversityDirectory";
-import "../styles/historical-compare.css";
-import { useQueryStates } from "nuqs";
 import { historicalQueryParsers } from "../hooks/historicalQueryParsers";
 import InstitutionSelection from "../components/InstitutionSelection";
 import ReportingPeriodDialog from "../components/ReportingPeriodDialog";
@@ -45,7 +43,6 @@ function HistoricalCompare() {
   );
   const { histories, loadingYears, failedYears, missingYearsByInstitution } = useInstitutionFinancialHistories(unitids, years);
   const rows = unitid === null ? [] : histories.get(unitid) ?? [];
-
 
   const directory = useUniversityDirectory(DEFAULT_YEAR);
   const profileYears = new Map<number, number>();
@@ -105,6 +102,7 @@ function HistoricalCompare() {
             <Tabs.Trigger value="position">Position</Tabs.Trigger>
             <Tabs.Trigger value="scale">Scale</Tabs.Trigger>
           </Tabs.List>
+          {/* Each section uses the same history renderer; only its chart groups vary. */}
           {HISTORY_TABS.map((section) => (
             <Tabs.Content key={section} value={section} className="content-tab-panel">
               {tab === section && (unitids.length === 1 ? (

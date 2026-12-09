@@ -1,4 +1,4 @@
-import { getRevenueExpenseRatio } from "./getRevenueExpenseRatio.ts";
+import { getRevenueCoverageRatio } from "./getRevenueCoverageRatio.ts";
 
 // Ordered from best to worst. Thresholds use unrounded revenue / expenses × 100.
 // Annual revenue coverage only, not an overall institutional health score.
@@ -21,7 +21,7 @@ export function getRevenueCoverageGradeColor(grade: RevenueCoverageRatingGrade):
 }
 
 export function getRevenueCoverageRating(revenue: number | null, expenses: number | null): { grade: RevenueCoverageRatingGrade; color: string } {
-  const ratio = getRevenueExpenseRatio(revenue, expenses);
+  const ratio = getRevenueCoverageRatio(revenue, expenses);
   if (ratio === null || revenue === null || revenue <= 0) {
     return { ...unavailableRating };
   }

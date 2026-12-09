@@ -1,12 +1,3 @@
-/* Profile context stays visible while the active financial section changes. */
-.explorer-profile-header {
-  gap: var(--space-md);
-  margin-block-end: var(--space-lg);
-}
-.explorer-profile-header > div:first-child { flex: 1 1 16rem; min-width: 0; }
-.explorer-profile-header p { color: var(--text-secondary); }
-.explorer-profile-actions { width: 100%; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.explorer-profile-actions .btn { white-space: normal; }
 .content-tabs {
   display: grid;
   grid-auto-flow: column;
@@ -35,12 +26,12 @@
 .content-tab-panel { min-width: 0; }
 @media (max-width: 40rem) {
   .content-tabs > button { font-size: .8125rem; }
-  .explorer-profile-header > div:first-child { flex-basis: 100%; }
-  .explorer-profile-header .year-selector { width: 100%; }
-  .explorer-profile-actions .btn { flex: 1 1 8rem; }
 }
 
 /* Separate complete overview groups without changing individual chart grids. */
 .explorer-profile .content-tab-panel > * + *,
 .comparison-tabs .content-tab-panel > * + *,
 .historical-tabs .content-tab-panel > * + * { margin-block-start: var(--space-xl); }
+
+.comparison-tabs,
+.historical-tabs { margin-block-start: var(--space-md); }

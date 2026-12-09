@@ -1,0 +1,14 @@
+/* Profile context stays visible while the active financial section changes. */
+.explorer-profile-header {
+  gap: var(--space-md);
+  margin-block-end: var(--space-lg);
+}
+.explorer-profile-header > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.explorer-profile-header p { color: var(--text-secondary); }
+.explorer-profile-actions { width: 100%; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.explorer-profile-actions .btn { white-space: normal; }
+@media (max-width: 40rem) {
+  .explorer-profile-header > div:first-child { flex-basis: 100%; }
+  .explorer-profile-header .year-selector { width: 100%; }
+  .explorer-profile-actions .btn { flex: 1 1 8rem; }
+}

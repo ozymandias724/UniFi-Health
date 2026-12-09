@@ -1,7 +1,7 @@
 import { STANDARD_CHART_MARGIN } from "../../utils/chartPresentation";
 import { Bar, BarChart, Cell, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { buildGradeMigration } from "../../utils/buildGradeMigration";
-import { getRevenueCoverageGradeColor } from "../../utils/getFinanceColor";
+import { getRevenueCoverageGradeColor } from "../../utils/revenueCoverageRating";
 import { percentageFormatter } from "../../utils/formatters";
 import MigrationResults from "../MigrationResults";
 
